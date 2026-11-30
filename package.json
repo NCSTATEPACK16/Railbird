@@ -1,0 +1,24 @@
+{
+  "name": "railbird",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test && node --test \"scripts/**/*.test.mjs\"",
+    "guardrails": "node scripts/check-guardrails.mjs",
+    "dev": "pnpm --filter @railbird/game dev",
+    "build": "pnpm --filter @railbird/game build",
+    "prepare": "simple-git-hooks"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "simple-git-hooks": "^2.14.0"
+  },
+  "simple-git-hooks": {
+    "pre-commit": "node scripts/check-guardrails.mjs"
+  }
+}

@@ -14,7 +14,7 @@ const tsconfigText = Object.values(
 const ALLOWED_PACKAGES = ['phe'];
 const BANNED_SPECIFIER = /phaser|capacitor|^node:|^(fs|path|os|crypto|child_process|worker_threads)$/i;
 const BROWSER_GLOBAL = /\b(window|document|navigator|localStorage|sessionStorage)\s*\./;
-const SPECIFIER = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+|\brequire\s*\(\s*)['"]([^'"]+)['"]/g;
+const SPECIFIER = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s*|\brequire\s*\(\s*)['"`]([^'"`]+)['"`]/g;
 
 function violations(file: string, text: string): string[] {
   const found: string[] = [];
@@ -46,6 +46,8 @@ describe('core purity', () => {
     expect(violations('x.ts', "const m = await import('fs');")).toHaveLength(1);
     expect(violations('x.ts', "import 'lodash';")).toHaveLength(1);
     expect(violations('x.ts', 'const w = window.innerWidth;')).toHaveLength(1);
+    expect(violations('x.ts', "import'phaser';")).toHaveLength(1);
+    expect(violations('x.ts', 'const h = await import(`@capacitor/haptics`);')).toHaveLength(1);
     expect(violations('x.ts', "import { a } from './a';\nimport e from 'phe/lib/evaluator7.js';")).toEqual([]);
   });
 

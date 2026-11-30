@@ -94,10 +94,17 @@ export type CreateHandOptions =
   | { readonly seed: number; readonly tables?: PayTables }
   | { readonly deck: readonly Card[]; readonly tables?: PayTables };
 
-/** Deck order: player = deck[0..1], dealer = deck[2..3], board = deck[4..8]. */
+/**
+ * Deck order: player = deck[0..1], dealer = deck[2..3], board = deck[4..8].
+ * A seed must be an integer; it is stored in its canonical uint32 form
+ * (the form the RNG uses), so equal stored seeds always mean equal deals.
+ */
 export function createHand(opts: CreateHandOptions): BetState {
-  const seed = 'seed' in opts ? opts.seed : null;
-  const deck = 'seed' in opts ? shuffledDeck(opts.seed) : opts.deck;
+  if ('seed' in opts && !Number.isInteger(opts.seed)) {
+    throw new RangeError(`A seed must be an integer, got ${opts.seed}`);
+  }
+  const seed = 'seed' in opts ? opts.seed >>> 0 : null;
+  const deck = seed === null ? (opts as { deck: readonly Card[] }).deck : shuffledDeck(seed);
   const used = deck.slice(0, 9);
   if (used.length < 9 || new Set(used).size !== 9 || !used.every(isCard)) {
     throw new RangeError('A deck needs at least 9 distinct valid cards');

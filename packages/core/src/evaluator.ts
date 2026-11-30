@@ -8,7 +8,7 @@
 import pheEvaluate5 from 'phe/lib/evaluator5.js';
 import pheEvaluate6 from 'phe/lib/evaluator6.js';
 import pheEvaluate7 from 'phe/lib/evaluator7.js';
-import type { Card } from './cards';
+import { isCard, type Card } from './cards';
 
 export type HandScore = number;
 
@@ -44,13 +44,19 @@ export const MAX_SCORE: HandScore = 7462;
 
 const fromPhe = (value: number): HandScore => MAX_SCORE + 1 - value;
 
-/** Hot path for the solver and EV code: no allocation. */
+/**
+ * Hot path for the solver and EV code: no allocation and NO VALIDATION.
+ * The caller guarantees 7 distinct cards in 0..51; otherwise the result is garbage.
+ */
 export function evaluate7(a: Card, b: Card, c: Card, d: Card, e: Card, f: Card, g: Card): HandScore {
   return fromPhe(pheEvaluate7(a, b, c, d, e, f, g));
 }
 
-/** Best five-card hand out of 5, 6 or 7 cards. */
+/** Best five-card hand out of 5, 6 or 7 distinct cards. Validates its input. */
 export function evaluateHand(cards: readonly Card[]): HandScore {
+  if (!cards.every(isCard) || new Set(cards).size !== cards.length) {
+    throw new RangeError(`Need distinct cards in 0..51, got [${cards.join(', ')}]`);
+  }
   const [a, b, c, d, e, f, g] = cards as [Card, Card, Card, Card, Card, Card, Card];
   switch (cards.length) {
     case 5:

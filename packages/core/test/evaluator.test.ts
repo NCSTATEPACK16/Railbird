@@ -67,6 +67,13 @@ describe('evaluateHand sizes', () => {
     expect(() => evaluateHand(parseCards('Ah Kh Qh Jh Th 9h 8h 7h'))).toThrow();
   });
 
+  it('throws on duplicate or invalid cards', () => {
+    expect(() => evaluateHand(parseCards('Ah Ah Ah Ah Ah'))).toThrow();
+    expect(() => evaluateHand(parseCards('Ah Kh Qh Jh Th 2c 2c'))).toThrow();
+    expect(() => evaluateHand([52, 1, 2, 3, 4, 5, 6])).toThrow();
+    expect(() => evaluateHand([-1, 1, 2, 3, 4])).toThrow();
+  });
+
   it('throws on an out-of-range score', () => {
     expect(() => categoryOf(0)).toThrow();
     expect(() => categoryOf(MAX_SCORE + 1)).toThrow();

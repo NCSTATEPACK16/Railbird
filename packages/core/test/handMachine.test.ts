@@ -51,6 +51,13 @@ describe('createHand', () => {
     expect(new Set(all).size).toBe(9);
   });
 
+  it('stores the seed in its canonical uint32 form and rejects non-integers', () => {
+    expect(createHand({ seed: -1 }).seed).toBe(0xffffffff);
+    expect(createHand({ seed: -1 }).deal).toEqual(createHand({ seed: 0xffffffff }).deal);
+    expect(() => createHand({ seed: 1.5 })).toThrow(RangeError);
+    expect(() => createHand({ seed: Number.NaN })).toThrow(RangeError);
+  });
+
   it.each([
     ['8 cards', RIGGED.slice(0, 8)],
     ['a duplicate', [...RIGGED.slice(0, 8), RIGGED[0] as Card]],

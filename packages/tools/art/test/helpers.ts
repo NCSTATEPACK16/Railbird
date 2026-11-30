@@ -46,7 +46,10 @@ export function upscale(img: Image, s: number, opts: UpscaleOpts = {}): Image {
     for (let x = 0; x < W; x++) {
       const cx = Math.floor((x - offsetX) / s) - pad;
       const cy = Math.floor((y - offsetY) / s) - pad;
-      if (cx >= 0 && cy >= 0 && cx < img.width && cy < img.height) setPx(out, x, y, getPx(img, cx, cy));
+      if (cx >= 0 && cy >= 0 && cx < img.width && cy < img.height) {
+        const c = getPx(img, cx, cy);
+        if (c[3] > 0) setPx(out, x, y, c); // transparent art pixels show the background, as in a real render
+      }
     }
   }
   if (noise > 0) {

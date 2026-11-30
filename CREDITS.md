@@ -14,6 +14,12 @@ pnpm licenses list --prod
 
 Allowed: MIT, BSD-2-Clause, BSD-3-Clause, Apache-2.0, ISC, Zlib, 0BSD (and SIL OFL-1.1 for fonts only).
 
+| Package | Used by | Kind | License | Source |
+|---|---|---|---|---|
+| `phe` 0.6.0 | `@railbird/core` evaluator | production | MIT | https://github.com/thlorenz/phe |
+| `fast-check` 4.x | `@railbird/core` property tests | dev only | MIT | https://github.com/dubzzz/fast-check |
+| `@vitest/coverage-v8` 5.x | `@railbird/core` coverage | dev only | MIT | https://github.com/vitest-dev/vitest |
+
 ## Build tools (dev only, never shipped)
 
 The art pipeline (`packages/tools/art`, `pnpm art:*`) uses these dev dependencies:

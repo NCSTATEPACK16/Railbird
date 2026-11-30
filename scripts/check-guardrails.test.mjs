@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { writeFileSync, rmSync } from 'node:fs';
+import { writeFileSync, rmSync, mkdtempSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -11,6 +12,8 @@ import {
   NPM_ALLOWED,
   checkDependencyLicenses,
   checkAssetManifest,
+  parseLicensesOutput,
+  isTextPath,
 } from './check-guardrails.mjs';
 
 const REPO = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -102,5 +105,68 @@ test('hook mode: shipped file with banned name exits 2', () => {
     assert.match(r.stderr, /hoyle/i);
   } finally {
     rmSync(tmp, { force: true });
+  }
+});
+
+// ---- Final-review regressions ----
+
+test('banned names: hyphenated, camelCase and URL forms are caught', () => {
+  const hits = [
+    'Pocket4xUTH', 'pocket4xuth.save', 'isUTH', 'uthMode', 'UthMode', 'UTH2', 'U.T.H.',
+    'ultimate-texas-holdem', 'UltimateTexasHoldem', 'https://example.com/ultimate-texas-hold-em/',
+  ];
+  for (const c of hits) {
+    assert.equal(scanBannedNames([{ path: 'packages/game/src/a.ts', content: c }]).length, 1, c);
+  }
+  assert.equal(scanBannedNames([{ path: 'packages/game/public/UTHfelt.png', content: null }]).length, 1, 'UTHfelt.png');
+});
+
+test('banned names: lookalike words are still not flagged', () => {
+  for (const c of ['AUTH', 'SOUTH', 'TRUTH', 'YOUTH', 'MOUTHWASH', 'Uther', 'truthy', 'mouth', 'OAuth2']) {
+    assert.equal(scanBannedNames([{ path: 'packages/game/src/a.ts', content: c }]).length, 0, c);
+  }
+});
+
+test('spdx: operator precedence with parentheses', () => {
+  assert.ok(!spdxAllowed('(MIT OR Apache-2.0) AND GPL-3.0', NPM_ALLOWED));
+  assert.ok(spdxAllowed('(MIT OR Apache-2.0) AND ISC', NPM_ALLOWED));
+  assert.ok(spdxAllowed('MIT OR (GPL-3.0 AND ISC)', NPM_ALLOWED));
+  assert.ok(!spdxAllowed('(MIT', NPM_ALLOWED));
+  assert.ok(!spdxAllowed('MIT AND', NPM_ALLOWED));
+});
+
+test('license loader output: failures fail closed', () => {
+  assert.ok(parseLicensesOutput({ status: 1, stdout: '', stderr: 'boom' }).error);
+  assert.ok(parseLicensesOutput({ error: new Error('ENOENT'), status: null, stdout: '' }).error);
+  assert.deepEqual(parseLicensesOutput({ status: 0, stdout: 'No licenses in packages found' }).json, {});
+  const withPhrase = JSON.stringify({ MIT: [{ name: 'x', versions: ['1'], description: 'has no licenses issues' }] });
+  assert.deepEqual(Object.keys(parseLicensesOutput({ status: 0, stdout: withPhrase }).json), ['MIT']);
+  assert.ok(parseLicensesOutput({ status: 0, stdout: 'garbage' }).error);
+});
+
+test('text files include svg, tsx, yaml and web manifests', () => {
+  for (const p of ['a.svg', 'a.tsx', 'a.jsx', 'a.cjs', 'a.mts', 'a.yml', 'a.yaml', 'site.webmanifest', 'a.csv', 'a.ts']) {
+    assert.ok(isTextPath(p), p);
+  }
+  for (const p of ['a.png', 'a.ogg', 'a.woff2']) assert.ok(!isTextPath(p), p);
+});
+
+test('script works when invoked through a symlinked repo path', () => {
+  const link = join(mkdtempSync(join(tmpdir(), 'rb-link-')), 'repo');
+  symlinkSync(REPO, link, 'dir');
+  const tmp = join(REPO, 'packages/game/src/__guardrail_link_tmp__.ts');
+  writeFileSync(tmp, 'export const x = "Hoyle";\n');
+  try {
+    const viaLink = join(link, 'packages/game/src/__guardrail_link_tmp__.ts');
+    const hook = spawnSync(process.execPath, [join(link, 'scripts/check-guardrails.mjs'), '--hook'], {
+      input: JSON.stringify({ tool_input: { file_path: viaLink } }),
+      encoding: 'utf8',
+    });
+    assert.equal(hook.status, 2, hook.stderr);
+    const names = spawnSync(process.execPath, [join(link, 'scripts/check-guardrails.mjs'), '--names-only', viaLink], { encoding: 'utf8' });
+    assert.equal(names.status, 1, names.stderr);
+  } finally {
+    rmSync(tmp, { force: true });
+    rmSync(dirname(link), { recursive: true, force: true });
   }
 });

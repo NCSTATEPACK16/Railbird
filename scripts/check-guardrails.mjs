@@ -8,7 +8,7 @@
 //   node scripts/check-guardrails.mjs --names-only f… banned-name scan of the given shipped files
 //   node scripts/check-guardrails.mjs --hook          Claude Code PostToolUse hook (stdin JSON; exit 2 on violations)
 
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import { dirname, extname, join, relative, resolve, sep } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -16,9 +16,28 @@ import { fileURLToPath } from 'node:url';
 /** @typedef {{ rule: 'banned-name'|'license'|'manifest', where: string, detail: string }} Violation */
 /** @typedef {{ source: string, license: string, ai_generated: boolean, kind?: 'image'|'audio'|'font'|'data', credit?: string, prompt?: string }} AssetEntry */
 
-const REPO = dirname(dirname(fileURLToPath(import.meta.url)));
+// realpath so a symlinked checkout (e.g. macOS /tmp) still yields correct relative paths.
+const REPO = realpathSync(dirname(dirname(fileURLToPath(import.meta.url))));
 
-export const BANNED_PATTERN = /ultimate\s+texas|ultimate\s+hold|\buth\b|hoyle/i;
+// Each pattern targets one written form of the trademarked names.
+export const BANNED_PATTERNS = [
+  /ultimate[\W_]*(?:texas|hold)/i, // "Ultimate Texas", ultimate-texas-holdem, UltimateTexasHoldem, URL slugs
+  /hoyle/i,
+  /(?<![A-Z])UTH/, // all-caps acronym anywhere it isn't the tail of a caps word: UTH, isUTH, Pocket4xUTH, UTH2 (not AUTH, SOUTH, TRUTH)
+  /(?<![A-Za-z])[Uu]th(?![a-z])/, // standalone or camelCase head: "uth mode", uthMode, UthMode (not author, OAuth, Uther)
+  /pocket\s*4x\s*uth/i, // the project's former working name
+  /\bU\.T\.H\b/i,
+];
+
+/** @returns {{ index: number, text: string } | null} the earliest banned match */
+function firstBannedMatch(text) {
+  let best = null;
+  for (const re of BANNED_PATTERNS) {
+    const m = re.exec(text);
+    if (m && (best === null || m.index < best.index)) best = { index: m.index, text: m[0] };
+  }
+  return best;
+}
 
 export const SHIPPED_ROOTS = [
   'packages/core/src',
@@ -39,10 +58,18 @@ export const ASSET_ALLOWED = new Set([
   'OFL-1.1',
 ]);
 
-const TEXT_EXT = new Set(['.ts', '.js', '.mjs', '.json', '.html', '.css', '.txt', '.md', '.fnt', '.xml', '.glsl', '.frag', '.vert']);
+const TEXT_EXT = new Set([
+  '.ts', '.tsx', '.mts', '.cts', '.js', '.jsx', '.mjs', '.cjs', '.json', '.html', '.css', '.txt', '.md',
+  '.fnt', '.xml', '.svg', '.glsl', '.frag', '.vert', '.yml', '.yaml', '.webmanifest', '.csv',
+]);
 const SKIP_DIRS = new Set(['node_modules', 'dist', '.git']);
 
 const toPosix = (p) => p.split(sep).join('/');
+
+/** Files whose contents are scanned for banned names (everything else is checked by name only). */
+export function isTextPath(p) {
+  return TEXT_EXT.has(extname(p).toLowerCase());
+}
 
 /** @param {string} relPath POSIX path relative to the repo root */
 export function isShipped(relPath) {
@@ -60,27 +87,57 @@ export function scanBannedNames(files) {
   /** @type {Violation[]} */
   const out = [];
   for (const { path, content } of files) {
-    const nameHit = path.replace(/[_\-./\\]/g, ' ').match(BANNED_PATTERN);
-    if (nameHit) out.push({ rule: 'banned-name', where: path, detail: `file name contains "${nameHit[0]}"` });
+    const nameHit = firstBannedMatch(path.replace(/[_\-./\\]/g, ' '));
+    if (nameHit) out.push({ rule: 'banned-name', where: path, detail: `file name contains "${nameHit.text}"` });
     if (content != null) {
-      const hit = content.replace(/_/g, ' ').match(BANNED_PATTERN);
+      const hit = firstBannedMatch(content.replace(/_/g, ' '));
       if (hit) {
         const line = content.slice(0, hit.index).split('\n').length;
-        out.push({ rule: 'banned-name', where: `${path}:${line}`, detail: `contains "${hit[0].replace(/\s+/g, ' ')}"` });
+        out.push({ rule: 'banned-name', where: `${path}:${line}`, detail: `contains "${hit.text.replace(/\s+/g, ' ')}"` });
       }
     }
   }
   return out;
 }
 
-/** True if any OR-branch of the SPDX expression has every AND-part allowed. */
+/**
+ * Evaluates an SPDX expression with correct precedence (AND binds tighter than OR,
+ * parentheses group). Malformed expressions and `WITH` exceptions fail closed.
+ */
 export function spdxAllowed(expr, allowed) {
   if (!expr || typeof expr !== 'string') return false;
-  return expr
-    .replace(/[()]/g, ' ')
-    .trim()
-    .split(/\s+OR\s+/i)
-    .some((branch) => branch.split(/\s+AND\s+/i).every((part) => allowed.has(part.trim())));
+  const tokens = expr.match(/\(|\)|[^\s()]+/g) ?? [];
+  let i = 0;
+  const peek = () => tokens[i];
+  const isOp = (t, op) => typeof t === 'string' && t.toUpperCase() === op;
+  // orExpr := andExpr (OR andExpr)* ; andExpr := atom (AND atom)* ; atom := '(' orExpr ')' | id
+  function orExpr() {
+    let v = andExpr();
+    while (isOp(peek(), 'OR')) { i++; const r = andExpr(); v = v || r; }
+    return v;
+  }
+  function andExpr() {
+    let v = atom();
+    while (isOp(peek(), 'AND')) { i++; const r = atom(); v = v && r; }
+    return v;
+  }
+  function atom() {
+    const t = tokens[i++];
+    if (t === undefined || t === ')' || isOp(t, 'AND') || isOp(t, 'OR')) throw new Error('bad spdx');
+    if (t === '(') {
+      const v = orExpr();
+      if (tokens[i++] !== ')') throw new Error('bad spdx');
+      return v;
+    }
+    if (isOp(peek(), 'WITH')) { i += 2; return false; }
+    return allowed.has(t);
+  }
+  try {
+    const v = orExpr();
+    return i === tokens.length && v;
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -143,20 +200,29 @@ function walk(absPath) {
 
 function readForScan(absPath) {
   const rel = toPosix(relative(REPO, absPath));
-  const content = TEXT_EXT.has(extname(absPath).toLowerCase()) ? readFileSync(absPath, 'utf8') : null;
+  const content = isTextPath(absPath) ? readFileSync(absPath, 'utf8') : null;
   return { path: rel, content };
 }
 
-function loadLicenses() {
-  const r = spawnSync('pnpm', ['licenses', 'list', '--prod', '--json', '--recursive'], { cwd: REPO, encoding: 'utf8' });
+/** @param {{ error?: Error, status: number|null, stdout?: string, stderr?: string }} r a spawnSync result */
+export function parseLicensesOutput(r) {
   if (r.error) return { error: `could not run pnpm licenses: ${r.error.message}` };
+  if (r.status !== 0) return { error: `pnpm licenses exited ${r.status}: ${(r.stderr ?? '').trim().slice(0, 200)}` };
   const text = (r.stdout ?? '').trim();
-  if (!text || /no licenses/i.test(text)) return { json: {} };
+  if (!text) return { json: {} };
   try {
     return { json: JSON.parse(text) };
   } catch {
+    // pnpm prints a plain sentence instead of JSON when there are no production deps.
+    if (/^No licenses/i.test(text)) return { json: {} };
     return { error: `unexpected pnpm licenses output: ${text.slice(0, 200)}` };
   }
+}
+
+function loadLicenses() {
+  return parseLicensesOutput(
+    spawnSync('pnpm', ['licenses', 'list', '--prod', '--json', '--recursive'], { cwd: REPO, encoding: 'utf8' }),
+  );
 }
 
 function report(violations) {
@@ -188,7 +254,9 @@ function runFull() {
 function scanGivenFiles(paths) {
   const files = paths
     .map((p) => resolve(p))
-    .filter((abs) => existsSync(abs) && statSync(abs).isFile() && isShipped(toPosix(relative(REPO, abs))))
+    .filter((abs) => existsSync(abs))
+    .map((abs) => realpathSync(abs))
+    .filter((abs) => statSync(abs).isFile() && isShipped(toPosix(relative(REPO, abs))))
     .map(readForScan);
   return scanBannedNames(files);
 }
@@ -219,7 +287,7 @@ function runHook() {
   return 0;
 }
 
-const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+const isMain = Boolean(process.argv[1]) && existsSync(process.argv[1]) && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
 if (isMain) {
   const [mode, ...rest] = process.argv.slice(2);
   const code = mode === '--hook' ? runHook() : mode === '--names-only' ? runNamesOnly(rest) : runFull();

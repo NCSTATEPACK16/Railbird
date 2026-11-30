@@ -1,0 +1,13 @@
+{
+  "name": "@railbird/tools",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "echo \"no tests\""
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0"
+  }
+}

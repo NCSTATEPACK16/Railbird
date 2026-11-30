@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Railbird asset manifest",
+  "description": "One entry per shipped file under packages/game/public/, keyed by repo-relative path. Checked by scripts/check-guardrails.mjs; read by art:credits.",
+  "type": "object",
+  "required": ["assets"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "assets": {
+      "type": "object",
+      "additionalProperties": { "$ref": "#/$defs/AssetEntry" }
+    }
+  },
+  "$defs": {
+    "AssetEntry": {
+      "type": "object",
+      "required": ["source", "license", "ai_generated"],
+      "additionalProperties": false,
+      "properties": {
+        "source": { "type": "string", "minLength": 1, "description": "Where it came from, e.g. 'Gemini (Nano Banana Pro), hand-edited by John' or a URL" },
+        "license": {
+          "enum": ["CC0-1.0", "MIT", "CC-BY-4.0", "LicenseRef-Railbird-ARR", "LicenseRef-Attribution", "OFL-1.1"],
+          "description": "OFL-1.1 only when kind is 'font'; LicenseRef-Attribution needs 'credit'"
+        },
+        "ai_generated": { "type": "boolean" },
+        "kind": { "enum": ["image", "audio", "font", "data"] },
+        "credit": { "type": "string", "description": "Attribution line for CREDITS.md" },
+        "prompt": { "type": "string", "description": "Path to the prompt.txt used to generate the raw art" },
+        "native": {
+          "type": "object",
+          "required": ["w", "h"],
+          "properties": { "w": { "type": "integer", "minimum": 1 }, "h": { "type": "integer", "minimum": 1 } },
+          "additionalProperties": false
+        },
+        "frames": { "type": "integer", "minimum": 1 },
+        "chroma": { "enum": ["#00FF00", "#00FFFF"] }
+      }
+    }
+  }
+}

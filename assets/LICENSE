@@ -1,0 +1,21 @@
+Railbird — art, audio, character names and game name
+
+Copyright (c) 2026 NCSTATEPACK16. All rights reserved.
+
+The MIT license in the repository root covers source code only (packages/*,
+scripts, shaders). It does NOT cover:
+
+  - art and sprites (art/, packages/game/public/assets/)
+  - audio and music made for this project
+  - the character names and personalities (Artie, Dolly, 4X Frank, Nit Nora,
+    Trips Trixie) and the name "Railbird"
+
+You may view these files as part of this repository. You may not reuse,
+re-skin, redistribute or sell them without written permission.
+
+Third-party assets keep their own licenses; see CREDITS.md.
+
+Some art began as AI-generated drafts (Gemini) and was cleaned up and
+hand-edited; CREDITS.md and art/manifest.json mark which.
+
+TODO(John): choose all-rights-reserved or CC BY-NC 4.0 before first public build.

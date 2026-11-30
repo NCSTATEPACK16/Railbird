@@ -6,3 +6,5 @@ export * from './handMachine';
 export * from './ev/types';
 export * from './ev/river';
 export * from './strategy';
+export * from './ev/canonical';
+export * from './ev/flop';

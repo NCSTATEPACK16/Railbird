@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { writeFileSync, rmSync, mkdtempSync, symlinkSync } from 'node:fs';
+import { readFileSync, writeFileSync, rmSync, mkdtempSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,6 +14,7 @@ import {
   checkAssetManifest,
   parseLicensesOutput,
   isTextPath,
+  ASSET_ALLOWED,
 } from './check-guardrails.mjs';
 
 const REPO = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -168,5 +169,21 @@ test('script works when invoked through a symlinked repo path', () => {
   } finally {
     rmSync(tmp, { force: true });
     rmSync(dirname(link), { recursive: true, force: true });
+  }
+});
+
+test('license enum in art/manifest.schema.json equals ASSET_ALLOWED', () => {
+  const schema = JSON.parse(readFileSync(join(REPO, 'art', 'manifest.schema.json'), 'utf8'));
+  const enumValues = schema.$defs.AssetEntry.properties.license.enum;
+  assert.deepEqual([...enumValues].sort(), [...ASSET_ALLOWED].sort());
+});
+
+test('whitespace-only credit fails the LicenseRef-Attribution check', () => {
+  const path = 'packages/game/public/assets/attr.png';
+  for (const credit of ['   ', '\t\n', '']) {
+    const m = { assets: { [path]: { source: 'x', license: 'LicenseRef-Attribution', ai_generated: false, credit } } };
+    const v = checkAssetManifest([path], m);
+    assert.equal(v.length, 1, JSON.stringify(credit));
+    assert.match(v[0].detail, /credit/);
   }
 });

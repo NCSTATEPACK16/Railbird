@@ -79,3 +79,48 @@ export function randomPaletteImage(w: number, h: number, colors: [number, number
 export function imagesEqual(a: Image, b: Image): boolean {
   return a.width === b.width && a.height === b.height && Buffer.from(a.data).equals(Buffer.from(b.data));
 }
+
+/**
+ * Simulates what JPEG and model resampling do to pixel art: 4:2:0 chroma subsampling (colour averaged
+ * over 2×2 blocks, luma kept) and then a light 3×3 blur that softens every block edge.
+ */
+export function jpegish(img: Image): Image {
+  const { width: W, height: H } = img;
+  const ycc = new Float64Array(W * H * 3);
+  for (let i = 0; i < W * H; i++) {
+    const r = img.data[i * 4]!, g = img.data[i * 4 + 1]!, b = img.data[i * 4 + 2]!;
+    ycc[i * 3] = 0.299 * r + 0.587 * g + 0.114 * b;
+    ycc[i * 3 + 1] = -0.1687 * r - 0.3313 * g + 0.5 * b;
+    ycc[i * 3 + 2] = 0.5 * r - 0.4187 * g - 0.0813 * b;
+  }
+  for (let y = 0; y < H; y += 2) {
+    for (let x = 0; x < W; x += 2) {
+      for (const c of [1, 2]) {
+        const idx = [[x, y], [x + 1, y], [x, y + 1], [x + 1, y + 1]].filter(([a, b]) => a! < W && b! < H).map(([a, b]) => (b! * W + a!) * 3 + c);
+        const avg = idx.reduce((s, k) => s + ycc[k]!, 0) / idx.length;
+        for (const k of idx) ycc[k] = avg;
+      }
+    }
+  }
+  const rgb = createImage(W, H);
+  for (let i = 0; i < W * H; i++) {
+    const Y = ycc[i * 3]!, cb = ycc[i * 3 + 1]!, cr = ycc[i * 3 + 2]!;
+    const clamp = (v: number) => Math.max(0, Math.min(255, Math.round(v)));
+    rgb.data.set([clamp(Y + 1.402 * cr), clamp(Y - 0.34414 * cb - 0.71414 * cr), clamp(Y + 1.772 * cb), img.data[i * 4 + 3]!], i * 4);
+  }
+  const out = createImage(W, H);
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const acc = [0, 0, 0];
+      let n = 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        const xx = Math.min(W - 1, Math.max(0, x + dx)), yy = Math.min(H - 1, Math.max(0, y + dy));
+        const w = dx === 0 && dy === 0 ? 4 : 1;
+        const p = getPx(rgb, xx, yy);
+        acc[0]! += p[0] * w; acc[1]! += p[1] * w; acc[2]! += p[2] * w; n += w;
+      }
+      setPx(out, x, y, [Math.round(acc[0]! / n), Math.round(acc[1]! / n), Math.round(acc[2]! / n), getPx(rgb, x, y)[3]]);
+    }
+  }
+  return out;
+}

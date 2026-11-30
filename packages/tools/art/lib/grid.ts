@@ -4,16 +4,27 @@ import { createImage, type Image } from './image.ts';
 
 export type Detection = { scale: number; offsetX: number; offsetY: number; confidence: number };
 
-/** Channel steps at or below this are treated as noise (JPEG ringing, model dither), not edges. */
-const EDGE_NOISE = 24;
+/** Luma steps at or below this are treated as noise (JPEG ringing, model dither), not edges. */
+const EDGE_NOISE = 16;
 const MIN_SCALE = 2;
 const MAX_SCALE = 32;
-/** Below this periodicity the image has no usable grid (already 1×, or not pixel art). */
-const MIN_CONFIDENCE = 0.3;
+/**
+ * A grid is accepted when its peak is both reasonably periodic and stands well clear of the background
+ * level of the score curve. Real AI renders are soft (JPEG + resampling), so their peaks are weak in
+ * absolute terms (≈ 0.1 for ref_artie) but still several times the median.
+ */
+const MIN_PEAK = 0.06;
+const MIN_PROMINENCE = 3;
+/** A peak this strong is a grid regardless of the curve's background (clean renders with few edges). */
+const STRONG_PEAK = 0.5;
+/** Periods that fit fewer cells than this are too noisy to trust. */
+const MIN_CELLS = 8;
 /** Peaks within this fraction of the best are treated as equally good; the largest period wins. */
 const PEAK_TIE = 0.85;
 
 type Edges = { pos: Float64Array; w: Float64Array; total: number };
+
+const luma = (d: Uint8Array, i: number): number => 0.299 * d[i]! + 0.587 * d[i + 1]! + 0.114 * d[i + 2]!;
 
 /** Edge strength at each boundary along one axis, summed over the other axis. Position k = boundary between k-1 and k. */
 function edgeProfile(img: Image, axis: 'x' | 'y'): Edges {
@@ -25,10 +36,8 @@ function edgeProfile(img: Image, axis: 'x' | 'y'): Edges {
       if (axis === 'x' ? x === 0 : y === 0) continue;
       const i = (y * W + x) * 4;
       const j = axis === 'x' ? i - 4 : i - W * 4;
-      const diff = Math.max(
-        Math.abs(d[i]! - d[j]!), Math.abs(d[i + 1]! - d[j + 1]!),
-        Math.abs(d[i + 2]! - d[j + 2]!), Math.abs(d[i + 3]! - d[j + 3]!),
-      );
+      // Luma, not RGB: JPEG's 4:2:0 chroma subsampling puts colour edges on a fake 2 px grid.
+      const diff = Math.max(Math.abs(luma(d, i) - luma(d, j)), Math.abs(d[i + 3]! - d[j + 3]!));
       if (diff > EDGE_NOISE) prof[axis === 'x' ? x : y]! += diff;
     }
   }
@@ -72,7 +81,7 @@ export function detectScale(img: Image): Detection {
   const ex = edgeProfile(img, 'x');
   const ey = edgeProfile(img, 'y');
   const L = Math.max(img.width, img.height);
-  const maxS = Math.min(MAX_SCALE, Math.min(img.width, img.height) / 2);
+  const maxS = Math.min(MAX_SCALE, Math.min(img.width, img.height) / MIN_CELLS);
   if (ex.total + ey.total === 0 || maxS < MIN_SCALE) return { scale: 1, offsetX: 0, offsetY: 0, confidence: 0 };
 
   // Peak width in s is about s²/L, so step finely enough to never jump over a peak.
@@ -83,7 +92,9 @@ export function detectScale(img: Image): Detection {
     rs.push(score(ex, ey, s));
   }
   const best = Math.max(...rs);
-  if (best < MIN_CONFIDENCE) return { scale: 1, offsetX: 0, offsetY: 0, confidence: best };
+  const median = [...rs].sort((a, b) => a - b)[Math.floor(rs.length / 2)]!;
+  const accepted = best >= STRONG_PEAK || (best >= MIN_PEAK && best >= MIN_PROMINENCE * median);
+  if (!accepted) return { scale: 1, offsetX: 0, offsetY: 0, confidence: best };
 
   // A lattice of period p also fits p/2, p/3… so take the largest-period peak that is nearly as good.
   let pick = rs.indexOf(best);

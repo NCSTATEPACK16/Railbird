@@ -1,0 +1,109 @@
+{
+  "canvas": {
+    "w": 960,
+    "h": 360
+  },
+  "core": {
+    "x": 160,
+    "y": 0,
+    "w": 640,
+    "h": 360
+  },
+  "card": {
+    "w": 52,
+    "h": 72
+  },
+  "bust": {
+    "w": 96,
+    "h": 96
+  },
+  "spots": {
+    "trips": {
+      "cx": 480.0,
+      "cy": 265.1,
+      "rx": 14.0,
+      "ry": 9.1
+    },
+    "ante": {
+      "cx": 452.0,
+      "cy": 292.1,
+      "rx": 20.0,
+      "ry": 13.3
+    },
+    "blind": {
+      "cx": 508.0,
+      "cy": 292.1,
+      "rx": 20.0,
+      "ry": 13.3
+    },
+    "play": {
+      "cx": 480.0,
+      "cy": 325.2,
+      "rx": 26.0,
+      "ry": 17.6
+    }
+  },
+  "anchors": {
+    "dealerCards": [
+      {
+        "x": 451.0,
+        "y": 142.0
+      },
+      {
+        "x": 509.0,
+        "y": 142.0
+      }
+    ],
+    "board": [
+      {
+        "x": 368.0,
+        "y": 218.0
+      },
+      {
+        "x": 424.0,
+        "y": 218.0
+      },
+      {
+        "x": 480.0,
+        "y": 218.0
+      },
+      {
+        "x": 536.0,
+        "y": 218.0
+      },
+      {
+        "x": 592.0,
+        "y": 218.0
+      }
+    ],
+    "playerCards": [
+      {
+        "x": 338.0,
+        "y": 300.0
+      },
+      {
+        "x": 394.0,
+        "y": 300.0
+      }
+    ],
+    "dealerBust": {
+      "x": 480.0,
+      "y": 48.0
+    },
+    "artieBust": {
+      "x": 728.0,
+      "y": 304.0
+    },
+    "shoe": {
+      "x": 631.3,
+      "y": 128.3
+    }
+  },
+  "source": {
+    "blend": "art/blender/table.blend",
+    "camera": "TableCam",
+    "lensMm": 70.0,
+    "pitchDeg": 38.0,
+    "note": "Projected from the Blender scene with world_to_camera_view. Spots are the outer edge of each ring (bounding ellipse); anchors are centres."
+  }
+}

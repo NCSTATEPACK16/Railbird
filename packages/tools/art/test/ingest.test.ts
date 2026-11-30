@@ -132,6 +132,17 @@ describe('ingestAll', () => {
     expect(() => ingestAll({ rawDir, cleanDir, manifest: m, palette, engine: builtinEngine })).toThrow(/native/);
   });
 
+  it('keeps engine scratch files out of the clean folder when no workDir is given', () => {
+    const { rawDir, cleanDir } = setup();
+    const scratchy: typeof builtinEngine = (img, workDir) => {
+      writeFileSync(join(workDir, 'engine-scratch.png'), 'x');
+      return builtinEngine(img, workDir);
+    };
+    ingestAll({ rawDir, cleanDir, manifest: manifestFor(), palette, engine: scratchy });
+    expect(readdirSync(join(cleanDir, 'cards')).sort()).toEqual(['ace.png', 'king.png']);
+    expect(existsSync(join(cleanDir, 'engine-scratch.png'))).toBe(false);
+  });
+
   it('only processes the named assets', () => {
     const { rawDir, cleanDir } = setup();
     mkdirSync(join(rawDir, 'chips'));

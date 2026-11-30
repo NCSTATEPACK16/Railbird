@@ -1,6 +1,7 @@
 // art:ingest — raw Gemini draft → clean, native-size, palette-locked frames in art/clean/<asset>/.
 // Order: grid engine (detect, snap, downscale) → key chroma → binarize alpha → split cells → fit native → quantize.
-import { existsSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { basename, extname, join } from 'node:path';
 import { blit, cloneImage, createImage, crop, readImage, writePng, type Image } from './image.ts';
 import { nearestIndex, type RGB } from './palette.ts';
@@ -181,39 +182,47 @@ export function ingestAll(opts: IngestAllOptions): IngestReport[] {
     if (missing.length) throw new Error(`no raw folder for: ${missing.join(', ')} (looked in ${opts.rawDir})`);
   }
 
-  return assets.map((asset) => {
-    const entry = entryForAsset(opts.manifest, asset);
-    if (!entry) throw new Error(`raw/${asset}/: no manifest entry "${assetPath(asset)}" (add one with "native" and "frames")`);
-    if (!entry.native) throw new Error(`"${assetPath(asset)}" has no "native" size in the manifest`);
-    const files = readdirSync(join(opts.rawDir, asset))
-      .filter((f) => RAW_EXT.has(extname(f).toLowerCase()))
-      .sort();
-    const report: IngestReport = {
-      asset, files: files.length, frames: 0, expectedFrames: entry.frames ?? 1, details: [], warnings: [],
-    };
-    if (files.length === 0) report.warnings.push('no PNG or JPEG files');
-    for (const file of files) {
-      const r = ingestImage(readImage(join(opts.rawDir, asset, file)), {
-        native: entry.native,
-        chroma: entry.chroma ?? DEFAULT_CHROMA,
-        palette: opts.palette,
-        engine: opts.engine,
-        workDir: opts.workDir ?? opts.cleanDir,
-        ...(opts.chromaTolerance !== undefined ? { chromaTolerance: opts.chromaTolerance } : {}),
-        ...(opts.align ? { align: opts.align } : {}),
-      });
-      const stem = basename(file, extname(file));
-      r.frames.forEach((f, i) => {
-        const name = r.frames.length === 1 ? `${stem}.png` : `${stem}_${String(i + 1).padStart(2, '0')}.png`;
-        writePng(join(opts.cleanDir, asset, name), f);
-      });
-      report.frames += r.frames.length;
-      report.details.push({ file, scale: r.scale, engine: r.engine, frames: r.frames.length });
-      report.warnings.push(...r.warnings.map((w) => `${file}: ${w}`));
-    }
-    if (report.files > 0 && report.frames !== report.expectedFrames) {
-      report.warnings.push(`made ${report.frames} frame(s); the manifest says ${report.expectedFrames}`);
-    }
-    return report;
-  });
+  // Engines may write scratch files; keep them in a private temp folder, never in clean/.
+  const workDir = opts.workDir ?? mkdtempSync(join(tmpdir(), 'rb-ingest-'));
+  try {
+    return assets.map((asset) => ingestAsset(asset, opts, workDir));
+  } finally {
+    if (!opts.workDir) rmSync(workDir, { recursive: true, force: true });
+  }
+}
+
+function ingestAsset(asset: string, opts: IngestAllOptions, workDir: string): IngestReport {
+  const entry = entryForAsset(opts.manifest, asset);
+  if (!entry) throw new Error(`raw/${asset}/: no manifest entry "${assetPath(asset)}" (add one with "native" and "frames")`);
+  if (!entry.native) throw new Error(`"${assetPath(asset)}" has no "native" size in the manifest`);
+  const files = readdirSync(join(opts.rawDir, asset))
+    .filter((f) => RAW_EXT.has(extname(f).toLowerCase()))
+    .sort();
+  const report: IngestReport = {
+    asset, files: files.length, frames: 0, expectedFrames: entry.frames ?? 1, details: [], warnings: [],
+  };
+  if (files.length === 0) report.warnings.push('no PNG or JPEG files');
+  for (const file of files) {
+    const r = ingestImage(readImage(join(opts.rawDir, asset, file)), {
+      native: entry.native,
+      chroma: entry.chroma ?? DEFAULT_CHROMA,
+      palette: opts.palette,
+      engine: opts.engine,
+      workDir,
+      ...(opts.chromaTolerance !== undefined ? { chromaTolerance: opts.chromaTolerance } : {}),
+      ...(opts.align ? { align: opts.align } : {}),
+    });
+    const stem = basename(file, extname(file));
+    r.frames.forEach((f, i) => {
+      const name = r.frames.length === 1 ? `${stem}.png` : `${stem}_${String(i + 1).padStart(2, '0')}.png`;
+      writePng(join(opts.cleanDir, asset, name), f);
+    });
+    report.frames += r.frames.length;
+    report.details.push({ file, scale: r.scale, engine: r.engine, frames: r.frames.length });
+    report.warnings.push(...r.warnings.map((w) => `${file}: ${w}`));
+  }
+  if (report.files > 0 && report.frames !== report.expectedFrames) {
+    report.warnings.push(`made ${report.frames} frame(s); the manifest says ${report.expectedFrames}`);
+  }
+  return report;
 }

@@ -5,3 +5,4 @@ export * from './rules';
 export * from './handMachine';
 export * from './ev/types';
 export * from './ev/river';
+export * from './strategy';

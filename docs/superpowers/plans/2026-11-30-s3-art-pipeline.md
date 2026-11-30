@@ -262,3 +262,13 @@ All three have zero dependencies and are dev-only in `@railbird/tools`.
   - Nothing is committed.
 - [ ] Update `art/README.md` with the commands, the engine switch, the Phaser 4 Aseprite note and the naming convention.
 - [ ] Run `pnpm typecheck && pnpm test && pnpm guardrails`. All three pass. Commit.
+
+## Findings during execution
+
+- **The first detector failed on real AI art.** On `ref_artie.png` it found a 2 px period, which is a JPEG artefact: 4:2:0 chroma subsampling makes colour edges line up every 2 px. Its absolute peak was weak (R ≈ 0.11), so it fell back to 1×. Three fixes:
+  - edges are measured on luma, so the chroma grid disappears;
+  - a grid is accepted when its peak is ≥ 0.5, or when it's ≥ 0.06 and at least 3× the curve's median;
+  - a period must fit at least 8 cells, because larger periods only measure noise.
+
+  The repo's `ref_artie.png` is now a regression test and is detected at 4.05 px.
+- **The smoke result for `ref_artie` (not committed)** has a 90×100 grid with 23 fixture colours. It's resampled to 96×96 because the concept crop isn't framed at bust size, and ingest warns about that.

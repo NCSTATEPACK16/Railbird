@@ -192,3 +192,29 @@ describe('no top-up in Heat Check', () => {
     expect(newRun(DAY).session.bank).toBe(START_CHIPS);
   });
 });
+
+describe('new flop rules grade like any other', () => {
+  /** The first seed whose first hand, checked preflop, reaches a flop decision under this rule. */
+  function reachFlop(ruleId: string): HeatRun {
+    for (let seed = 1; seed < 50_000; seed++) {
+      let run: HeatRun = { ...newRun(DAY), session: newSession({ seed, topUp: false }) };
+      run = startRunHand(run);
+      run = runDecide(run, 'check').run;
+      while (!decision(run.session) && run.session.hand?.phase !== 'SETTLE') run = runAdvance(run);
+      const d = decision(run.session);
+      if (d?.street === 'flop' && d.advice.ruleId === ruleId) return run;
+    }
+    throw new Error(`no seed reaches ${ruleId}`);
+  }
+
+  it('FL_UNDERPAIR: its check counts as a correct call and the 2x bet as a mistake', () => {
+    const run = reachFlop('FL_UNDERPAIR');
+    expect(decision(run.session)!.advice.action).toBe('check');
+    const right = runDecide(run, 'check');
+    expect(right.call.verdict).toBe('right');
+    expect(right.run.heat.correct).toBe(run.heat.correct + 1);
+    const wrong = runDecide(run, 'bet2x');
+    expect(wrong.call.verdict).toBe('wrong');
+    expect(wrong.run.heat.progress).toBe(0);
+  });
+});

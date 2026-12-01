@@ -236,3 +236,30 @@ describe('settle: validation', () => {
     expect(() => settle(base(H.pairK, H.pairQ, 5 as PlayDecision))).toThrow();
   });
 });
+
+describe('settle: the qualifier option (Climb modifiers only)', () => {
+  const pair3 = s('3c 3d 9h 7s 5c');
+  const pair4 = s('4c 4d 5h 3s 2c');
+
+  it('defaults to a pair or better', () => {
+    expect(settle(base(H.pairK, pair3)).dealerQualifies).toBe(true);
+    expect(settle({ ...base(H.pairK, pair3), qualifier: undefined })).toEqual(settle(base(H.pairK, pair3)));
+  });
+
+  it('a higher qualifier turns a qualifying low pair into an Ante push', () => {
+    const r = settle({ ...base(H.pairK, pair3), qualifier: pair4 });
+    expect(r.dealerQualifies).toBe(false);
+    expect(r.ante).toEqual(bet(10, 'push', 0));
+    expect(r.play).toEqual(bet(40, 'win', 40));
+    expect(settle({ ...base(H.pairK, pair4), qualifier: pair4 }).dealerQualifies).toBe(true);
+  });
+
+  it('dealerQualifies takes the same threshold', () => {
+    expect(dealerQualifies(pair3, pair4)).toBe(false);
+    expect(dealerQualifies(pair4, pair4)).toBe(true);
+  });
+
+  it.each([0, 9000, 1.5, Number.NaN])('throws on qualifier %s', (q) => {
+    expect(() => settle({ ...base(H.pairK, H.pairQ), qualifier: q })).toThrow();
+  });
+});

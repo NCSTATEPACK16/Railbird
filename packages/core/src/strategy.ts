@@ -4,13 +4,13 @@
  * tracked per rule and Artie can explain it in a line.
  *
  * Definitions (see docs/superpowers/plans/2026-11-30-s2-solver-strategy.md):
- * - "Hidden" means a hole card is part of the hand.
+ * - "Hidden" means a hole card is part of the made hand, not just a kicker.
  * - "Dealer outs" are the unseen single cards c for which board + c alone
  *   beats the player's hand.
  */
 
 import { RANK_CHARS, deckWithout, rankOf, suitOf, type Card } from './cards';
-import { HandCategory, categoryOf, evaluate6Fast, evaluateHand } from './evaluator';
+import { HandCategory, categoryOf, evaluate6Fast, evaluateHand, type HandScore } from './evaluator';
 import { assertDeal, type Action } from './ev/types';
 
 export type Street = 'preflop' | 'flop' | 'river';
@@ -131,16 +131,72 @@ export function flopAdvice(hole: readonly Card[], flop: readonly Card[]): Advice
 
 /** Everything the river rule looks at. The solver computes these in bulk. */
 export interface RiverFeatures {
-  readonly playerCategory: HandCategory;
-  readonly boardCategory: HandCategory;
-  readonly holePair: boolean;
-  readonly holeOnBoard: boolean;
+  /** A hole card is part of the player's made hand, pair or better (see holeCardPlays). */
+  readonly hidden: boolean;
   /** Unseen single cards that, with the board alone, beat the player. */
   readonly dealerOuts: number;
 }
 
 /** Bet 1x with fewer than this many dealer outs. */
 export const RIVER_OUTS_LIMIT = 21;
+
+/** What holeCardPlays needs to know about a 5-card board; the solver computes it once per board. */
+export interface BoardFacts {
+  readonly score: HandScore;
+  readonly category: HandCategory;
+  /** Bit r is set when rank r is on the board. */
+  readonly rankMask: number;
+  /** The lower pair's rank when the board is two pair, else -1. */
+  readonly lowPairRank: number;
+}
+
+export function boardFacts(board: readonly Card[]): BoardFacts {
+  const score = evaluateHand(board);
+  const counts = new Array<number>(13).fill(0);
+  let rankMask = 0;
+  for (const c of board) {
+    counts[rankOf(c)]!++;
+    rankMask |= 1 << rankOf(c);
+  }
+  const category = categoryOf(score);
+  const lowPairRank = category === HandCategory.TwoPair ? counts.findIndex((n) => n === 2) : -1;
+  return { score, category, rankMask, lowPairRank };
+}
+
+/**
+ * River "hidden": the player has a pair or better and a hole card is part of
+ * the made hand, not just a kicker. A counterfeited card (2-3 on K-K-7-7-2)
+ * doesn't count. Within the board's own category, a hole card plays only if
+ * it lifts a two pair, straight, flush or full house above the board's;
+ * an equal pair, trips or quads can't use one.
+ */
+export function holeCardPlays(
+  playerScore: HandScore,
+  playerCategory: HandCategory,
+  rankA: number,
+  rankB: number,
+  board: BoardFacts,
+): boolean {
+  if (playerCategory < HandCategory.Pair) return false;
+  if (playerCategory > board.category) return true;
+  switch (playerCategory) {
+    case HandCategory.TwoPair: {
+      // The board is X-X-Y-Y-z. A hole card can only add a pair (pocket pair, or
+      // matching z); it plays if that pair outranks Y.
+      const y = board.lowPairRank;
+      const paired = (r: number): boolean => ((board.rankMask >> r) & 1) === 1;
+      return (rankA === rankB && rankA > y) || (paired(rankA) && rankA > y) || (paired(rankB) && rankB > y);
+    }
+    case HandCategory.Straight:
+    case HandCategory.Flush:
+    case HandCategory.FullHouse:
+    case HandCategory.StraightFlush:
+      // No kickers in these hands: beating the board means a hole card is in it.
+      return playerScore > board.score;
+    default:
+      return false;
+  }
+}
 
 export function riverFeatures(hole: readonly Card[], board: readonly Card[]): RiverFeatures {
   assertDeal(hole, board, 5);
@@ -150,19 +206,12 @@ export function riverFeatures(hole: readonly Card[], board: readonly Card[]): Ri
   for (const c of deckWithout([...hole, ...board])) {
     if (evaluate6Fast(b0, b1, b2, b3, b4, c) > player) dealerOuts++;
   }
-  return {
-    playerCategory: categoryOf(player),
-    boardCategory: categoryOf(evaluateHand(board)),
-    holePair: rankOf(hole[0]!) === rankOf(hole[1]!),
-    holeOnBoard: holeOnBoard(hole, board),
-    dealerOuts,
-  };
+  const hidden = holeCardPlays(player, categoryOf(player), rankOf(hole[0]!), rankOf(hole[1]!), boardFacts(board));
+  return { hidden, dealerOuts };
 }
 
 export function riverRule(f: RiverFeatures): RuleId {
-  const hidden =
-    f.playerCategory >= HandCategory.Pair && (f.playerCategory > f.boardCategory || f.holePair || f.holeOnBoard);
-  if (hidden) return 'RV_HIDDEN_PAIR';
+  if (f.hidden) return 'RV_HIDDEN_PAIR';
   return f.dealerOuts < RIVER_OUTS_LIMIT ? 'RV_21_OUTS' : 'RV_FOLD';
 }
 

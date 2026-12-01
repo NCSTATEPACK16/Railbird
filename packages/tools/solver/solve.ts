@@ -14,6 +14,8 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { availableParallelism, cpus } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
+import { outputPaths } from './paths';
+import { awaitWorker } from './workerPool';
 import { fileURLToPath } from 'node:url';
 import { Worker } from 'node:worker_threads';
 import { canonicalKey, flopEv, mulberry32, riverAdvice, riverEv } from './core';
@@ -38,6 +40,8 @@ async function main(): Promise<void> {
   const prefixLimit = arg('prefixes') === undefined ? Infinity : Number(arg('prefixes'));
   const outDir = arg('out');
   const smoke = prefixLimit !== Infinity;
+  if (smoke && !(prefixLimit > 0)) throw new Error(`--prefixes needs a positive number, got ${arg('prefixes')}`);
+  const paths = outputPaths({ smoke, outDir, repo: REPO, here: HERE });
 
   // Tasks: every (c0, c1) prefix of a sorted board, biggest first.
   let tasks: { c0: number; c1: number; boards: number }[] = [];
@@ -54,34 +58,32 @@ async function main(): Promise<void> {
   let total: { acc: Accumulators; stats: RiverStats } | null = null;
 
   await Promise.all(
-    Array.from({ length: workerCount }, () =>
-      new Promise<void>((resolveWorker, reject) => {
-        const worker = new Worker(new URL('./worker.ts', import.meta.url));
-        const send = (m: ToWorker): void => worker.postMessage(m);
-        const dispatch = (): void => {
-          const t = tasks[next++];
-          send(t ? { type: 'task', c0: t.c0, c1: t.c1 } : { type: 'finish' });
-        };
-        worker.on('message', (m: FromWorker) => {
-          if (m.type === 'done') {
-            doneBoards += m.boards;
-            const now = performance.now();
-            if (now - lastLog > 15000) {
-              lastLog = now;
-              const secs = (now - started) / 1000;
-              const eta = (secs / doneBoards) * (totalBoards - doneBoards);
-              console.log(`  ${((100 * doneBoards) / totalBoards).toFixed(1)}%  ${secs.toFixed(0)}s elapsed, ETA ${eta.toFixed(0)}s`);
-            }
-            dispatch();
-          } else {
-            total = total === null ? { acc: m.acc, stats: m.stats } : merge(total, m);
-            resolveWorker();
+    Array.from({ length: workerCount }, () => {
+      const worker = new Worker(new URL('./worker.ts', import.meta.url));
+      const send = (m: ToWorker): void => worker.postMessage(m);
+      const dispatch = (): void => {
+        const t = tasks[next++];
+        send(t ? { type: 'task', c0: t.c0, c1: t.c1 } : { type: 'finish' });
+      };
+      const finished = awaitWorker<FromWorker>(worker, (m) => {
+        if (m.type === 'done') {
+          doneBoards += m.boards;
+          const now = performance.now();
+          if (now - lastLog > 15000) {
+            lastLog = now;
+            const secs = (now - started) / 1000;
+            const eta = (secs / doneBoards) * (totalBoards - doneBoards);
+            console.log(`  ${((100 * doneBoards) / totalBoards).toFixed(1)}%  ${secs.toFixed(0)}s elapsed, ETA ${eta.toFixed(0)}s`);
           }
-        });
-        worker.on('error', reject);
-        dispatch();
-      }),
-    ),
+          dispatch();
+          return false;
+        }
+        total = total === null ? { acc: m.acc, stats: m.stats } : merge(total, m);
+        return true;
+      });
+      dispatch();
+      return finished;
+    }),
   );
   if (doneBoards !== totalBoards) throw new Error(`ran ${doneBoards} of ${totalBoards} boards`);
   const { acc, stats } = total!;
@@ -145,13 +147,11 @@ async function main(): Promise<void> {
     checksums: { 'preflop.json': sha(preflopJson), 'close-calls.json': sha(closeCallsJson) },
   };
 
-  const preflopPath = outDir ? join(outDir, 'preflop.json') : join(REPO, 'packages/core/src/data/preflop.json');
-  const out = outDir ?? join(HERE, 'out');
-  mkdirSync(dirname(preflopPath), { recursive: true });
-  mkdirSync(out, { recursive: true });
-  writeFileSync(preflopPath, preflopJson);
-  writeFileSync(join(out, 'close-calls.json'), closeCallsJson);
-  writeFileSync(join(out, 'summary.json'), json(summary));
+  mkdirSync(dirname(paths.preflop), { recursive: true });
+  mkdirSync(paths.dir, { recursive: true });
+  writeFileSync(paths.preflop, preflopJson);
+  writeFileSync(join(paths.dir, 'close-calls.json'), closeCallsJson);
+  writeFileSync(join(paths.dir, 'summary.json'), json(summary));
 
   const pct = (x: number): string => `${(100 * x).toFixed(4)}%`;
   console.log(`optimal edge ${pct(res.edgeOptimal)}, basic edge ${pct(res.edgeBasic)}, gap ${pct(summary.gap)}`);

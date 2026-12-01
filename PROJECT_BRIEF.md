@@ -116,7 +116,7 @@ railbird/
 
 ### 5a. Basic strategy (rule-based, human-readable; used for hint text)
 - **Preflop 4x:** any pair 3-3+, any Ace, K2s+, K5o+, Q6s+, Q8o+, J8s+, JTo. Otherwise check. **Never 3x** (3x is always worse than 4x).
-- **Flop 2x:** two pair or better; hidden pair (a pair that uses a hole card), except pocket 2s; four to a flush with a hidden 10 or higher of that suit. Otherwise check.
+- **Flop 2x:** two pair or better; hidden pair (a pair that uses a hole card), except pocket 2s; four to a flush with a hidden 10 or higher of that suit. Otherwise check. **Exception (from the exact solver):** pocket 2s, 3s or 4s on a paired flop where every flop card is higher than the pair: check, even though it's two pair (`FL_UNDERPAIR`).
 - **River 1x:** hidden pair or better, **or** fewer than **21 dealer outs** (dealer hole-card holdings that beat you). Otherwise fold.
 
 Every rule has an ID (`PF_PAIR`, `FL_HIDDEN_PAIR`, `RV_21_OUTS`, …) so mastery can be tracked per rule.

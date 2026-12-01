@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { FULL_DECK, deckWithout, parseCards, rankOf, suitOf } from '../src/cards';
 import { HandCategory, evaluateHand } from '../src/evaluator';
 import { shuffledDeck } from '../src/rng';
+import { flopEv } from '../src/ev/flop';
 import {
   RIVER_OUTS_LIMIT,
   RULES,
@@ -74,7 +75,16 @@ describe('flopAdvice', () => {
   it.each<[string, string, RuleId]>([
     ['2c 2d', '2h 9s Kd', 'FL_TWO_PAIR'],
     ['2c 2d', '5h 9s Kd', 'FL_CHECK'],
-    ['2c 2d', '9h 9s Kd', 'FL_TWO_PAIR'],
+    ['2c 2d', '9h 9s Kd', 'FL_UNDERPAIR'],
+    ['2c 2d', '3h 3s 4d', 'FL_UNDERPAIR'],
+    ['3c 3d', 'Th Ts Jd', 'FL_UNDERPAIR'],
+    ['4c 4d', 'Th Ts Jd', 'FL_UNDERPAIR'],
+    ['4c 4d', '5h 5s 6d', 'FL_UNDERPAIR'],
+    ['5c 5d', 'Th Ts Jd', 'FL_TWO_PAIR'], // 55 and up still bet
+    ['3c 3d', '2h 2s 9d', 'FL_TWO_PAIR'], // the board pair is below the pocket pair
+    ['4c 4d', '9h 9s 2d', 'FL_TWO_PAIR'], // a flop card is below the pocket pair
+    ['4c 4d', '9h 9s 4s', 'FL_TWO_PAIR'], // full house
+    ['2c 2d', '9h 9s 2s', 'FL_TWO_PAIR'], // full house
     ['3c 3d', '5h 9s Kd', 'FL_HIDDEN_PAIR'],
     ['Ac 7d', '7h 9s Kd', 'FL_HIDDEN_PAIR'],
     ['2c 7d', '2h 9s Kd', 'FL_HIDDEN_PAIR'],
@@ -104,13 +114,7 @@ describe('riverFeatures', () => {
     const hole = parseCards('Ac 4d');
     const board = parseCards('2h 2s 5d 9c Qh');
     const f = riverFeatures(hole, board);
-    expect(f).toEqual({
-      playerCategory: HandCategory.Pair,
-      boardCategory: HandCategory.Pair,
-      holePair: false,
-      holeOnBoard: false,
-      dealerOuts: bruteOuts(hole, board),
-    });
+    expect(f).toEqual({ hidden: false, dealerOuts: bruteOuts(hole, board) });
     // 5s, 9s, Qs (3 each) and the last two 2s beat A-4 here; a K or A does not.
     expect(f.dealerOuts).toBe(11);
   });
@@ -123,25 +127,42 @@ describe('riverFeatures', () => {
   });
 });
 
-describe('riverRule', () => {
-  const base: RiverFeatures = {
-    playerCategory: HandCategory.HighCard,
-    boardCategory: HandCategory.HighCard,
-    holePair: false,
-    holeOnBoard: false,
-    dealerOuts: 30,
-  };
+describe('holeCardPlays (river "hidden")', () => {
+  const hidden = (h: string, b: string) => riverFeatures(parseCards(h), parseCards(b)).hidden;
 
-  it('bets a hidden pair or better', () => {
-    expect(riverRule({ ...base, playerCategory: HandCategory.Pair, holeOnBoard: true })).toBe('RV_HIDDEN_PAIR');
-    expect(riverRule({ ...base, playerCategory: HandCategory.Pair, holePair: true })).toBe('RV_HIDDEN_PAIR');
-    expect(riverRule({ ...base, playerCategory: HandCategory.Flush })).toBe('RV_HIDDEN_PAIR');
+  it('counts a pair or better that a hole card makes', () => {
+    expect(hidden('3c 3d', '2h 7s 9d Jc Kh')).toBe(true); // pocket pair
+    expect(hidden('9c 4d', '2h 7s 9d Jc Kh')).toBe(true); // pairs the board
+    expect(hidden('Ac 4d', '2h 2s 5d 9c Ah')).toBe(true); // two pair over a board pair
+    expect(hidden('Qc 3d', 'Ks Kh 7d 7s Qh')).toBe(true); // KKQQ beats the board's KK77
+    expect(hidden('Qc Qd', 'Ks Kh 7d 7s 2h')).toBe(true); // pocket QQ over the board's 77
+    expect(hidden('Ac Ad', 'Ks Kh Kd 7s 7h')).toBe(true); // KKKAA beats the board's KKK77
+    expect(hidden('Kc 2d', '7s 7h 7d Ks Kh')).toBe(true); // KKK77 beats the board's 777KK
   });
 
-  it('does not count a pair that is only on the board', () => {
-    expect(
-      riverRule({ ...base, playerCategory: HandCategory.Pair, boardCategory: HandCategory.Pair }),
-    ).toBe('RV_FOLD');
+  it('counts a higher straight or flush that a hole card makes', () => {
+    expect(hidden('Tc 3d', '5s 6h 7d 8s 9h')).toBe(true);
+    expect(hidden('6h 2d', 'Ah Kh 7h 5h 4h')).toBe(true); // A-K-7-6-5 beats the board's A-K-7-5-4
+    expect(hidden('3h 2d', 'Ah Kh 7h 5h 4h')).toBe(false); // the 3h is below the board flush
+    expect(hidden('Th 2d', 'Ah Kh Qh Jh 9h')).toBe(true); // royal flush
+  });
+
+  it('does not count a counterfeited hole card', () => {
+    expect(hidden('2c 3d', 'Ks Kh 7d 7s 2h')).toBe(false); // 22 loses to the board's two pair
+    expect(hidden('5c 5d', 'Ks Kh 7d 7s 2h')).toBe(false); // pocket 55 only adds a kicker
+    expect(hidden('7c 2d', 'Ks Kh Kd 7s 7h')).toBe(false); // the board's full house plays
+    expect(hidden('2c 3d', 'Ks Kh Kd Kc 9h')).toBe(false); // a kicker to board quads
+    expect(hidden('4c 3d', '5s 6h 7d 8s 9h')).toBe(false); // the board straight plays
+    expect(hidden('2h 2d', 'Ah Kh Qh Jh 9h')).toBe(false); // the board flush plays
+    expect(hidden('Ac 4d', '2h 2s 5d 9c Qh')).toBe(false); // the pair is only on the board
+  });
+});
+
+describe('riverRule', () => {
+  const base: RiverFeatures = { hidden: false, dealerOuts: 30 };
+
+  it('bets a hidden pair or better', () => {
+    expect(riverRule({ ...base, hidden: true })).toBe('RV_HIDDEN_PAIR');
   });
 
   it('bets with fewer than 21 dealer outs and folds at 21', () => {
@@ -154,6 +175,25 @@ describe('riverRule', () => {
     expect(riverAdvice(parseCards('3c 3d'), parseCards('2h 7s 9d Jc Kh')).ruleId).toBe('RV_HIDDEN_PAIR');
     expect(riverAdvice(parseCards('Ac 4d'), parseCards('2h 2s 5d 9c Qh')).ruleId).toBe('RV_21_OUTS');
     expect(riverAdvice(parseCards('3c 2d'), parseCards('Ah Kd 9s 7c 5h')).action).toBe('fold');
+    // Counterfeited: the exact EV folds this (costs 0.97 Antes to bet).
+    expect(riverAdvice(parseCards('2c 3d'), parseCards('Ks Kh 7d 7s 2h')).action).toBe('fold');
+  });
+});
+
+describe('FL_UNDERPAIR follows the exact flop EV at its boundary', () => {
+  // Golden cases from the solver: check where the rule checks, bet 2x just outside it.
+  it.each<[string, string, 'check' | 'bet2x']>([
+    ['2c 2d', '3h 3s 4d', 'check'],
+    ['2c 2d', 'Kh Ks Ad', 'check'],
+    ['3c 3d', 'Th Ts Jd', 'check'],
+    ['4c 4d', 'Th Ts Jd', 'check'],
+    ['5c 5d', 'Th Ts Jd', 'bet2x'],
+    ['3c 3d', '2h 2s 9d', 'bet2x'],
+    ['4c 4d', '9h 9s 2d', 'bet2x'],
+  ])('%s on %s: exact EV says %s, and so does the rule', (hole, flop, best) => {
+    const ev = flopEv(parseCards(hole), parseCards(flop), new Map());
+    expect(ev.action).toBe(best);
+    expect(flopAdvice(parseCards(hole), parseCards(flop)).action).toBe(best);
   });
 });
 

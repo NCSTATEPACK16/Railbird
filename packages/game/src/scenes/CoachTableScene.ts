@@ -326,14 +326,18 @@ export class CoachTableScene extends Phaser.Scene {
   }
 
   protected setButtons(defs: ButtonDef[]): void {
-    const same = defs.length === this.defs.length && defs.every((d, i) => d.label === this.defs[i]!.label);
+    const old = this.defs;
     this.defs = defs;
-    if (same && this.buttons.length === defs.length) return;
-    for (const b of this.buttons) b.destroy();
     this.slots = coachButtons(defs.map((d) => d.label), SPOTS);
-    this.buttons = this.slots.map(
-      (slot, i) => new PixelButton(this, slot, defs[i]!.primary, () => this.defs.find((d) => d.label === slot.label)?.act()),
-    );
+    if (this.buttons.length === defs.length) {
+      // Same number of buttons: relabel in place so they stay tappable this frame (see PixelButton.setLabel).
+      defs.forEach((d, i) => {
+        if (d.label !== old[i]?.label || d.primary !== old[i]?.primary) this.buttons[i]!.setLabel(d.label, d.primary);
+      });
+      return;
+    }
+    for (const b of this.buttons) b.destroy();
+    this.buttons = this.slots.map((slot, i) => new PixelButton(this, slot, defs[i]!.primary, () => this.defs[i]?.act()));
   }
 
   // ---------------------------------------------------------------- flow

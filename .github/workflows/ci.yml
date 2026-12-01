@@ -39,6 +39,7 @@ jobs:
           path: |
             docs/screenshots/cardlab/
             docs/screenshots/coach/
+            docs/screenshots/heat/
             packages/game/playwright-report/
             packages/game/test-results/
           if-no-files-found: ignore

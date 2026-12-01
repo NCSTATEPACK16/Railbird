@@ -38,6 +38,7 @@ test.describe('a coached hand (iPhone 13/14)', () => {
   test.use({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
 
   test('bet, ask, a wrong call, two right calls, showdown', async ({ page }) => {
+    test.setTimeout(60_000); // a whole hand, plus a cold dev server when this runs first
     await page.goto(HAND);
     await ready(page);
     expect(await labels(page)).toEqual(['DEAL', 'TRIPS: OFF', 'HEAT CHECK']);

@@ -30,7 +30,8 @@ function drawButton(w: number, h: number, label: string, primary: boolean, state
 
 export class PixelButton extends Phaser.GameObjects.Container {
   private readonly image: Phaser.GameObjects.Image;
-  private readonly keys: Record<ButtonState, string>;
+  private keys!: Record<ButtonState, string>;
+  private readonly slot: ButtonSlot;
   private pressed = false;
 
   constructor(scene: Phaser.Scene, slot: ButtonSlot, primary: boolean, onClick: () => void) {
@@ -39,18 +40,12 @@ export class PixelButton extends Phaser.GameObjects.Container {
     const cx = slot.hit.x + slot.hit.w / 2;
     const cy = slot.hit.y + slot.hit.h / 2;
     super(scene, cx, cy);
-    const { w, h } = slot.visible;
-    const id = `btn-${slot.label}-${primary ? 'p' : 's'}`;
-    this.keys = {
-      up: addPixelTexture(scene, `${id}-up`, drawButton(w, h, slot.label, primary, 'up')),
-      hover: addPixelTexture(scene, `${id}-hover`, drawButton(w, h, slot.label, primary, 'hover')),
-      down: addPixelTexture(scene, `${id}-down`, drawButton(w, h, slot.label, primary, 'down')),
-    };
-    this.image = scene.add.image(slot.visible.x - cx, slot.visible.y - cy, this.keys.up).setOrigin(0, 0);
+    this.slot = slot;
+    this.image = scene.add.image(slot.visible.x - cx, slot.visible.y - cy, '__DEFAULT').setOrigin(0, 0);
     this.add(this.image);
+    this.setLabel(slot.label, primary);
     this.setSize(slot.hit.w, slot.hit.h);
     this.setInteractive(new Phaser.Geom.Rectangle(0, 0, slot.hit.w, slot.hit.h), Phaser.Geom.Rectangle.Contains);
-    this.setName(slot.label);
     this.on('pointerover', () => this.show(this.pressed ? 'down' : 'hover'));
     this.on('pointerout', () => {
       this.pressed = false;
@@ -67,6 +62,24 @@ export class PixelButton extends Phaser.GameObjects.Container {
       if (fire) onClick();
     });
     scene.add.existing(this);
+  }
+
+  /**
+   * Redraws this button with a new label in the same place. Reusing the button keeps it hit-testable at
+   * once; a freshly created interactive object only joins Phaser's input list on the next update, so a
+   * tap in the same frame as a rebuild would be lost.
+   */
+  setLabel(label: string, primary: boolean): this {
+    const { w, h } = this.slot.visible;
+    const id = `btn-${label}-${primary ? 'p' : 's'}`;
+    this.keys = {
+      up: addPixelTexture(this.scene, `${id}-up`, drawButton(w, h, label, primary, 'up')),
+      hover: addPixelTexture(this.scene, `${id}-hover`, drawButton(w, h, label, primary, 'hover')),
+      down: addPixelTexture(this.scene, `${id}-down`, drawButton(w, h, label, primary, 'down')),
+    };
+    this.setName(label);
+    this.show(this.pressed ? 'down' : 'up');
+    return this;
   }
 
   private show(state: ButtonState): void {

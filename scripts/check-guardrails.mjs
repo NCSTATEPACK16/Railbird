@@ -183,7 +183,7 @@ export function checkAssetManifest(assetPaths, manifest) {
     if (typeof e.ai_generated !== 'boolean') bad('missing boolean "ai_generated"');
     if (!ASSET_ALLOWED.has(e.license)) bad(`license "${e.license}" is not on the asset allowlist`);
     else if (e.license === 'OFL-1.1' && e.kind !== 'font') bad('OFL-1.1 is allowed for fonts only');
-    else if (e.license === 'LicenseRef-Attribution' && !e.credit) bad('attribution license needs a "credit"');
+    else if (e.license === 'LicenseRef-Attribution' && !(typeof e.credit === 'string' && e.credit.trim())) bad('attribution license needs a "credit"');
   }
   return out;
 }

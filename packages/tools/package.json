@@ -12,6 +12,10 @@
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
+    "@types/pngjs": "^6.0.5",
+    "jpeg-js": "^0.4.4",
+    "maxrects-packer": "^3.0.0",
+    "pngjs": "^7.0.0",
     "vitest": "^5.1.2"
   }
 }

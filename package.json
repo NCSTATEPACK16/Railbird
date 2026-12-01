@@ -12,6 +12,10 @@
     "guardrails": "node scripts/check-guardrails.mjs",
     "dev": "pnpm --filter @railbird/game dev",
     "build": "pnpm --filter @railbird/game build",
+    "art:ingest": "node packages/tools/art/cli/ingest.ts",
+    "art:check": "node packages/tools/art/cli/check.ts",
+    "art:pack": "node packages/tools/art/cli/pack.ts",
+    "art:credits": "node packages/tools/art/cli/credits.ts",
     "prepare": "simple-git-hooks"
   },
   "devDependencies": {

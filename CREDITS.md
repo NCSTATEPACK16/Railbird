@@ -20,6 +20,22 @@ Allowed: MIT, BSD-2-Clause, BSD-3-Clause, Apache-2.0, ISC, Zlib, 0BSD (and SIL O
 | `fast-check` 4.x | `@railbird/core` property tests | dev only | MIT | https://github.com/dubzzz/fast-check |
 | `@vitest/coverage-v8` 5.x | `@railbird/core` coverage | dev only | MIT | https://github.com/vitest-dev/vitest |
 
+## Build tools (dev only, never shipped)
+
+The art pipeline (`packages/tools/art`, `pnpm art:*`) uses these dev dependencies:
+
+| Package | Version | License | Used for |
+|---|---|---|---|
+| [pngjs](https://github.com/pngjs/pngjs) | 7.0.0 | MIT | PNG read and write |
+| [jpeg-js](https://github.com/jpeg-js/jpeg-js) | 0.4.4 | BSD-3-Clause | Reading JPEG drafts |
+| [maxrects-packer](https://github.com/soimy/maxrects-packer) | 3.0.0 | MIT | Atlas packing in `art:pack` |
+| [vitest](https://github.com/vitest-dev/vitest) | 5.1.2 | MIT | Tests |
+| [@types/pngjs](https://github.com/DefinitelyTyped/DefinitelyTyped) | 6.0.5 | MIT | Type definitions |
+
+External programs these scripts can call if you have them installed. They are not npm dependencies and nothing from them is committed or shipped:
+- **unfake CLI** ([jenissimo/unfake.js](https://github.com/jenissimo/unfake.js), MIT). `art:ingest --engine unfake|auto` uses it. Its binary links libimagequant, which is GPL-3.0-or-later, so treat it like Blender: run it locally, never bundle it.
+- **Aseprite CLI** (Aseprite's own license). `art:pack` uses it for `.aseprite` masters.
+
 ## Assets
 
 `art:credits` (session S3) regenerates this table from `art/manifest.json`.

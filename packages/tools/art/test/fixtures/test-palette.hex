@@ -1,0 +1,35 @@
+; TEST FIXTURE ONLY — not the Railbird palette. The real one is art/palette/railbird.hex,
+; which John locks at the P1 gate. Built from the style-block anchor colours plus neutrals
+; and skin tones so tests and smoke runs have something realistic to quantize to.
+1a1626
+2b2838
+4a4658
+7a7488
+b4aec0
+e8e4ee
+fff8ec
+1b2340
+2c3a66
+4a6a9c
+1f6b45
+2f8a5a
+5cb878
+5a3825
+7a5236
+a07850
+6e2030
+a03040
+d6337a
+f070a0
+ffcf7a
+f0a040
+c87028
+ffe8b0
+f4c8a0
+d8a078
+b07850
+805038
+583020
+3a2a20
+c0c8a8
+e8d8a0

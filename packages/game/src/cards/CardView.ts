@@ -13,7 +13,8 @@
 import Phaser from 'phaser';
 import type { Card } from '@railbird/core/src/cards';
 import { cardFeel } from './cardFeel.config';
-import { createSpring, isAtRest, stepSpring, velocityTilt, type Spring } from './CardSpring';
+import { createMotion, motionAtRest, placeMotion, stepMotion, type CardMotion } from './cardMotion';
+import type { Spring } from './CardSpring';
 import { BACK_KEY, faceKey, SHADOW_KEY } from './textures';
 import type { Point } from '../view/scaling';
 
@@ -46,16 +47,23 @@ export class CardView extends Phaser.GameObjects.Container {
   private readonly inner: Phaser.GameObjects.Container;
   private readonly back: Phaser.GameObjects.Image;
   private readonly face: Phaser.GameObjects.Image;
-  private readonly sx: Spring;
-  private readonly sy: Spring;
-  private readonly tilt: Spring = createSpring(0);
+  /** Position springs and velocity tilt (pure; see cardMotion.ts). */
+  private readonly motion: CardMotion;
+  private get sx(): Spring {
+    return this.motion.sx;
+  }
+  private get sy(): Spring {
+    return this.motion.sy;
+  }
+  private get tilt(): Spring {
+    return this.motion.tilt;
+  }
   private readonly fx: Fx = { flipScale: 1, flipLift: 0, squashY: 1, pop: 1, popRot: 0, hover: 0, fold: 0 };
   private pointer = { x: 0, y: 0 };
   private flipping = false;
   /** A deal is scheduled (its delay may not have started yet). */
   private dealing = false;
   private dealPos: Point = { x: 0, y: 0 };
-  private prevX = 0;
   private readonly swayPhase: number;
   private readonly swayPeriod: number;
   private readonly sway: boolean;
@@ -68,9 +76,7 @@ export class CardView extends Phaser.GameObjects.Container {
     super(scene, rest.x, rest.y);
     this.card = card;
     this.rest = { ...rest };
-    this.sx = createSpring(rest.x);
-    this.sy = createSpring(rest.y);
-    this.prevX = rest.x;
+    this.motion = createMotion(rest.x, rest.y);
     this.sway = opts.sway;
     const { periodMinS, periodMaxS } = cardFeel.idleSway;
     this.swayPhase = opts.rng() * Math.PI * 2;
@@ -109,12 +115,8 @@ export class CardView extends Phaser.GameObjects.Container {
     this.mode = 'hidden';
     this.showFace(false);
     this.setVisible(false);
-    for (const s of [this.sx, this.sy]) s.velocity = 0;
-    this.sx.value = this.sx.target = at.x;
-    this.sy.value = this.sy.target = at.y;
-    this.tilt.value = this.tilt.velocity = 0;
+    placeMotion(this.motion, at.x, at.y);
     this.setPosition(at.x, at.y);
-    this.prevX = at.x;
   }
 
   /** Arc from the shoe to `to`: ease-out, then a landing squash. Resolves on landing. */
@@ -286,7 +288,8 @@ export class CardView extends Phaser.GameObjects.Container {
   busy(): boolean {
     if (this.dealing) return true;
     if (this.mode === 'hidden') return false;
-    return this.flipping || !isAtRest(this.sx) || !isAtRest(this.sy) || this.scene.tweens.isTweening(this.fx);
+    // Tilt counts too: a card isn't at rest until its rotation is back at exactly 0.
+    return this.flipping || !motionAtRest(this.motion) || this.scene.tweens.isTweening(this.fx);
   }
 
   /** Called by the scene every frame. */
@@ -294,20 +297,7 @@ export class CardView extends Phaser.GameObjects.Container {
     if (this.mode === 'hidden') return;
     const dt = Math.min(deltaMs, 100) / 1000;
     this.age += dt;
-    if (this.mode === 'spring') {
-      stepSpring(this.sx, cardFeel.spring, dt);
-      stepSpring(this.sy, cardFeel.spring, dt);
-      // Brief §7b: resting positions snap to whole pixels at the base resolution.
-      if (isAtRest(this.sx) && isAtRest(this.sy)) {
-        this.sx.value = this.sx.target = Math.round(this.sx.target);
-        this.sy.value = this.sy.target = Math.round(this.sy.target);
-        this.sx.velocity = this.sy.velocity = 0;
-      }
-    }
-    const vx = dt > 0 ? (this.sx.value - this.prevX) / dt : 0;
-    this.prevX = this.sx.value;
-    this.tilt.target = velocityTilt(vx);
-    stepSpring(this.tilt, cardFeel.spring, dt);
+    stepMotion(this.motion, dt, this.mode === 'spring');
 
     const { hover, flipScale, flipLift, squashY, pop, popRot, fold } = this.fx;
     const h = cardFeel.hover;

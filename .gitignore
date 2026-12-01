@@ -5,3 +5,5 @@ coverage/
 *.log
 .netlify/
 .superpowers/
+test-results/
+playwright-report/

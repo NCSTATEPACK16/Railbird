@@ -19,6 +19,10 @@ Allowed: MIT, BSD-2-Clause, BSD-3-Clause, Apache-2.0, ISC, Zlib, 0BSD (and SIL O
 | `phe` 0.6.0 | `@railbird/core` evaluator | production | MIT | https://github.com/thlorenz/phe |
 | `fast-check` 4.x | `@railbird/core` property tests | dev only | MIT | https://github.com/dubzzz/fast-check |
 | `@vitest/coverage-v8` 5.x | `@railbird/core` coverage | dev only | MIT | https://github.com/vitest-dev/vitest |
+| `phaser` 4.2.1 | `@railbird/game` renderer | production | MIT | https://github.com/phaserjs/phaser |
+| `@playwright/test` 1.65.1 | `@railbird/game` WebKit screenshots (`pnpm test:e2e`) | dev only | Apache-2.0 | https://github.com/microsoft/playwright |
+| `vitest` 5.x | `@railbird/game` unit tests | dev only | MIT | https://github.com/vitest-dev/vitest |
+| `@types/node` 24.x | `@railbird/game` e2e and config typing | dev only | MIT | https://github.com/DefinitelyTyped/DefinitelyTyped |
 
 ## Build tools (dev only, never shipped)
 

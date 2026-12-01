@@ -1,0 +1,478 @@
+// Coach Table (PLAN §9 S5): a full hand against Dolly, with Artie coaching each decision.
+// The rules, payouts and advice come from @railbird/core through src/coach/session.ts; this scene
+// only animates the session and draws it.
+import Phaser from 'phaser';
+import { CATEGORY_NAMES, FULL_DECK, visibleBoard, type Settlement } from '@railbird/core';
+import { CardView } from '../cards/CardView';
+import { cardFeel } from '../cards/cardFeel.config';
+import { textWidth } from '../cards/glyphs';
+import { PALETTE, type Colour } from '../cards/pixels';
+import { addPixelTexture, ensureCardTextures } from '../cards/textures';
+import { bubbleLines } from '../coach/bubble';
+import { EvClient } from '../coach/evClient';
+import { hintLine, MISC, promptLine, reactionLine, resultLine } from '../coach/lines';
+import {
+  advance,
+  ask,
+  canStartHand,
+  cleanHand,
+  decide,
+  decision,
+  newSession,
+  setEv,
+  startHand,
+  UNIT,
+  type CallResult,
+  type Choice,
+  type Session,
+} from '../coach/session';
+import { drawTable } from '../table/tableArt';
+import {
+  drawBubble,
+  drawBust,
+  drawChipStack,
+  drawFeltPrint,
+  drawHeatBar,
+  drawPanel,
+  HEAT_SEGMENTS,
+  MAX_STACK,
+  type Pose,
+} from '../table/coachArt';
+import type { CoachSnapshot } from '../testHooks';
+import { PixelButton } from '../ui/PixelButton';
+import { PixelText } from '../ui/PixelText';
+import type { ButtonSlot } from '../view/buttons';
+import { bubbleRect, bustRect, coachButtons, hudAnchors } from '../view/coachLayout';
+import { safeRect, type Insets, type View } from '../view/scaling';
+import { cardRestPositions, shoePoint, SPOTS, type SpotName } from '../view/spots';
+
+export interface CoachOptions {
+  seed: number;
+  /** Idle sway off: for reduced motion and deterministic screenshots. */
+  still: boolean;
+}
+
+interface ButtonDef {
+  label: string;
+  primary: boolean;
+  act: () => void;
+}
+
+const CHOICE_LABELS: Record<Choice, string> = {
+  bet4x: 'BET 4X',
+  bet2x: 'BET 2X',
+  bet1x: 'BET 1X',
+  check: 'CHECK',
+  fold: 'FOLD',
+};
+
+const CHIP_COLOURS: Record<SpotName, Colour> = {
+  ante: PALETTE.red,
+  blind: PALETTE.red,
+  trips: PALETTE.navy,
+  play: PALETTE.accent,
+};
+
+// Result labels: right of the dealer's cards (below the shoe), and left of the player's cards.
+const DEALER_LABEL_X = 541;
+const DEALER_LABEL_Y = 148;
+const PLAYER_LABEL_RIGHT = 306;
+const PLAYER_LABEL_Y = 282;
+
+export class CoachTableScene extends Phaser.Scene {
+  private opts!: CoachOptions;
+  private session!: Session;
+  private ev!: EvClient;
+  private trips = false;
+  private busyFlow = false;
+  private cards: CardView[] = [];
+  private buttons: PixelButton[] = [];
+  private defs: ButtonDef[] = [];
+  private slots: ButtonSlot[] = [];
+  private artie!: Phaser.GameObjects.Image;
+  private pose: Pose = 'idle';
+  private bubble!: Phaser.GameObjects.Image;
+  private bubbleText: string[] = [];
+  private stacks!: Record<SpotName, Phaser.GameObjects.Image>;
+  private labels: Phaser.GameObjects.Image[] = [];
+  private labelText: string[] = [];
+  private lastCall: CallResult | null = null;
+  /** The decision id the EV worker last answered (even with no result). */
+  private evAnswered = '';
+  private hud!: {
+    title: PixelText;
+    bar: Phaser.GameObjects.Image;
+    streak: PixelText;
+    chips: PixelText;
+    hand: PixelText;
+    mode: PixelText;
+  };
+  private readonly rng = Math.random;
+
+  constructor() {
+    super('CoachTable');
+  }
+
+  create(): void {
+    this.opts = this.registry.get('coachOptions') as CoachOptions;
+    this.session = newSession({ seed: this.opts.seed });
+    this.ev = new EvClient((res) => {
+      this.evAnswered = res.id;
+      if (res.ev) this.session = setEv(this.session, res.id, res.ev);
+    });
+    ensureCardTextures(this, FULL_DECK);
+
+    const table = drawTable(SPOTS);
+    drawFeltPrint(table, SPOTS);
+    this.add.image(0, 0, addPixelTexture(this, 'coach-table', table)).setOrigin(0, 0);
+
+    const dolly = bustRect(SPOTS.anchors.dealerBust, SPOTS);
+    this.add.image(dolly.x, dolly.y, addPixelTexture(this, 'bust-dolly-idle', drawBust('dolly'))).setOrigin(0, 0);
+    const artie = bustRect(SPOTS.anchors.artieBust, SPOTS);
+    for (const p of ['idle', 'nod', 'wince', 'advise'] as const) addPixelTexture(this, `bust-artie-${p}`, drawBust('artie', p));
+    this.artie = this.add.image(artie.x, artie.y, 'bust-artie-idle').setOrigin(0, 0);
+
+    this.stacks = {} as Record<SpotName, Phaser.GameObjects.Image>;
+    for (const name of ['trips', 'ante', 'blind', 'play'] as const) {
+      this.stacks[name] = this.add.image(0, 0, '__DEFAULT').setOrigin(0.5, 1).setVisible(false);
+    }
+
+    const rest = cardRestPositions(SPOTS);
+    const homes = [rest.player[0]!, rest.dealer[0]!, rest.player[1]!, rest.dealer[1]!, ...rest.board];
+    this.cards = homes.map((p) => new CardView(this, 0, p, { sway: !this.opts.still, rng: this.rng }));
+    const shoe = shoePoint(SPOTS);
+    for (const c of this.cards) c.park(shoe);
+
+    this.bubble = this.add.image(0, 0, '__DEFAULT').setOrigin(0, 0).setVisible(false);
+
+    this.hud = {
+      title: new PixelText(this, 0, 0, 'coach-hud-title', 18),
+      bar: this.add.image(0, 0, '__DEFAULT').setOrigin(0, 0),
+      streak: new PixelText(this, 0, 0, 'coach-hud-streak', 24),
+      chips: new PixelText(this, 0, 0, 'coach-hud-chips', 16),
+      hand: new PixelText(this, 0, 0, 'coach-hud-hand', 16),
+      mode: new PixelText(this, 0, 0, 'coach-hud-mode', 14),
+    };
+    this.hud.title.setText('RIGHT-CALL STREAK');
+    this.hud.mode.setText('COACH TABLE');
+
+    this.applyView();
+    const onView = () => this.applyView();
+    this.registry.events.on('changedata-view', onView);
+    this.registry.events.on('changedata-insets', onView);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.registry.events.off('changedata-view', onView);
+      this.registry.events.off('changedata-insets', onView);
+      this.ev.destroy();
+      delete window.__coach;
+    });
+
+    this.say(MISC.welcome, 'idle');
+    this.refresh();
+
+    window.__coach = {
+      ready: true,
+      view: () => this.view(),
+      buttons: () => this.slots,
+      busy: () => this.busyFlow || this.cards.some((c) => c.busy()),
+      state: () => this.snapshot(),
+      cards: () =>
+        this.cards.map((c) => ({
+          card: c.card, x: c.x, y: c.y, faceUp: c.faceUp, visible: c.visible, scaleX: c.artScaleX, rotation: c.rotation,
+        })),
+      press: (label) => {
+        const def = this.defs.find((d) => d.label === label);
+        if (!def || this.busyFlow) return false;
+        def.act();
+        return true;
+      },
+    };
+  }
+
+  // ---------------------------------------------------------------- view
+
+  private view(): View {
+    return this.registry.get('view') as View;
+  }
+
+  private applyView(): void {
+    const v = this.view();
+    const cam = this.cameras.main;
+    cam.setSize(v.canvasW, v.canvasH);
+    cam.setZoom(v.k);
+    cam.centerOn(v.offX + v.gameW / 2, v.gameH / 2);
+    this.layoutHud();
+  }
+
+  private layoutHud(): void {
+    const insets = (this.registry.get('insets') as Insets | undefined) ?? { left: 0, right: 0, top: 0, bottom: 0 };
+    const a = hudAnchors(safeRect(this.view(), insets), SPOTS);
+    this.hud.title.setPosition(a.left - 2, a.top - 2);
+    this.hud.bar.setPosition(a.left, a.top + 11);
+    this.hud.streak.setPosition(a.left - 2, a.top + 24);
+    const right = (t: PixelText, text: string, y: number) => t.setPosition(a.right + 2 - (textWidth(text) + 4), y);
+    right(this.hud.chips, this.chipsText(), a.top - 2);
+    right(this.hud.hand, this.handText(), a.top + 9);
+    right(this.hud.mode, 'COACH TABLE', a.top + 20);
+  }
+
+  private chipsText(): string {
+    return `CHIPS ${this.session.bank}`;
+  }
+
+  private handText(): string {
+    return `HAND ${this.session.handNo}`;
+  }
+
+  private refreshHud(): void {
+    const s = this.session;
+    const lit = Math.min(HEAT_SEGMENTS, s.streak);
+    this.hud.bar.setTexture(addPixelTexture(this, `heat-${lit}`, drawHeatBar(lit)));
+    this.hud.streak.setText(`STREAK ${s.streak}  BEST ${s.best}`);
+    this.hud.chips.setText(this.chipsText());
+    this.hud.hand.setText(this.handText());
+    this.layoutHud();
+  }
+
+  // ---------------------------------------------------------------- Artie
+
+  private say(text: string, pose: Pose): void {
+    const lines = bubbleLines(text);
+    this.bubbleText = lines;
+    const key = `bubble:${lines.join('|')}`;
+    const r = bubbleRect(lines.length);
+    this.bubble.setTexture(addPixelTexture(this, key, drawBubble(lines))).setPosition(r.x, r.y).setVisible(true);
+    this.setPose(pose);
+  }
+
+  private setPose(pose: Pose): void {
+    this.pose = pose;
+    this.artie.setTexture(`bust-artie-${pose}`);
+  }
+
+  // ---------------------------------------------------------------- buttons
+
+  private refresh(): void {
+    this.refreshHud();
+    this.setButtons(this.busyFlow ? [] : this.buttonDefs());
+  }
+
+  private buttonDefs(): ButtonDef[] {
+    const s = this.session;
+    const d = decision(s);
+    if (d) {
+      const [bet, other] = d.choices;
+      return [
+        { label: CHOICE_LABELS[bet], primary: true, act: () => void this.choose(bet) },
+        { label: CHOICE_LABELS[other], primary: false, act: () => void this.choose(other) },
+        { label: 'ASK ARTIE', primary: false, act: () => this.askArtie() },
+      ];
+    }
+    if (canStartHand(s)) {
+      return [
+        { label: s.handNo === 0 ? 'DEAL' : 'NEXT HAND', primary: true, act: () => void this.deal() },
+        { label: this.trips ? 'TRIPS: ON' : 'TRIPS: OFF', primary: false, act: () => this.toggleTrips() },
+      ];
+    }
+    return [];
+  }
+
+  private setButtons(defs: ButtonDef[]): void {
+    const same = defs.length === this.defs.length && defs.every((d, i) => d.label === this.defs[i]!.label);
+    this.defs = defs;
+    if (same && this.buttons.length === defs.length) return;
+    for (const b of this.buttons) b.destroy();
+    this.slots = coachButtons(defs.map((d) => d.label), SPOTS);
+    this.buttons = this.slots.map(
+      (slot, i) => new PixelButton(this, slot, defs[i]!.primary, () => this.defs.find((d) => d.label === slot.label)?.act()),
+    );
+  }
+
+  // ---------------------------------------------------------------- flow
+
+  private toggleTrips(): void {
+    this.trips = !this.trips;
+    this.say(this.trips ? MISC.tripsOn : MISC.tripsOff, 'idle');
+    this.refresh();
+  }
+
+  private wait(ms: number): Promise<void> {
+    return new Promise((resolve) => this.time.delayedCall(ms, resolve));
+  }
+
+  private async deal(): Promise<void> {
+    if (this.busyFlow || !canStartHand(this.session)) return;
+    this.busyFlow = true;
+    this.session = startHand(this.session, { trips: this.trips });
+    this.lastCall = null;
+    this.clearLabels();
+    this.say(this.session.toppedUp ? MISC.topUp : MISC.dealing, this.session.toppedUp ? 'nod' : 'idle');
+    this.showStacks();
+    this.refresh();
+
+    const deal = this.session.hand!.deal;
+    const order = [deal.player[0], deal.dealer[0], deal.player[1], deal.dealer[1], ...deal.board];
+    const shoe = shoePoint(SPOTS);
+    const { staggerMs } = cardFeel.deal;
+    await Promise.all(
+      this.cards.map((c, i) => {
+        c.setCard(order[i]!);
+        this.children.bringToTop(c);
+        return c.deal(shoe, c.rest, i * staggerMs);
+      }),
+    );
+    await Promise.all([this.cards[0]!.flip(0), this.cards[2]!.flip(cardFeel.winPop.staggerMs)]);
+    this.toDecisionOrEnd();
+  }
+
+  private askArtie(): void {
+    const d = decision(this.session);
+    if (!d) return;
+    this.session = ask(this.session);
+    this.say(hintLine(d.advice, d.outs), 'advise');
+    this.refresh();
+  }
+
+  private async choose(choice: Choice): Promise<void> {
+    if (this.busyFlow || !decision(this.session)) return;
+    this.busyFlow = true;
+    const { session, call } = decide(this.session, choice);
+    this.session = session;
+    this.lastCall = call;
+    this.say(reactionLine(call), call.close ? 'advise' : call.verdict === 'right' ? 'nod' : 'wince');
+    if (choice === 'fold') for (const c of [this.cards[0]!, this.cards[2]!]) c.fold();
+    this.showStacks();
+    this.refresh();
+    await this.wait(250);
+    await this.revealBoard();
+    while (!decision(this.session) && this.session.hand && this.session.hand.phase !== 'SETTLE') {
+      if (this.session.hand.phase === 'SHOWDOWN') {
+        await this.wait(200);
+        await Promise.all([this.cards[1]!.flip(0), this.cards[3]!.flip(cardFeel.winPop.staggerMs)]);
+        await this.wait(250);
+      }
+      this.session = advance(this.session);
+      await this.revealBoard();
+    }
+    this.toDecisionOrEnd();
+  }
+
+  /** Flips the board cards the hand machine says are visible now. */
+  private async revealBoard(): Promise<void> {
+    const hand = this.session.hand;
+    if (!hand) return;
+    const shown = visibleBoard(hand).length;
+    const toFlip = this.cards.slice(4, 4 + shown).filter((c) => !c.faceUp);
+    if (!toFlip.length) return;
+    await Promise.all(toFlip.map((c, i) => c.flip(i * cardFeel.winPop.staggerMs)));
+    await this.wait(200);
+  }
+
+  private toDecisionOrEnd(): void {
+    const d = decision(this.session);
+    const hand = this.session.hand;
+    if (d) {
+      // After a call, Artie's reaction stays up until the next action; otherwise he prompts.
+      if (!this.lastCall) this.say(promptLine(d.street, this.session.toppedUp), this.session.toppedUp ? 'nod' : 'idle');
+      this.ev.request({ id: d.id, street: d.street, hole: d.hole, board: d.board });
+    } else if (hand?.phase === 'SETTLE') {
+      this.showResult(hand.settlement);
+    }
+    this.busyFlow = false;
+    this.refresh();
+  }
+
+  private showResult(st: Settlement): void {
+    const net = st.net;
+    const dealerName = CATEGORY_NAMES[st.dealerCategory]!.toUpperCase();
+    const playerName = CATEGORY_NAMES[st.playerCategory]!.toUpperCase();
+    const dealerLines = [`DEALER: ${dealerName}`, st.dealerQualifies ? 'QUALIFIES' : 'NO PAIR: ANTE PUSHES'];
+    const playerLine = st.outcome === 'fold' ? 'YOU FOLDED' : `YOU: ${playerName}`;
+    const netText = net > 0 ? `+${net}` : `${net}`;
+    const netColour = net > 0 ? PALETTE.warm : net < 0 ? PALETTE.accentLight : PALETTE.cream;
+    this.addLabel(dealerLines, [PALETTE.warm, PALETTE.mute], () => ({ x: DEALER_LABEL_X, y: DEALER_LABEL_Y }));
+    this.addLabel([playerLine, `${netText} CHIPS`], [PALETTE.warm, netColour], (w) => ({ x: PLAYER_LABEL_RIGHT - w, y: PLAYER_LABEL_Y }));
+    this.payStacks(st);
+    if (st.outcome === 'win') {
+      [this.cards[0]!, this.cards[2]!].forEach((c, i) => c.winPop(i * cardFeel.winPop.staggerMs, this.rng));
+    }
+    const clean = cleanHand(this.session);
+    this.say(resultLine(st.outcome, net, clean), clean ? (st.outcome === 'lose' ? 'idle' : 'nod') : 'wince');
+  }
+
+  // ---------------------------------------------------------------- chips and labels
+
+  private stakes(): Record<SpotName, number> {
+    const hand = this.session.hand;
+    if (!hand || hand.phase === 'BET') return { ante: 0, blind: 0, trips: 0, play: 0 };
+    const play = hand.play === null || hand.play === 'fold' ? 0 : hand.play * hand.ante;
+    return { ante: hand.ante, blind: hand.ante, trips: hand.trips, play };
+  }
+
+  private setStack(name: SpotName, amount: number): void {
+    const img = this.stacks[name];
+    const n = Math.min(MAX_STACK, Math.ceil(amount / UNIT));
+    if (n <= 0) {
+      img.setVisible(false);
+      return;
+    }
+    const e = SPOTS.spots[name];
+    const key = `chips-${name}-${n}`;
+    img.setTexture(addPixelTexture(this, key, drawChipStack(n, CHIP_COLOURS[name])));
+    img.setPosition(Math.round(e.cx), Math.round(e.cy + 4)).setVisible(true);
+    this.children.bringToTop(img);
+  }
+
+  private showStacks(): void {
+    const st = this.stakes();
+    for (const name of ['trips', 'ante', 'blind', 'play'] as const) this.setStack(name, st[name]);
+  }
+
+  /** After settlement: losing bets go, wins pile up their payout, pushes stay. */
+  private payStacks(st: Settlement): void {
+    for (const name of ['trips', 'ante', 'blind', 'play'] as const) {
+      const b = st[name];
+      this.setStack(name, b.outcome === 'none' || b.outcome === 'lose' ? 0 : b.stake + b.net);
+    }
+  }
+
+  private addLabel(lines: string[], colours: Colour[], at: (w: number) => { x: number; y: number }): void {
+    const key = `label:${lines.join('|')}:${colours.join(',')}`;
+    const img = drawPanel(lines, colours);
+    const p = at(img.w);
+    const label = this.add.image(p.x, p.y, addPixelTexture(this, key, img)).setOrigin(0, 0);
+    this.labels.push(label);
+    this.labelText.push(...lines);
+  }
+
+  private clearLabels(): void {
+    for (const l of this.labels) l.destroy();
+    this.labels = [];
+    this.labelText = [];
+  }
+
+  // ---------------------------------------------------------------- hooks
+
+  private snapshot(): CoachSnapshot {
+    const s = this.session;
+    const d = decision(s);
+    return {
+      phase: s.hand?.phase ?? null,
+      handNo: s.handNo,
+      chips: s.bank,
+      streak: s.streak,
+      best: s.best,
+      asked: s.asked,
+      evReady: !d || s.ev !== null || this.evAnswered === d.id,
+      bubble: [...this.bubbleText],
+      pose: this.pose,
+      decision: d ? { street: d.street, ruleId: d.advice.ruleId, action: d.advice.action, choices: [...d.choices] } : null,
+      lastCall: this.lastCall ? { verdict: this.lastCall.verdict, close: this.lastCall.close, asked: this.lastCall.asked } : null,
+      labels: [...this.labelText],
+    };
+  }
+
+  update(_time: number, delta: number): void {
+    for (const c of this.cards) c.step(delta);
+  }
+}

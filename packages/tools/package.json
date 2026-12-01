@@ -5,7 +5,10 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc --noEmit -p .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "solve": "node --import ./solver/ts-resolve.mjs solver/solve.ts",
+    "bench:flop": "node --import ./solver/ts-resolve.mjs solver/bench-flop.ts",
+    "montecarlo": "node --import ./solver/ts-resolve.mjs solver/montecarlo.ts"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

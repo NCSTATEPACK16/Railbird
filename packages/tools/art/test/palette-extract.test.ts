@@ -3,10 +3,10 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { blit, createImage, readImage, writePng, type Image } from '../lib/image.ts';
+import { blit, createImage, crop, readImage, writePng, type Image } from '../lib/image.ts';
 import { parsePalette, type RGB } from '../lib/palette.ts';
 import { deltaE, extractPalette, formatHexPalette, renderPreview, sortPalette } from '../lib/palette-extract.ts';
-import { tempDir, upscale } from './helpers.ts';
+import { imagesEqual, tempDir, upscale } from './helpers.ts';
 
 const hex = (h: string): RGB => [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
 /** The style block's anchor colours plus neutrals: what a G0 sheet's swatch row should contain. */
@@ -120,16 +120,19 @@ describe('art:palette CLI', () => {
     expect(run([src, '--out', out, '--preview', preview, '--force']).status).toBe(0);
   });
 
-  it('--judge writes the cleaned sheet at 1× and at 3× (1 art px = 1 pt on iPhone)', () => {
+  it('--judge writes the snapped sheet at 1× and the sheet placed in the 960×360 game frame, at 1× and 3×', () => {
     const d = tempDir();
     const src = join(d, 'g0-warm.png');
     writePng(src, styleSheet());
     const r = run([src, '--out', join(d, 'p.hex'), '--preview', join(d, 'pv.png'), '--judge', join(d, 'judge')]);
-    expect(r.status).toBe(0);
+    expect(r.status, r.stderr).toBe(0);
     const one = readImage(join(d, 'judge', 'g0-warm-1x.png'));
-    const three = readImage(join(d, 'judge', 'g0-warm-3x.png'));
     expect([one.width, one.height]).toEqual([121, 67]);
-    expect([three.width, three.height]).toEqual([363, 201]);
+    const frame = readImage(join(d, 'judge', 'g0-warm-frame.png'));
+    expect([frame.width, frame.height]).toEqual([960, 360]);
+    expect(imagesEqual(crop(frame, 419, 146, 121, 67), one)).toBe(true);
+    const three = readImage(join(d, 'judge', 'g0-warm-frame-3x.png'));
+    expect([three.width, three.height]).toEqual([2880, 1080]);
   });
 
   it('exits 1 with usage when the image is missing', () => {

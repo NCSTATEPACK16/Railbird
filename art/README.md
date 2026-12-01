@@ -49,15 +49,21 @@ phone, not on a monitor.
    pnpm art:palette art/raw/g0-warm/sheet.png --out art/raw/g0-warm/palette.hex \
      --preview art/raw/g0-warm/palette.png --judge art/raw/g0-warm/judge
    ```
-   This snaps the sheet to its pixel grid and writes `judge/sheet-1x.png` (the art as the game stores it),
-   `judge/sheet-3x.png` (how it looks on an iPhone, where 1 art px = 1 pt), the probe's palette and a swatch preview.
+   This snaps the sheet to its pixel grid and writes the probe's palette, a swatch preview, and in `judge/`:
+   - `sheet-1x.png`: the art as the game would store it.
+   - `sheet-frame.png`: that art centred in the game's widest view, 960×360 at 1× on ink (PLAN §3). Short warm ticks
+     mark the edges of the 640-wide core, where gameplay and HUD live. Art bigger than the frame is centre-cropped,
+     with a warning.
+   - `sheet-frame-3x.png`: the same frame as an iPhone shows it (k = 3, so 1 art px = 1 pt).
+
    "no pixel grid detected" or an odd grid scale is a mark against that probe.
-3. **Judge each probe in two ways:**
-   - **At 1× on the phone.** AirDrop `sheet-3x.png` and view it at 100% in landscape. Does Artie's face read? Do the
-     card, chips and felt hold up at their real size? Is the light warm, not muddy?
-   - **A 960-wide crop.** Crop 960 px across the raw draft and look at it at 100%. That is 240 art px at 4×. Every art
-     pixel should be a crisp block of the same size, with no blur, halos, gradients or in-between colours.
-     A probe that fails here costs hand-fix time on every later asset.
+3. **Judge each probe:**
+   - **In the 960×360 frame at 1× on the phone.** AirDrop `sheet-frame-3x.png` and view it at 100% in landscape. This is
+     the size everything will really be. Does Artie's face read? Do the card, chips and felt hold up? Is the light warm,
+     not muddy?
+   - **Grid check (optional).** Crop about 960 px across the raw draft and look at it at 100%. Every art pixel should be a
+     crisp block of the same size, with no blur, halos, gradients or in-between colours. A probe that fails here costs
+     hand-fix time on every later asset.
 4. **Lock the winner.** Copy it to `style/style_sheet.png`. Then make the game palette from it:
    ```bash
    pnpm art:palette art/style/style_sheet.png
@@ -120,7 +126,8 @@ so it needs its own entry too (`"kind": "data"`).
   - `--chroma #00FFFF` for art drawn on cyan.
   - `--merge` (default 6, ΔE) merges colours closer than this, and nearby colours that are only noise between two
     stronger ones. Lower it (3–4) if a tight shading ramp collapses; raise it if JPEG noise leaves near-twins.
-  - `--judge <dir>` also writes `<name>-1x.png` and `<name>-3x.png` judging copies (see G0 intake).
+  - `--judge <dir>` also writes `<name>-1x.png`, `<name>-frame.png` (in the 960×360 game frame) and
+    `<name>-frame-3x.png` (that frame at phone scale). See G0 intake.
   - `--force` replaces an existing palette. Without it the script refuses, because the locked palette is hand-edited.
 
 ### `art:pack`

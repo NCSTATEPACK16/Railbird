@@ -10,6 +10,7 @@ import { DEFAULT_PALETTE } from '../lib/palette.ts';
 import { extractPalette, formatHexPalette, renderPreview } from '../lib/palette-extract.ts';
 import { REPO_ROOT } from '../lib/paths.ts';
 import { fmt } from '../lib/ingest.ts';
+import { judgeFrame } from '../lib/judge.ts';
 
 main('art:palette', () => {
   const { opts, flags, positional } = parseArgs(process.argv.slice(2), {
@@ -36,14 +37,22 @@ main('art:palette', () => {
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, formatHexPalette(palette));
   writePng(preview, renderPreview(palette));
-  const rel = (p: string) => relative(process.cwd(), p) || p;
+  const rel = (p: string) => {
+    const r = relative(process.cwd(), p);
+    return !r || r.startsWith('..') ? p : r;
+  };
   if (opts.judge) {
-    // 1× is the art as the game stores it; 3× is how it looks on an iPhone (k = 3, 1 art px = 1 pt).
+    // -1x: the sheet snapped to its grid, as the game would store it.
+    // -frame: that art centred in the game's widest view (960×360 at 1×, core ticks marked);
+    // -frame-3x: the same frame as an iPhone shows it (k = 3, 1 art px = 1 pt).
     const stem = basename(image, extname(image));
     const dir = resolve(opts.judge);
+    const { image: frame, cropped } = judgeFrame(onex);
     writePng(join(dir, `${stem}-1x.png`), onex);
-    writePng(join(dir, `${stem}-3x.png`), scaleNearest(onex, 3));
-    console.log(`art:palette: judging copies → ${rel(join(dir, `${stem}-1x.png`))} and ${stem}-3x.png`);
+    writePng(join(dir, `${stem}-frame.png`), frame);
+    writePng(join(dir, `${stem}-frame-3x.png`), scaleNearest(frame, 3));
+    console.log(`art:palette: judging copies → ${rel(dir)}/${stem}-1x.png, ${stem}-frame.png, ${stem}-frame-3x.png`);
+    if (cropped) console.log(`  ⚠ the art is ${onex.width}×${onex.height}, bigger than the 960×360 frame; the frame shows its centre`);
   }
   console.log(
     `art:palette: ${palette.length} colours from ${sourceColours} source colours ` +

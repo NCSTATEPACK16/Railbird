@@ -61,6 +61,8 @@ export class CardView extends Phaser.GameObjects.Container {
   private readonly sway: boolean;
   private age = 0;
   private hoverTween: Phaser.Tweens.Tween | undefined;
+  /** Resolvers of deal/flip promises still in flight; park() settles them so no await hangs. */
+  private readonly pending = new Set<() => void>();
 
   constructor(scene: Phaser.Scene, card: Card, rest: Point, opts: CardViewOptions) {
     super(scene, rest.x, rest.y);
@@ -98,6 +100,8 @@ export class CardView extends Phaser.GameObjects.Container {
   park(at: Point): void {
     this.scene.tweens.killTweensOf(this.fx);
     this.scene.tweens.killTweensOf(this.dealPos);
+    for (const done of this.pending) done();
+    this.pending.clear();
     Object.assign(this.fx, { flipScale: 1, flipLift: 0, squashY: 1, pop: 1, popRot: 0, hover: 0, fold: 0 });
     this.flipping = false;
     this.dealing = false;
@@ -120,7 +124,8 @@ export class CardView extends Phaser.GameObjects.Container {
     this.rest = { ...to };
     const ctrl = { x: (from.x + to.x) / 2, y: Math.min(from.y, to.y) - arcPx };
     this.dealing = true;
-    return new Promise((resolve) => {
+    return new Promise((done) => {
+      const resolve = this.track(done);
       this.dealPos.x = 0;
       this.scene.tweens.add({
         targets: this.dealPos,
@@ -141,8 +146,11 @@ export class CardView extends Phaser.GameObjects.Container {
         onComplete: () => {
           this.dealing = false;
           this.mode = 'spring';
-          this.sx.value = this.sx.target = to.x;
-          this.sy.value = this.sy.target = to.y;
+          // rest, not `to`: a slideTo() issued mid-deal wins.
+          this.sx.value = to.x;
+          this.sy.value = to.y;
+          this.sx.target = this.rest.x;
+          this.sy.target = this.rest.y;
           this.sx.velocity = this.sy.velocity = 0;
           this.fx.squashY = landSquashY;
           this.scene.tweens.add({ targets: this.fx, squashY: 1, duration: landMs, ease: 'Quad.easeOut' });
@@ -157,7 +165,8 @@ export class CardView extends Phaser.GameObjects.Container {
     if (this.flipping || this.mode === 'hidden') return Promise.resolve();
     this.flipping = true;
     const { inMs, outMs, pop, squashY, liftPx } = cardFeel.flip;
-    return new Promise((resolve) => {
+    return new Promise((done) => {
+      const resolve = this.track(done);
       this.scene.tweens.add({
         targets: this.fx,
         flipScale: 0,
@@ -172,7 +181,7 @@ export class CardView extends Phaser.GameObjects.Container {
           this.scene.tweens.add({ targets: this.fx, flipLift: 0, squashY: 1, duration: outMs, ease: 'Quad.easeOut' });
           this.scene.tweens.add({
             targets: this.fx,
-            pop,
+            pop: { from: 1, to: pop },
             duration: outMs / 2,
             yoyo: true,
             ease: 'Quad.easeOut',
@@ -225,16 +234,39 @@ export class CardView extends Phaser.GameObjects.Container {
     this.pointer = { x: clamp((world.x - this.x) / 26), y: clamp((world.y - this.y) / 36) };
   }
 
+  /** Hit test against the card as drawn: lifted and scaled while hovered (rotation is small and ignored). */
   contains(world: Point): boolean {
-    return this.visible && Math.abs(world.x - this.x) <= 26 && Math.abs(world.y - this.y) <= 36;
+    const grow = 1 + (cardFeel.hover.scale - 1) * this.fx.hover;
+    const cy = this.y + cardFeel.hover.liftPx * this.fx.hover;
+    return this.visible && Math.abs(world.x - this.x) <= 26 * grow && Math.abs(world.y - cy) <= 36 * grow;
+  }
+
+  /** Art scale on x (flip × hover × pop), as drawn. */
+  get artScaleX(): number {
+    return this.inner.scaleX;
+  }
+
+  /** True when a flip would start now: on the table, settled from its deal, not mid-flip. */
+  canFlip(): boolean {
+    return this.mode === 'spring' && !this.flipping;
+  }
+
+  private track(done: () => void): () => void {
+    const resolve = () => {
+      if (this.pending.delete(resolve)) done();
+    };
+    this.pending.add(resolve);
+    return resolve;
   }
 
   winPop(delayMs: number, rng: () => number): void {
     const { scale, durationMs, rotDeg } = cardFeel.winPop;
-    this.scene.tweens.add({ targets: this.fx, pop: scale, duration: durationMs, delay: delayMs, yoyo: true, ease: 'Quad.easeOut' });
+    // Explicit `from` values: a yoyo returns to its start value, so a pop that starts mid-pop
+    // must still end at pop 1 and popRot 0.
+    this.scene.tweens.add({ targets: this.fx, pop: { from: 1, to: scale }, duration: durationMs, delay: delayMs, yoyo: true, ease: 'Quad.easeOut' });
     this.scene.tweens.add({
       targets: this.fx,
-      popRot: (rng() * 2 - 1) * rotDeg * DEG,
+      popRot: { from: 0, to: (rng() * 2 - 1) * rotDeg * DEG },
       duration: durationMs,
       delay: delayMs,
       yoyo: true,

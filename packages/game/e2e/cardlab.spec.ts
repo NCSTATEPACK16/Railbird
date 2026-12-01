@@ -157,4 +157,32 @@ test.describe('feel', () => {
     expect(after).not.toEqual(before);
     expect([...after].sort((a, b) => a - b)).toEqual([...before].sort((a, b) => a - b));
   });
+
+  test('overlapping win pops still end at scale 1 and no rotation', async ({ page }) => {
+    await page.goto('/?still&seed=7');
+    await ready(page);
+    await page.evaluate(() => window.__cardlab!.press('DEAL'));
+    await settle(page);
+    await page.evaluate(() => window.__cardlab!.press('WIN POP'));
+    await page.waitForTimeout(50);
+    await page.evaluate(() => window.__cardlab!.press('WIN POP'));
+    await settle(page);
+    const player = await page.evaluate(() => [window.__cardlab!.cards()[0]!, window.__cardlab!.cards()[2]!]);
+    for (const c of player) {
+      expect(c.scaleX).toBeCloseTo(1, 5);
+      expect(c.rotation).toBeCloseTo(0, 5);
+    }
+  });
+
+  test('FLIP before DEAL does not skip the flop', async ({ page }) => {
+    await page.goto('/?still&seed=7');
+    await ready(page);
+    await page.evaluate(() => window.__cardlab!.press('FLIP'));
+    await page.evaluate(() => window.__cardlab!.press('DEAL'));
+    await settle(page);
+    await page.evaluate(() => window.__cardlab!.press('FLIP'));
+    await settle(page);
+    const faceUp = await page.evaluate(() => window.__cardlab!.cards().map((c) => c.faceUp));
+    expect(faceUp.slice(4)).toEqual([true, true, true, false, false]);
+  });
 });

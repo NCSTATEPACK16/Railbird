@@ -73,7 +73,10 @@ export class CardLabScene extends Phaser.Scene {
       view: () => this.view(),
       buttons: () => this.slots,
       busy: () => this.cards.some((c) => c.busy()),
-      cards: () => this.cards.map((c) => ({ card: c.card, x: c.x, y: c.y, faceUp: c.faceUp, visible: c.visible })),
+      cards: () =>
+        this.cards.map((c) => ({
+          card: c.card, x: c.x, y: c.y, faceUp: c.faceUp, visible: c.visible, scaleX: c.artScaleX, rotation: c.rotation,
+        })),
       press: (label) => actions[label](),
       fps: () => this.game.loop.actualFps,
     };
@@ -103,7 +106,11 @@ export class CardLabScene extends Phaser.Scene {
 
   private setupPointer(): void {
     const world = (p: Phaser.Input.Pointer): Point => ({ x: p.worldX, y: p.worldY });
-    const topCardAt = (pt: Point) => [...this.cards].reverse().find((c) => c.contains(pt) && !c.folded) ?? null;
+    // Topmost by display depth (grab and deal reorder the display list, not this.cards).
+    const topCardAt = (pt: Point) =>
+      this.cards
+        .filter((c) => c.contains(pt) && !c.folded)
+        .sort((a, b) => this.children.getIndex(b) - this.children.getIndex(a))[0] ?? null;
 
     this.input.on('pointermove', (p: Phaser.Input.Pointer) => {
       const pt = world(p);
@@ -174,6 +181,8 @@ export class CardLabScene extends Phaser.Scene {
     const groups = [[4, 5, 6], [7, 8], [1, 3]];
     const group = groups[this.stage];
     const targets = group ? group.map((i) => this.cards[i]!) : this.cards.filter((c) => c.faceUp);
+    // Only advance when the whole group can flip now (not before DEAL, not mid-deal or mid-flip).
+    if (targets.length === 0 || !targets.every((c) => c.canFlip())) return;
     targets.forEach((c, n) => void c.flip(n * cardFeel.winPop.staggerMs));
     this.stage = group ? this.stage + 1 : 0;
   }

@@ -13,6 +13,9 @@ export interface CardState {
   y: number;
   faceUp: boolean;
   visible: boolean;
+  /** Composed transform of the card art (pop, flip, hover), for regression checks. */
+  scaleX: number;
+  rotation: number;
 }
 
 export interface CardLabHooks {

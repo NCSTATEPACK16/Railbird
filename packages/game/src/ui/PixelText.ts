@@ -9,7 +9,9 @@ export class PixelText extends Phaser.GameObjects.Image {
 
   constructor(scene: Phaser.Scene, x: number, y: number, key: string, maxChars: number, private readonly colour: Colour = PALETTE.warm) {
     const w = maxChars * 6 + 3;
-    const tex = scene.textures.createCanvas(key, w, 11);
+    // Texture keys belong to the game, so reuse one left by an earlier run of the scene.
+    const existing = scene.textures.exists(key) ? scene.textures.get(key) : null;
+    const tex = existing instanceof Phaser.Textures.CanvasTexture ? existing : scene.textures.createCanvas(key, w, 11);
     if (!tex) throw new Error(`could not create ${key}`);
     super(scene, x, y, key);
     this.tex = tex;

@@ -45,6 +45,11 @@ export const RULE_LINES: Readonly<Record<RuleId, RuleLines>> = {
     wrong: "Too much. That hand is a check. Save 4X for the good ones.",
     close: 'Close one. A check is the rule, but 4X is near even.',
   },
+  FL_UNDERPAIR: {
+    right: 'Good check. A small pair under a paired flop is too weak for 2X.',
+    wrong: "I'd check. Twos to fours under a paired flop, every card higher, aren't worth 2X.",
+    close: 'Close one. The rule says check this small pair, but 2X is near even.',
+  },
   FL_TWO_PAIR: {
     right: 'Right call. Two pair with your cards: bet 2X.',
     wrong: "I'd bet 2X. Two pair or better is a strong hand here.",

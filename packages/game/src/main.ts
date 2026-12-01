@@ -2,6 +2,10 @@ import Phaser from 'phaser';
 import { CardLabScene, type LabOptions } from './scenes/CardLabScene';
 import { CoachTableScene } from './scenes/CoachTableScene';
 import { HeatCheckScene } from './scenes/HeatCheckScene';
+import { ClimbScene, type ClimbOptions } from './scenes/ClimbScene';
+import { CompShopScene } from './scenes/CompShopScene';
+import { RegularsPitScene } from './scenes/RegularsPitScene';
+import type { KeyValueStore } from './climb/meta';
 import { parseDayKey } from './heat/heat';
 import { computeView, INK, type Insets, type View } from './view/scaling';
 
@@ -62,9 +66,22 @@ if (query.get('scene') === 'lab') {
   // Heat Check deals today's shoe (local date, read when the scene starts). ?day=YYYY-MM-DD fixes it for
   // tests and screenshots.
   game.registry.set('heatOptions', { day: parseDayKey(query.get('day')), still: options.still });
-  const heatFirst = query.get('mode') === 'heat';
-  game.scene.add('CoachTable', CoachTableScene, !heatFirst);
-  game.scene.add('HeatCheck', HeatCheckScene, heatFirst);
+  const seed = query.has('seed') ? options.seed : (Date.now() >>> 0);
+  game.registry.set('pitOptions', { ...options, seed });
+  // Climb meta-unlocks persist in localStorage (S8 can swap in Capacitor Preferences); loadMeta and
+  // saveMeta swallow a store that refuses, as private browsing can.
+  const store: KeyValueStore = {
+    getItem: (key) => window.localStorage.getItem(key),
+    setItem: (key, value) => window.localStorage.setItem(key, value),
+  };
+  game.registry.set('climbOptions', { ...options, seed, store } satisfies ClimbOptions);
+  // ?mode=heat | pit | climb opens that mode; the Climb starts in the Comp Shop.
+  const first = { heat: 'HeatCheck', pit: 'RegularsPit', climb: 'CompShop' }[query.get('mode') ?? ''] ?? 'CoachTable';
+  game.scene.add('CoachTable', CoachTableScene, first === 'CoachTable');
+  game.scene.add('HeatCheck', HeatCheckScene, first === 'HeatCheck');
+  game.scene.add('RegularsPit', RegularsPitScene, first === 'RegularsPit');
+  game.scene.add('Climb', ClimbScene, false);
+  game.scene.add('CompShop', CompShopScene, first === 'CompShop');
 }
 
 let pending = 0;

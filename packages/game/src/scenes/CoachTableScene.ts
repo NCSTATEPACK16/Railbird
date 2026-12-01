@@ -39,12 +39,14 @@ import {
   type Pose,
 } from '../table/coachArt';
 import type { CoachSnapshot } from '../testHooks';
+import type { PixelImage } from '../cards/pixels';
+import { modeMenu, type ModeKey } from './modes';
 import { PixelButton } from '../ui/PixelButton';
 import { PixelText } from '../ui/PixelText';
 import type { ButtonSlot } from '../view/buttons';
 import { bubbleRect, bustRect, coachButtons, hudAnchors } from '../view/coachLayout';
 import { safeRect, type Insets, type View } from '../view/scaling';
-import { cardRestPositions, shoePoint, SPOTS, type SpotName } from '../view/spots';
+import { cardRestPositions, shoePoint, SPOTS, type Point, type SpotName } from '../view/spots';
 
 export interface CoachOptions {
   seed: number;
@@ -97,6 +99,8 @@ export class CoachTableScene extends Phaser.Scene {
   protected labels: Phaser.GameObjects.Image[] = [];
   protected labelText: string[] = [];
   protected lastCall: CallResult | null = null;
+  /** The MODES menu is showing in place of the betting buttons. */
+  protected menuOpen = false;
   /** The decision id the EV worker last answered (even with no result). */
   protected evAnswered = '';
   /** The decision whose EV the buttons are waiting for (see waitForEv). */
@@ -119,6 +123,39 @@ export class CoachTableScene extends Phaser.Scene {
 
   protected options(): CoachOptions {
     return this.registry.get('coachOptions') as CoachOptions;
+  }
+
+  protected modeKey(): ModeKey {
+    return 'CoachTable';
+  }
+
+  /** The mode's name in the HUD. */
+  protected modeTitle(): string {
+    return 'COACH TABLE';
+  }
+
+  /** Prints the felt text onto the table image. */
+  protected drawFelt(table: PixelImage): void {
+    drawFeltPrint(table, SPOTS);
+  }
+
+  /** Extra objects (the Pit's regulars), created after the busts and before the cards. */
+  protected createExtras(): void {}
+
+  /** Applies the player's call to the session and returns its grade. */
+  protected applyChoice(choice: Choice): CallResult {
+    const { session, call } = decide(this.session, choice);
+    this.session = session;
+    return call;
+  }
+
+  /** One CONTINUE of the hand machine. */
+  protected advanceHand(): void {
+    this.session = advance(this.session);
+  }
+
+  protected dealerLabelPos(): Point {
+    return { x: DEALER_LABEL_X, y: DEALER_LABEL_Y };
   }
 
   protected initialSession(): Session {
@@ -166,6 +203,7 @@ export class CoachTableScene extends Phaser.Scene {
     this.labels = [];
     this.labelText = [];
     this.lastCall = null;
+    this.menuOpen = false;
     this.evWait = null;
     this.ev = new EvClient((res) => {
       this.evAnswered = res.id;
@@ -179,14 +217,15 @@ export class CoachTableScene extends Phaser.Scene {
     ensureCardTextures(this, FULL_DECK);
 
     const table = drawTable(SPOTS);
-    drawFeltPrint(table, SPOTS);
-    this.add.image(0, 0, addPixelTexture(this, 'coach-table', table)).setOrigin(0, 0);
+    this.drawFelt(table);
+    this.add.image(0, 0, addPixelTexture(this, `table-${this.scene.key}-${this.feltKey()}`, table)).setOrigin(0, 0);
 
     const dolly = bustRect(SPOTS.anchors.dealerBust, SPOTS);
     this.add.image(dolly.x, dolly.y, addPixelTexture(this, 'bust-dolly-idle', drawBust('dolly'))).setOrigin(0, 0);
     const artie = bustRect(SPOTS.anchors.artieBust, SPOTS);
     for (const p of ['idle', 'nod', 'wince', 'advise'] as const) addPixelTexture(this, `bust-artie-${p}`, drawBust('artie', p));
     this.artie = this.add.image(artie.x, artie.y, 'bust-artie-idle').setOrigin(0, 0);
+    this.createExtras();
 
     this.stacks = {} as Record<SpotName, Phaser.GameObjects.Image>;
     for (const name of ['trips', 'ante', 'blind', 'play'] as const) {
@@ -249,7 +288,7 @@ export class CoachTableScene extends Phaser.Scene {
       mode: new PixelText(this, 0, 0, 'coach-hud-mode', 14),
     };
     this.hud.title.setText('RIGHT-CALL STREAK');
-    this.hud.mode.setText('COACH TABLE');
+    this.hud.mode.setText(this.modeTitle());
   }
 
   // ---------------------------------------------------------------- view
@@ -276,7 +315,7 @@ export class CoachTableScene extends Phaser.Scene {
     const right = (t: PixelText, text: string, y: number) => t.setPosition(a.right + 2 - (textWidth(text) + 4), y);
     right(this.hud.chips, this.chipsText(), a.top - 2);
     right(this.hud.hand, this.handText(), a.top + 9);
-    right(this.hud.mode, 'COACH TABLE', a.top + 20);
+    right(this.hud.mode, this.modeTitle(), a.top + 20);
   }
 
   protected chipsText(): string {
@@ -320,7 +359,13 @@ export class CoachTableScene extends Phaser.Scene {
     this.setButtons(this.busyFlow ? [] : this.buttonDefs());
   }
 
+  /** Varies the table texture key when the felt print depends on state (the Climb's power-ups). */
+  protected feltKey(): string {
+    return 'plain';
+  }
+
   protected buttonDefs(): ButtonDef[] {
+    if (this.menuOpen) return this.menuDefs();
     const s = this.session;
     const d = decision(s);
     if (d) {
@@ -336,9 +381,23 @@ export class CoachTableScene extends Phaser.Scene {
         { label: s.handNo === 0 ? 'DEAL' : 'NEXT HAND', primary: true, act: () => void this.deal() },
         { label: this.trips ? 'TRIPS: ON' : 'TRIPS: OFF', primary: false, act: () => this.toggleTrips() },
         { label: 'HEAT CHECK', primary: false, act: () => this.scene.start('HeatCheck') },
+        this.modesButton(),
       ];
     }
     return [];
+  }
+
+  protected modesButton(): ButtonDef {
+    return { label: 'MODES', primary: false, act: () => this.openMenu(true) };
+  }
+
+  protected openMenu(open: boolean): void {
+    this.menuOpen = open;
+    this.refresh();
+  }
+
+  protected menuDefs(): ButtonDef[] {
+    return modeMenu(this, this.modeKey(), () => this.openMenu(false));
   }
 
   protected setButtons(defs: ButtonDef[]): void {
@@ -404,8 +463,7 @@ export class CoachTableScene extends Phaser.Scene {
   protected async choose(choice: Choice): Promise<void> {
     if (this.busyFlow || !decision(this.session)) return;
     this.busyFlow = true;
-    const { session, call } = decide(this.session, choice);
-    this.session = session;
+    const call = this.applyChoice(choice);
     this.lastCall = call;
     this.onCall(call);
     if (choice === 'fold') for (const c of [this.cards[0]!, this.cards[2]!]) c.fold();
@@ -419,7 +477,7 @@ export class CoachTableScene extends Phaser.Scene {
         await Promise.all([this.cards[1]!.flip(0), this.cards[3]!.flip(cardFeel.winPop.staggerMs)]);
         await this.wait(250);
       }
-      this.session = advance(this.session);
+      this.advanceHand();
       await this.revealBoard();
     }
     this.toDecisionOrEnd();
@@ -465,7 +523,7 @@ export class CoachTableScene extends Phaser.Scene {
     const playerLine = st.outcome === 'fold' ? 'YOU FOLDED' : `YOU: ${playerName}`;
     const netText = net > 0 ? `+${net}` : `${net}`;
     const netColour = net > 0 ? PALETTE.warm : net < 0 ? PALETTE.accentLight : PALETTE.cream;
-    this.addLabel(dealerLines, [PALETTE.warm, PALETTE.mute], () => ({ x: DEALER_LABEL_X, y: DEALER_LABEL_Y }));
+    this.addLabel(dealerLines, [PALETTE.warm, PALETTE.mute], () => this.dealerLabelPos());
     this.addLabel([playerLine, `${netText} CHIPS`], [PALETTE.warm, netColour], (w) => ({ x: PLAYER_LABEL_RIGHT - w, y: PLAYER_LABEL_Y }));
     this.payStacks(st);
     if (st.outcome === 'win') {
@@ -533,6 +591,7 @@ export class CoachTableScene extends Phaser.Scene {
     const d = decision(s);
     return {
       mode: 'coach',
+      menu: this.menuOpen,
       phase: s.hand?.phase ?? null,
       handNo: s.handNo,
       chips: s.bank,

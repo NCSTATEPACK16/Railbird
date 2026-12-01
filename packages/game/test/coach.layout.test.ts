@@ -42,9 +42,16 @@ describe('coach table buttons', () => {
     }
   });
 
-  it('takes one to three labels', () => {
+  it('takes one to four labels; four start one slot higher, still clear of the HUD and Artie', () => {
     expect(coachButtons(['NEXT HAND'], SPOTS)).toHaveLength(1);
-    expect(() => coachButtons(['A', 'B', 'C', 'D'], SPOTS)).toThrow();
+    const four = coachButtons(['A', 'B', 'C', 'D'], SPOTS);
+    expect(four.map((s) => s.visible.y)).toEqual([84, 128, 172, 216]);
+    for (const s of four) {
+      expect(s.hit.y).toBeGreaterThanOrEqual(8 + 3 * 11 + 8); // below three HUD lines
+      expect(overlaps(s.hit, artie)).toBe(false);
+      for (const c of cards) expect(overlaps(s.hit, c)).toBe(false);
+    }
+    expect(() => coachButtons(['A', 'B', 'C', 'D', 'E'], SPOTS)).toThrow();
   });
 });
 

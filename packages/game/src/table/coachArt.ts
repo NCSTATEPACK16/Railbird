@@ -2,7 +2,7 @@
 // tags, Artie's speech bubble, chip stacks, the streak heat bar and label panels. Pure PixelImages.
 import { BLIND_PAY_TABLE, CATEGORY_NAMES, HandCategory, TRIPS_PAY_TABLE, type PayTable } from '@railbird/core';
 import { drawText, textWidth } from '../cards/glyphs';
-import { createImage, fillRect, PALETTE, setPixel, type Colour, type PixelImage } from '../cards/pixels';
+import { createImage, fillRect, getPixel, PALETTE, setPixel, type Colour, type PixelImage } from '../cards/pixels';
 import { BUBBLE_PAD_X, BUBBLE_W, LINE_H } from '../coach/bubble';
 import type { Spots } from '../view/spots';
 
@@ -34,19 +34,30 @@ export function tripsRange(table: PayTable): string {
 export const FELT_TEXT_X = 178;
 const FELT_COL_RIGHT = 302;
 
+/** What the felt says about the rules. Defaults are the pure rules; only Climb power-ups change them. */
+export interface FeltRules {
+  /** Second line of "DEALER QUALIFIES WITH ...". */
+  readonly qualifier?: string;
+  readonly trips?: PayTable;
+}
+
 /** Prints RAILBIRD, the dealer rule, the Blind pay table, the Trips range and spot labels onto the felt. */
-export function drawFeltPrint(img: PixelImage, s: Spots): void {
+export function drawFeltPrint(img: PixelImage, s: Spots, rules: FeltRules = {}): void {
   const x = FELT_TEXT_X;
   drawText(img, 'RAILBIRD', x, 110, PALETTE.goldPale, 2);
   drawText(img, 'DEALER QUALIFIES WITH', x, 132, PALETTE.goldDark);
-  drawText(img, `${CATEGORY_NAMES[HandCategory.Pair]!.toUpperCase()} OR BETTER`, x, 141, PALETTE.goldDark);
+  drawText(img, rules.qualifier ?? `${CATEGORY_NAMES[HandCategory.Pair]!.toUpperCase()} OR BETTER`, x, 141, rules.qualifier ? PALETTE.warm : PALETTE.goldDark);
   drawText(img, 'BLIND PAYS', x, 158, PALETTE.gold);
   payRows(BLIND_PAY_TABLE).forEach(([name, pay], i) => {
     const y = 169 + i * 9;
     drawText(img, name, x, y, PALETTE.goldDark);
     drawText(img, pay, FELT_COL_RIGHT - textWidth(pay), y, PALETTE.goldDark);
   });
-  drawText(img, tripsRange(TRIPS_PAY_TABLE), x, 230, PALETTE.goldDark);
+  drawText(img, tripsRange(rules.trips ?? TRIPS_PAY_TABLE), x, 230, rules.trips ? PALETTE.warm : PALETTE.goldDark);
+  drawSpotLabels(img, s);
+}
+
+function drawSpotLabels(img: PixelImage, s: Spots): void {
   for (const [name, e] of Object.entries(s.spots)) {
     const label = name.toUpperCase();
     if (textWidth(label) > 2 * e.rx - 6) continue; // TRIPS is too wide for its ring; the felt line names it
@@ -54,14 +65,90 @@ export function drawFeltPrint(img: PixelImage, s: Spots): void {
   }
 }
 
+/** The Regulars' Pit felt: the busts take the top band, so the print starts lower and skips the Blind table. */
+export function drawPitFeltPrint(img: PixelImage, s: Spots): void {
+  const x = FELT_TEXT_X;
+  drawText(img, "REGULARS' PIT", x, 160, PALETTE.goldPale, 2);
+  drawText(img, 'ONE DEALER HAND', x, 182, PALETTE.goldDark);
+  drawText(img, 'FOR EVERY SEAT', x, 191, PALETTE.goldDark);
+  drawText(img, 'DEALER QUALIFIES WITH', x, 206, PALETTE.goldDark);
+  drawText(img, `${CATEGORY_NAMES[HandCategory.Pair]!.toUpperCase()} OR BETTER`, x, 215, PALETTE.goldDark);
+  drawText(img, tripsRange(TRIPS_PAY_TABLE), x, 230, PALETTE.goldDark);
+  drawSpotLabels(img, s);
+}
+
 // ---------------------------------------------------------------- busts
 
 export type Pose = 'idle' | 'nod' | 'wince' | 'advise';
-export type Character = 'artie' | 'dolly';
+export type Character = 'artie' | 'dolly' | 'frank' | 'nora' | 'trixie';
 
-const LOOKS: Record<Character, { name: string; body: Colour; trim: Colour; hair: Colour; skin: Colour }> = {
+interface Look {
+  name: string;
+  body: Colour;
+  trim: Colour;
+  hair: Colour;
+  skin: Colour;
+  /** Hair drawn behind the head (a bob, big curls): radii around the head centre. */
+  hairBack?: { rx: number; ry: number; dy: number };
+  /** Details on top: pattern, glasses, earrings. */
+  extra?: (img: PixelImage) => void;
+}
+
+const dots = (img: PixelImage, colours: readonly Colour[], step: number) => {
+  for (let y = 72; y < 96; y += step) {
+    for (let x = 12 + ((y / step) % 2) * (step / 2); x < 86; x += step) {
+      if (getPixel(img, x, y)[3] === 0) continue;
+      fillRect(img, x, y, 2, 2, colours[(x + y) % colours.length]!);
+    }
+  }
+};
+
+// Placeholder colours follow the G9 prompts (PLAN §7): Frank's blue hibiscus shirt over a white tee,
+// Nora's silver bob and pearls, Trixie's auburn curls, gold hoops and leopard jacket.
+const LOOKS: Record<Character, Look> = {
   artie: { name: 'ARTIE', body: PALETTE.burgundy, trim: PALETTE.gold, hair: PALETTE.mute, skin: '#d9a27a' },
   dolly: { name: 'DOLLY', body: PALETTE.navy, trim: PALETTE.accent, hair: PALETTE.woodDark, skin: '#e0b088' },
+  frank: {
+    name: 'FRANK',
+    body: '#2f6aa8',
+    trim: PALETTE.cream,
+    hair: '#2a1a14',
+    skin: '#c98c63',
+    extra: (img) => {
+      dots(img, ['#f08a3a', PALETTE.accentLight], 8);
+      fillRect(img, 36, 24, 24, 3, PALETTE.ink); // sunglasses pushed up
+      fillRect(img, 42, 50, 12, 2, '#2a1a14'); // mustache
+    },
+  },
+  nora: {
+    name: 'NORA',
+    body: '#7c6f9a',
+    trim: PALETTE.cream,
+    hair: '#c9c6d4',
+    skin: '#e6b892',
+    hairBack: { rx: 22, ry: 20, dy: -2 },
+    extra: (img) => {
+      fillRect(img, 28, 48, 3, 3, PALETTE.cream); // pearls
+      fillRect(img, 65, 48, 3, 3, PALETTE.cream);
+    },
+  },
+  trixie: {
+    name: 'TRIXIE',
+    body: '#c8902a',
+    trim: '#8a1a2a',
+    hair: '#a0402a',
+    skin: '#e0a882',
+    hairBack: { rx: 28, ry: 26, dy: 2 },
+    extra: (img) => {
+      dots(img, [PALETTE.woodDark], 6);
+      for (const ex of [27, 66]) {
+        fillRect(img, ex, 48, 4, 1, PALETTE.gold); // gold hoops
+        fillRect(img, ex, 53, 4, 1, PALETTE.gold);
+        fillRect(img, ex - 1, 49, 1, 4, PALETTE.gold);
+        fillRect(img, ex + 4, 49, 1, 4, PALETTE.gold);
+      }
+    },
+  },
 };
 
 function fillEllipse(img: PixelImage, cx: number, cy: number, rx: number, ry: number, c: Colour, maxY = Infinity): void {
@@ -83,6 +170,11 @@ export function drawBust(who: Character, pose: Pose = 'idle'): PixelImage {
   fillEllipse(img, 48, 98, 42, 34, PALETTE.ink);
   fillEllipse(img, 48, 98, 40, 32, look.body);
   fillRect(img, 44, 66, 8, 12, look.trim);
+  if (look.hairBack) {
+    const { rx, ry, dy } = look.hairBack;
+    fillEllipse(img, 48, 44 + dy, rx + 1, ry + 1, PALETTE.ink, 66);
+    fillEllipse(img, 48, 44 + dy, rx, ry, look.hair, 66);
+  }
   // head
   fillEllipse(img, 48, 44, 19, 23, PALETTE.ink);
   fillEllipse(img, 48, 44, 17, 21, look.skin);
@@ -107,6 +199,7 @@ export function drawBust(who: Character, pose: Pose = 'idle'): PixelImage {
   } else {
     fillRect(img, 44, 55, 8, 1, PALETTE.ink);
   }
+  look.extra?.(img);
   // gesture mark beside the head
   const mark = pose === 'nod' ? '!' : pose === 'wince' ? '?' : pose === 'advise' ? ':' : '';
   if (mark) drawText(img, mark, 74, 18, PALETTE.warm, 2);

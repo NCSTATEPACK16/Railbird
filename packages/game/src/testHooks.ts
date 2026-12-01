@@ -28,8 +28,38 @@ export interface CardLabHooks {
   fps: () => number;
 }
 
+/** What the Coach Table shows, for the e2e suite. */
+export interface CoachSnapshot {
+  phase: 'BET' | 'PREFLOP' | 'FLOP' | 'RIVER' | 'SHOWDOWN' | 'SETTLE' | null;
+  handNo: number;
+  chips: number;
+  streak: number;
+  best: number;
+  asked: boolean;
+  /** The exact EV for the current decision has arrived (always true when there is no decision). */
+  evReady: boolean;
+  /** Artie's bubble text, as wrapped lines. */
+  bubble: string[];
+  pose: string;
+  decision: { street: string; ruleId: string; action: string; choices: string[] } | null;
+  lastCall: { verdict: string; close: boolean; asked: boolean } | null;
+  labels: string[];
+}
+
+export interface CoachHooks {
+  ready: boolean;
+  view: () => View;
+  buttons: () => ButtonSlot[];
+  busy: () => boolean;
+  state: () => CoachSnapshot;
+  cards: () => CardState[];
+  /** Presses the on-screen button with this label; false if it isn't showing. */
+  press: (label: string) => boolean;
+}
+
 declare global {
   interface Window {
     __cardlab?: CardLabHooks;
+    __coach?: CoachHooks;
   }
 }

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { CardLabScene, type LabOptions } from './scenes/CardLabScene';
+import { CoachTableScene } from './scenes/CoachTableScene';
 import { computeView, INK, type Insets, type View } from './view/scaling';
 
 // PLAN §3: render at device resolution (canvas = gameW·k × 360·k device px), shown at
@@ -20,11 +21,13 @@ function currentView(): View {
   return computeView(w, h, window.devicePixelRatio || 1);
 }
 
+const query = new URLSearchParams(window.location.search);
+
+/** ?seed=N fixes the shoe; ?still (or reduced motion) turns idle sway off. Used by both scenes. */
 function labOptions(): LabOptions {
-  const q = new URLSearchParams(window.location.search);
-  const seed = Number.parseInt(q.get('seed') ?? '', 10);
+  const seed = Number.parseInt(query.get('seed') ?? '', 10);
   const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-  return { seed: Number.isFinite(seed) ? seed : 20261130, still: reduced || q.has('still') };
+  return { seed: Number.isFinite(seed) ? seed : 20261130, still: reduced || query.has('still') };
 }
 
 const probe = document.createElement('div');
@@ -46,8 +49,16 @@ const game = new Phaser.Game({
 });
 game.registry.set('view', view);
 game.registry.set('insets', readInsets(probe));
-game.registry.set('labOptions', labOptions());
-game.scene.add('CardLab', CardLabScene, true);
+const options = labOptions();
+// The Coach Table is the game; ?scene=lab opens the S4 CardLab.
+if (query.get('scene') === 'lab') {
+  game.registry.set('labOptions', options);
+  game.scene.add('CardLab', CardLabScene, true);
+} else {
+  // Without ?seed each visit gets a fresh shoe.
+  game.registry.set('coachOptions', { ...options, seed: query.has('seed') ? options.seed : (Date.now() >>> 0) });
+  game.scene.add('CoachTable', CoachTableScene, true);
+}
 
 let pending = 0;
 function onResize(): void {

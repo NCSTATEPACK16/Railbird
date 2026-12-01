@@ -11,7 +11,6 @@ import {
   type Action,
   type Advice,
   type Card,
-  type EvResult,
   type HandEvent,
   type HandState,
   type RuleId,
@@ -24,6 +23,13 @@ export const START_CHIPS = 1000;
 const FULL_HAND = 6 * UNIT;
 /** EV differences below this are float noise, not a close call. */
 const EV_EPS = 1e-9;
+
+/** Core's EvResult for any street (preflop, flop or river actions). */
+export interface DecisionEv {
+  readonly action: Action;
+  readonly evByAction: Readonly<Partial<Record<Action, number>>>;
+  readonly mistakeCost: Readonly<Partial<Record<Action, number>>>;
+}
 
 export type Choice = 'bet4x' | 'check' | 'bet2x' | 'bet1x' | 'fold';
 export type Verdict = 'right' | 'wrong';
@@ -71,7 +77,7 @@ export interface Session {
   /** Ask Artie was used for the current decision. */
   readonly asked: boolean;
   /** The exact EV for the current decision, once known. */
-  readonly ev: EvResult<Action> | null;
+  readonly ev: DecisionEv | null;
   readonly calls: readonly CallResult[];
   /** Practice chips were topped up when this hand started. */
   readonly toppedUp: boolean;
@@ -159,7 +165,7 @@ export function ask(s: Session): Session {
 }
 
 /** Stores the exact EV for decision `id`; an EV for any other decision is stale and dropped. */
-export function setEv(s: Session, id: string, ev: EvResult<Action>): Session {
+export function setEv(s: Session, id: string, ev: DecisionEv): Session {
   const d = decision(s);
   if (!d || d.id !== id) return s;
   return { ...s, ev };
@@ -174,9 +180,9 @@ const EVENTS: Readonly<Record<Choice, HandEvent>> = {
 };
 const PLAY_UNITS: Readonly<Record<Choice, number>> = { bet4x: 4, bet2x: 2, bet1x: 1, check: 0, fold: 0 };
 
-export function isCloseCall(advice: Advice, ev: EvResult<Action> | null): boolean {
+export function isCloseCall(advice: Advice, ev: DecisionEv | null): boolean {
   if (!ev) return false;
-  const cost = (ev.mistakeCost as Partial<Record<Action, number>>)[advice.action];
+  const cost = ev.mistakeCost[advice.action];
   return cost !== undefined && cost > EV_EPS;
 }
 

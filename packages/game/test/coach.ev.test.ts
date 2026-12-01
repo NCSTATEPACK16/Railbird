@@ -16,7 +16,7 @@ describe('exact EV for a decision', () => {
     const board = parseCards('9s Ks 4h Jd 5c');
     const flop = evFor('flop', hole, board);
     expect(Object.keys(flop.evByAction).sort()).toEqual(['bet2x', 'check']);
-    expect(isCloseCall(flopAdvice(hole, board.slice(0, 3)), flop)).toBe(flop.mistakeCost.check > 1e-9);
+    expect(isCloseCall(flopAdvice(hole, board.slice(0, 3)), flop)).toBe((flop.mistakeCost.check ?? 0) > 1e-9);
     const river = evFor('river', hole, board);
     expect(Object.keys(river.evByAction).sort()).toEqual(['bet1x', 'fold']);
     expect(typeof isCloseCall(riverAdvice(hole, board), river)).toBe('boolean');

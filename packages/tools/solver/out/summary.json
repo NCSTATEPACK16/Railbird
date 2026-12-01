@@ -1,0 +1,118 @@
+{
+ "schema": 1,
+ "smoke": false,
+ "boards": 2598960,
+ "edgeOptimal": 0.021849713762753388,
+ "edgeBasic": 0.02402734671558283,
+ "gap": 0.0021776329528294426,
+ "gapByStreet": {
+  "preflop": 0,
+  "flop": 0.0008642101331410171,
+  "river": 0.0013134228196884138
+ },
+ "closeCalls": {
+  "preflop": 0,
+  "flop": 120604,
+  "flopDisagreeShare": 0.08985332594576292,
+  "flopReachedDisagreeShare": 0.020926520729357117,
+  "riverDisagreeShare": 0.018488852881222224
+ },
+ "runtime": {
+  "wallSeconds": 123,
+  "enumerationSeconds": 119,
+  "workers": 6,
+  "cpus": 6,
+  "cpuModel": "Apple A18 Pro",
+  "node": "v26.4.0"
+ },
+ "crossChecks": [
+  {
+   "hand": "J7s",
+   "flop": "6sTsTd",
+   "bet2x": 0.7225165624795598,
+   "check": 0.5669086797671441,
+   "ok": true
+  },
+  {
+   "hand": "KK",
+   "flop": "4cTcQh",
+   "bet2x": 1.6942888645941374,
+   "check": 1.0409749670619235,
+   "ok": true
+  },
+  {
+   "hand": "QJs",
+   "flop": "2d2cTs",
+   "bet2x": 0.2314009661835749,
+   "check": 0.22741195488651547,
+   "ok": true
+  },
+  {
+   "hand": "Q3s",
+   "flop": "3h4h6h",
+   "bet2x": -1.0091058597071547,
+   "check": -0.8564096095085919,
+   "ok": true
+  },
+  {
+   "hand": "Q2o",
+   "flop": "2s9hKc",
+   "bet2x": -0.03611601678206674,
+   "check": -0.21349106233472562,
+   "ok": true
+  },
+  {
+   "hand": "K8s",
+   "flop": "5dQsAh",
+   "bet2x": -0.5868887767592671,
+   "check": -0.5918878890664274,
+   "ok": true
+  },
+  {
+   "hand": "52o",
+   "flop": "5d7hJc",
+   "bet2x": -0.26833459479157906,
+   "check": -0.3677281604201123,
+   "ok": true
+  },
+  {
+   "hand": "QQ",
+   "flop": "5cTdQc",
+   "bet2x": 3.5538278249656603,
+   "check": 2.694090768928882,
+   "ok": true
+  },
+  {
+   "hand": "54o",
+   "flop": "2d3s6h",
+   "bet2x": 3.375238041843037,
+   "check": 2.4774002747175734,
+   "ok": true
+  },
+  {
+   "hand": "83o",
+   "flop": "7sJdAd",
+   "bet2x": -2.3820452443024136,
+   "check": -1.604406694138424,
+   "ok": true
+  },
+  {
+   "hand": "94s",
+   "flop": "2h6dTs",
+   "bet2x": -1.8813682617105374,
+   "check": -1.2440375073585064,
+   "ok": true
+  },
+  {
+   "hand": "32o",
+   "flop": "4hQcAd",
+   "bet2x": -1.8610218746203946,
+   "check": -0.9944234201403489,
+   "ok": true
+  }
+ ],
+ "checksums": {
+  "preflop.json": "c8d984c64180cc70bb8310c38acd05ccae0d908fd4c2eec996c42d038aeabe24",
+  "close-calls.json": "3781cd11fd36ef454d8d93c7bbaac5099788bb38e4071a6e353e602b38f6b1f4"
+ }
+}

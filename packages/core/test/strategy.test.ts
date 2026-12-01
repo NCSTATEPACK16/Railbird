@@ -1,0 +1,186 @@
+import { describe, expect, it } from 'vitest';
+import { FULL_DECK, deckWithout, parseCards, rankOf, suitOf } from '../src/cards';
+import { HandCategory, evaluateHand } from '../src/evaluator';
+import { shuffledDeck } from '../src/rng';
+import {
+  RIVER_OUTS_LIMIT,
+  RULES,
+  flopAdvice,
+  preflopAdvice,
+  preflopClass,
+  riverAdvice,
+  riverFeatures,
+  riverRule,
+  type RiverFeatures,
+  type RuleId,
+} from '../src/strategy';
+
+const pf = (h: string) => preflopAdvice(parseCards(h)).ruleId;
+const fl = (h: string, f: string) => flopAdvice(parseCards(h), parseCards(f)).ruleId;
+
+describe('preflopAdvice', () => {
+  it.each<[string, RuleId]>([
+    ['3c 3d', 'PF_PAIR'],
+    ['Ac Ad', 'PF_PAIR'],
+    ['2c 2d', 'PF_CHECK'],
+    ['As 2d', 'PF_ACE'],
+    ['Ks 2s', 'PF_KING'],
+    ['Kc 4d', 'PF_CHECK'],
+    ['Kc 5d', 'PF_KING'],
+    ['Qs 6s', 'PF_QUEEN'],
+    ['Qs 5s', 'PF_CHECK'],
+    ['Qc 8d', 'PF_QUEEN'],
+    ['Qc 7d', 'PF_CHECK'],
+    ['Js 8s', 'PF_JACK'],
+    ['Js 7s', 'PF_CHECK'],
+    ['Jc Td', 'PF_JACK'],
+    ['Td Jc', 'PF_JACK'],
+    ['Jc 9d', 'PF_CHECK'],
+    ['Ts 9s', 'PF_CHECK'],
+  ])('%s → %s', (hand, rule) => {
+    expect(pf(hand)).toBe(rule);
+  });
+
+  it('bets 4x on exactly the brief’s classes and never recommends 3x', () => {
+    const bet = new Set<string>();
+    for (let i = 0; i < 52; i++) {
+      for (let j = i + 1; j < 52; j++) {
+        const a = preflopAdvice([FULL_DECK[i]!, FULL_DECK[j]!]);
+        expect(a.action === 'bet4x' || a.action === 'check').toBe(true);
+        if (a.action === 'bet4x') bet.add(preflopClass([i, j]));
+      }
+    }
+    // Pairs 33+ (12) + A-x (12 suited + 12 offsuit) + K: 11s + 8o (K5o..KQo)
+    // + Q: 6s (Q6s..QJs) + 4o (Q8o..QJo) + J: 3s (J8s..JTs) + 1o (JTo).
+    expect(bet.size).toBe(12 + 24 + 19 + 10 + 4);
+  });
+});
+
+describe('preflopClass', () => {
+  it('names pairs, suited and offsuit hands high rank first', () => {
+    expect(preflopClass(parseCards('Ah As'))).toBe('AA');
+    expect(preflopClass(parseCards('Ks As'))).toBe('AKs');
+    expect(preflopClass(parseCards('9d Tc'))).toBe('T9o');
+  });
+
+  it('has 169 classes', () => {
+    const all = new Set<string>();
+    for (let i = 0; i < 52; i++) for (let j = i + 1; j < 52; j++) all.add(preflopClass([i, j]));
+    expect(all.size).toBe(169);
+  });
+});
+
+describe('flopAdvice', () => {
+  it.each<[string, string, RuleId]>([
+    ['2c 2d', '2h 9s Kd', 'FL_TWO_PAIR'],
+    ['2c 2d', '5h 9s Kd', 'FL_CHECK'],
+    ['2c 2d', '9h 9s Kd', 'FL_TWO_PAIR'],
+    ['3c 3d', '5h 9s Kd', 'FL_HIDDEN_PAIR'],
+    ['Ac 7d', '7h 9s Kd', 'FL_HIDDEN_PAIR'],
+    ['2c 7d', '2h 9s Kd', 'FL_HIDDEN_PAIR'],
+    ['Ac 4d', '9h 9s Kd', 'FL_CHECK'],
+    ['Ah Qd', '9h 9s 9d', 'FL_CHECK'],
+    ['Ah 9c', '9h 9s 9d', 'FL_TWO_PAIR'],
+    ['As 3s', 'Ks 8s 2d', 'FL_FLUSH_DRAW'],
+    ['9s 3s', 'Ks 8s 2s', 'FL_TWO_PAIR'],
+    ['9s 3s', 'Ks 8s 2d', 'FL_CHECK'],
+    ['Ts 3c', 'Ks 8s 2s', 'FL_FLUSH_DRAW'],
+    ['9s 3c', 'Ks 8s 2s', 'FL_CHECK'],
+    ['Ac 9c', '9h Ad 2s', 'FL_TWO_PAIR'],
+    ['5c 4d', '6h 7s 8d', 'FL_TWO_PAIR'],
+  ])('%s on %s → %s', (hole, flop, rule) => {
+    expect(fl(hole, flop)).toBe(rule);
+  });
+});
+
+/** Outs by brute force with the validating evaluator. */
+function bruteOuts(hole: number[], board: number[]): number {
+  const player = evaluateHand([...hole, ...board]);
+  return deckWithout([...hole, ...board]).filter((c) => evaluateHand([...board, c]) > player).length;
+}
+
+describe('riverFeatures', () => {
+  it('describes a board pair with no help', () => {
+    const hole = parseCards('Ac 4d');
+    const board = parseCards('2h 2s 5d 9c Qh');
+    const f = riverFeatures(hole, board);
+    expect(f).toEqual({
+      playerCategory: HandCategory.Pair,
+      boardCategory: HandCategory.Pair,
+      holePair: false,
+      holeOnBoard: false,
+      dealerOuts: bruteOuts(hole, board),
+    });
+    // 5s, 9s, Qs (3 each) and the last two 2s beat A-4 here; a K or A does not.
+    expect(f.dealerOuts).toBe(11);
+  });
+
+  it('counts outs by brute force on random deals', () => {
+    for (let seed = 1; seed <= 40; seed++) {
+      const d = shuffledDeck(seed);
+      expect(riverFeatures(d.slice(0, 2), d.slice(2, 7)).dealerOuts).toBe(bruteOuts(d.slice(0, 2), d.slice(2, 7)));
+    }
+  });
+});
+
+describe('riverRule', () => {
+  const base: RiverFeatures = {
+    playerCategory: HandCategory.HighCard,
+    boardCategory: HandCategory.HighCard,
+    holePair: false,
+    holeOnBoard: false,
+    dealerOuts: 30,
+  };
+
+  it('bets a hidden pair or better', () => {
+    expect(riverRule({ ...base, playerCategory: HandCategory.Pair, holeOnBoard: true })).toBe('RV_HIDDEN_PAIR');
+    expect(riverRule({ ...base, playerCategory: HandCategory.Pair, holePair: true })).toBe('RV_HIDDEN_PAIR');
+    expect(riverRule({ ...base, playerCategory: HandCategory.Flush })).toBe('RV_HIDDEN_PAIR');
+  });
+
+  it('does not count a pair that is only on the board', () => {
+    expect(
+      riverRule({ ...base, playerCategory: HandCategory.Pair, boardCategory: HandCategory.Pair }),
+    ).toBe('RV_FOLD');
+  });
+
+  it('bets with fewer than 21 dealer outs and folds at 21', () => {
+    expect(RIVER_OUTS_LIMIT).toBe(21);
+    expect(riverRule({ ...base, dealerOuts: 20 })).toBe('RV_21_OUTS');
+    expect(riverRule({ ...base, dealerOuts: 21 })).toBe('RV_FOLD');
+  });
+
+  it('riverAdvice wires features to the rule', () => {
+    expect(riverAdvice(parseCards('3c 3d'), parseCards('2h 7s 9d Jc Kh')).ruleId).toBe('RV_HIDDEN_PAIR');
+    expect(riverAdvice(parseCards('Ac 4d'), parseCards('2h 2s 5d 9c Qh')).ruleId).toBe('RV_21_OUTS');
+    expect(riverAdvice(parseCards('3c 2d'), parseCards('Ah Kd 9s 7c 5h')).action).toBe('fold');
+  });
+});
+
+describe('RULES', () => {
+  it('has short hint text about this game only', () => {
+    for (const [id, rule] of Object.entries(RULES)) {
+      expect(rule.hint.length, id).toBeGreaterThan(0);
+      expect(rule.hint.length, id).toBeLessThanOrEqual(80);
+      expect(rule.hint, id).not.toMatch(/casino|money|cash|\$|real|dollar|wager/i);
+      expect(id.startsWith({ preflop: 'PF_', flop: 'FL_', river: 'RV_' }[rule.street])).toBe(true);
+    }
+  });
+
+  it('advice carries its rule’s action and hint', () => {
+    const a = preflopAdvice(parseCards('Ah 2c'));
+    expect(a).toEqual({ ruleId: 'PF_ACE', action: RULES.PF_ACE.action, hint: RULES.PF_ACE.hint });
+  });
+
+  it('rejects bad input', () => {
+    expect(() => preflopAdvice(parseCards('As As'))).toThrow();
+    expect(() => flopAdvice(parseCards('As Kd'), parseCards('2h 3h'))).toThrow();
+    expect(() => riverAdvice(parseCards('As Kd'), parseCards('As 3h 4h 5h 6h'))).toThrow();
+  });
+});
+
+// Keep helpers referenced for the suit/rank sanity of the test fixtures.
+it('fixtures use the s/h/d/c encoding', () => {
+  expect(suitOf(parseCards('2h')[0]!)).toBe(1);
+  expect(rankOf(parseCards('Ah')[0]!)).toBe(12);
+});

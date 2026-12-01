@@ -52,6 +52,16 @@ export function evaluate7(a: Card, b: Card, c: Card, d: Card, e: Card, f: Card, 
   return fromPhe(pheEvaluate7(a, b, c, d, e, f, g));
 }
 
+/** Hot path, 5 cards: no allocation and NO VALIDATION (see evaluate7). */
+export function evaluate5Fast(a: Card, b: Card, c: Card, d: Card, e: Card): HandScore {
+  return fromPhe(pheEvaluate5(a, b, c, d, e));
+}
+
+/** Hot path, 6 cards: no allocation and NO VALIDATION (see evaluate7). */
+export function evaluate6Fast(a: Card, b: Card, c: Card, d: Card, e: Card, f: Card): HandScore {
+  return fromPhe(pheEvaluate6(a, b, c, d, e, f));
+}
+
 /** Best five-card hand out of 5, 6 or 7 distinct cards. Validates its input. */
 export function evaluateHand(cards: readonly Card[]): HandScore {
   if (!cards.every(isCard) || new Set(cards).size !== cards.length) {
@@ -83,6 +93,13 @@ const CATEGORY_FLOORS: readonly (readonly [HandScore, HandCategory])[] = [
   [fromPhe(6185), HandCategory.Pair],
   [1, HandCategory.HighCard],
 ];
+
+/** The lowest score in a category, e.g. categoryFloor(Pair) = 1278 (the dealer's qualifier). */
+export function categoryFloor(category: HandCategory): HandScore {
+  const row = CATEGORY_FLOORS.find(([, c]) => c === category);
+  if (!row) throw new Error(`Not a hand category: ${String(category)}`);
+  return row[0];
+}
 
 export function categoryOf(score: HandScore): HandCategory {
   if (!Number.isInteger(score) || score < 1 || score > MAX_SCORE) {

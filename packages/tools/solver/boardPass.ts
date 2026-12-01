@@ -298,6 +298,9 @@ export function runBoard(board: Int32Array, acc: Accumulators, stats: RiverStats
       stats.disagree[cell]! += rep.combos;
       stats.cost2[cell]! += rep.combos * cost2;
       const top = stats.top;
+      // Most disagreements are cheaper than the last kept example: skip them
+      // before allocating anything.
+      if (top.length === TOP_EXAMPLES && cost2 < top[TOP_EXAMPLES - 1]!.cost2) continue;
       const example = { rep: r, board: [b0, b1, b2, b3, b4], rule: RIVER_RULES[slot]!, outs, cost2 };
       if (top.length < TOP_EXAMPLES || compareExamples(example, top[top.length - 1]!) < 0) {
         top.push(example);

@@ -1,0 +1,149 @@
+// Artie's lines, keyed by core's strategy rule IDs. Hints come from core (RULES[id].hint), so the
+// coaching can't drift from the rules the game grades against. Lines talk about this game only:
+// practice chips, no real casinos, no real money.
+import type { Advice, HandOutcome, RuleId } from '@railbird/core';
+import type { CallResult } from './session';
+import { UNIT } from './session';
+
+export interface RuleLines {
+  /** The player made the rule's call. */
+  readonly right: string;
+  /** The player made the other call. */
+  readonly wrong: string;
+  /** The rule and the exact math disagree by a hair; either call is fine. */
+  readonly close: string;
+}
+
+export const RULE_LINES: Readonly<Record<RuleId, RuleLines>> = {
+  PF_PAIR: {
+    right: 'Right call. Any pair from threes up is a 4X bet.',
+    wrong: "I'd bet 4X. A pair from threes up is too good to check.",
+    close: 'Close one. A pair says 4X, but the math calls it near even.',
+  },
+  PF_ACE: {
+    right: 'Right call. An ace is always worth 4X.',
+    wrong: "I'd bet 4X. Any ace, any kicker, it's a 4X hand.",
+    close: 'Close one. The ace says 4X, and the math barely agrees.',
+  },
+  PF_KING: {
+    right: 'Right call. That king is good enough for 4X.',
+    wrong: "I'd bet 4X. King suited, or offsuit with a 5 or better.",
+    close: 'Close one. That king is right on the line for 4X.',
+  },
+  PF_QUEEN: {
+    right: 'Right call. Queen with that kicker earns a 4X bet.',
+    wrong: "I'd bet 4X. Queen with a suited 6 up, or offsuit 8 up.",
+    close: 'Close one. That queen sits right on the edge.',
+  },
+  PF_JACK: {
+    right: 'Right call. Jack with that kicker is a 4X bet.',
+    wrong: "I'd bet 4X. Jack with a suited 8 up, or an offsuit ten.",
+    close: 'Close one. That jack is the last hand worth 4X.',
+  },
+  PF_CHECK: {
+    right: "Good check. That hand isn't worth 4X. See the flop.",
+    wrong: "Too much. That hand is a check. Save 4X for the good ones.",
+    close: 'Close one. A check is the rule, but 4X is near even.',
+  },
+  FL_TWO_PAIR: {
+    right: 'Right call. Two pair with your cards: bet 2X.',
+    wrong: "I'd bet 2X. Two pair or better is a strong hand here.",
+    close: 'Close one. Either call is fine with this two pair.',
+  },
+  FL_HIDDEN_PAIR: {
+    right: 'Right call. Your card made a pair: bet 2X.',
+    wrong: "I'd bet 2X. A pair that uses your card is worth it.",
+    close: 'Close one. The pair says 2X, but the math says near even.',
+  },
+  FL_FLUSH_DRAW: {
+    right: 'Right call. Four to a flush with a high card: bet 2X.',
+    wrong: "I'd bet 2X. Four to a flush with your ten or better.",
+    close: 'Close one. That draw is right on the line for 2X.',
+  },
+  FL_CHECK: {
+    right: 'Good check. Nothing here yet. Wait for the river.',
+    wrong: "I'd check. Nothing on that flop is worth 2X.",
+    close: 'Close one. The rule says check, but 2X is near even.',
+  },
+  RV_HIDDEN_PAIR: {
+    right: 'Right call. Your card plays, so bet 1X.',
+    wrong: "I'd bet 1X. A pair that uses your card beats a fold.",
+    close: 'Close one. Your pair says bet, but it is nearly a coin flip.',
+  },
+  RV_21_OUTS: {
+    right: 'Right call. Few enough dealer cards beat you: bet 1X.',
+    wrong: "I'd bet 1X. Under 21 dealer cards beat you here.",
+    close: 'Close one. The count says bet, and the math says near even.',
+  },
+  RV_FOLD: {
+    right: 'Good fold. Too many dealer cards beat you.',
+    wrong: "I'd fold. 21 or more dealer cards beat you, so the bet costs chips over time.",
+    close: 'Close one. The count says fold, but betting is near even.',
+  },
+};
+
+export const PROMPTS = {
+  bet: "Ante and Blind are up. Deal when you're ready.",
+  preflop: 'Your two cards. Bet 4X or check?',
+  flop: 'Three on the board. Bet 2X or check?',
+  river: 'Last call. Bet 1X or fold?',
+} as const;
+
+export const MISC = {
+  welcome: "I'm Artie. Play your hand, and ask me if you're stuck.",
+  dealing: 'Here they come.',
+  topUp: "You're low. Here's another 1,000 practice chips.",
+  tripsOn: 'Trips is a side bet on your own hand. Fun, but it costs you over time.',
+  tripsOff: 'No Trips. Just Ante and Blind.',
+} as const;
+
+/** The hint Ask Artie shows: core's rule hint, with the dealer-outs count on the river. */
+export function hintLine(advice: Advice, outs: number | null): string {
+  if ((advice.ruleId === 'RV_21_OUTS' || advice.ruleId === 'RV_FOLD') && outs !== null) {
+    const count = outs === 1 ? '1 dealer card beats you.' : `${outs} dealer cards beat you.`;
+    return `${count} ${advice.hint}`;
+  }
+  return advice.hint;
+}
+
+export function reactionLine(call: CallResult): string {
+  const lines = RULE_LINES[call.ruleId];
+  if (call.close) return lines.close;
+  return call.verdict === 'right' ? lines.right : lines.wrong;
+}
+
+const RESULT = {
+  bigWin: 'Beautiful. Right plays, and the cards came.',
+  win: 'Nice hand. You played it right.',
+  luckyWin: "A win, but not the right plays. Luck won't last.",
+  lose: 'Played it right. The dealer just had more.',
+  badLose: 'That one got away. Ask me when you are unsure.',
+  tie: 'A push. Nobody gets hurt.',
+  fold: 'Good fold. That saved you a bet.',
+  badFold: 'A fold costs Ante and Blind. Pick your spots.',
+} as const;
+
+/** The line after settlement. `clean` = every call this hand was right. */
+export function resultLine(outcome: HandOutcome, net: number, clean: boolean): string {
+  switch (outcome) {
+    case 'win':
+      if (!clean) return RESULT.luckyWin;
+      return net >= 10 * UNIT ? RESULT.bigWin : RESULT.win;
+    case 'lose':
+      return clean ? RESULT.lose : RESULT.badLose;
+    case 'tie':
+      return RESULT.tie;
+    case 'fold':
+      return clean ? RESULT.fold : RESULT.badFold;
+  }
+}
+
+/** Every fixed line, for the fit and guardrail tests. */
+export function allLines(): string[] {
+  return [
+    ...Object.values(RULE_LINES).flatMap((l) => [l.right, l.wrong, l.close]),
+    ...Object.values(PROMPTS),
+    ...Object.values(MISC),
+    ...Object.values(RESULT),
+  ];
+}

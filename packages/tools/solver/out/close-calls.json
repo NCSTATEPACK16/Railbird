@@ -120621,76 +120621,76 @@
  },
  "river": {
   "note": "Too many river states to list (≈2.8B); exact at runtime via riverEv. Shares are of all river decisions.",
-  "disagreeShare": 0.018488852881222224,
-  "meanCost": 0.11766071020822833,
+  "disagreeShare": 0.01727715636172636,
+  "meanCost": 0.08452635936854644,
   "cells": [
    {
     "rule": "RV_HIDDEN_PAIR",
     "outs": 0,
-    "share": 0.16313843974934314,
+    "share": 0.16329220793846608,
     "disagreeShare": 0,
     "meanCost": 0
    },
    {
     "rule": "RV_HIDDEN_PAIR",
     "outs": 1,
-    "share": 0.00499635561902837,
+    "share": 0.004958435377281916,
     "disagreeShare": 0,
     "meanCost": 0
    },
    {
     "rule": "RV_HIDDEN_PAIR",
     "outs": 2,
-    "share": 0.05487694971249725,
+    "share": 0.05491222889212612,
     "disagreeShare": 0,
     "meanCost": 0
    },
    {
     "rule": "RV_HIDDEN_PAIR",
     "outs": 3,
-    "share": 0.036816112625937016,
+    "share": 0.036802954299203494,
     "disagreeShare": 0,
     "meanCost": 0
    },
    {
     "rule": "RV_HIDDEN_PAIR",
     "outs": 4,
-    "share": 0.031726039878699645,
+    "share": 0.029790310773138685,
     "disagreeShare": 0,
     "meanCost": 0
    },
    {
     "rule": "RV_HIDDEN_PAIR",
     "outs": 5,
-    "share": 0.04819740890022842,
+    "share": 0.04813514817440532,
     "disagreeShare": 0,
     "meanCost": 0
    },
    {
     "rule": "RV_HIDDEN_PAIR",
     "outs": 6,
-    "share": 0.039651233723404684,
+    "share": 0.039521235093339976,
     "disagreeShare": 0,
     "meanCost": 0
    },
    {
     "rule": "RV_HIDDEN_PAIR",
     "outs": 7,
-    "share": 0.009625548077339525,
+    "share": 0.00932442428334032,
     "disagreeShare": 0,
     "meanCost": 0
    },
    {
     "rule": "RV_HIDDEN_PAIR",
     "outs": 8,
-    "share": 0.05023411200387078,
+    "share": 0.04966841785458224,
     "disagreeShare": 0,
     "meanCost": 0
    },
    {
     "rule": "RV_HIDDEN_PAIR",
     "outs": 9,
-    "share": 0.04294247835048059,
+    "share": 0.042944955680984415,
     "disagreeShare": 0,
     "meanCost": 0
    },
@@ -120704,14 +120704,14 @@
    {
     "rule": "RV_HIDDEN_PAIR",
     "outs": 11,
-    "share": 0.00812670332489361,
+    "share": 0.008048283000669135,
     "disagreeShare": 0,
     "meanCost": 0
    },
    {
     "rule": "RV_HIDDEN_PAIR",
     "outs": 12,
-    "share": 0.03915569501122872,
+    "share": 0.038843470213816685,
     "disagreeShare": 0,
     "meanCost": 0
    },
@@ -120732,14 +120732,14 @@
    {
     "rule": "RV_HIDDEN_PAIR",
     "outs": 15,
-    "share": 0.004094672808282212,
+    "share": 0.004024555812505035,
     "disagreeShare": 0,
     "meanCost": 0
    },
    {
     "rule": "RV_HIDDEN_PAIR",
     "outs": 16,
-    "share": 0.0069935082835525155,
+    "share": 0.006739073627031401,
     "disagreeShare": 0,
     "meanCost": 0
    },
@@ -120760,16 +120760,16 @@
    {
     "rule": "RV_HIDDEN_PAIR",
     "outs": 19,
-    "share": 0.0009221820087887143,
-    "disagreeShare": 0.00006027601391371321,
-    "meanCost": 0.08475378787878787
+    "share": 0.0008619059948750011,
+    "disagreeShare": 0,
+    "meanCost": 0
    },
    {
     "rule": "RV_HIDDEN_PAIR",
     "outs": 20,
-    "share": 0.003731235609592873,
-    "disagreeShare": 0.0012019495053411672,
-    "meanCost": 0.05496851717125772
+    "share": 0.0034620907353904344,
+    "disagreeShare": 0.001116707979712201,
+    "meanCost": 0.050898154107600006
    },
    {
     "rule": "RV_HIDDEN_PAIR",
@@ -120781,16 +120781,16 @@
    {
     "rule": "RV_HIDDEN_PAIR",
     "outs": 23,
-    "share": 0.0006932382289000421,
-    "disagreeShare": 0.0006814495527094351,
-    "meanCost": 0.18898685810740867
+    "share": 0.000643725788899492,
+    "disagreeShare": 0.0006319371127088849,
+    "meanCost": 0.17584239089805123
    },
    {
     "rule": "RV_HIDDEN_PAIR",
     "outs": 24,
-    "share": 0.00034140177098377955,
-    "disagreeShare": 0.00033973597978293287,
-    "meanCost": 0.20511318871389278
+    "share": 0.00006738766096348167,
+    "disagreeShare": 0.00006738766096348167,
+    "meanCost": 0.2241942144395082
    },
    {
     "rule": "RV_HIDDEN_PAIR",
@@ -120802,16 +120802,9 @@
    {
     "rule": "RV_HIDDEN_PAIR",
     "outs": 27,
-    "share": 0.000050076246253144395,
-    "disagreeShare": 0.000050076246253144395,
-    "meanCost": 0.5486841289041903
-   },
-   {
-    "rule": "RV_HIDDEN_PAIR",
-    "outs": 28,
-    "share": 0.00026473693440942875,
-    "disagreeShare": 0.00026340430144875145,
-    "meanCost": 0.4996746069067657
+    "share": 0.00001163491084899056,
+    "disagreeShare": 0.00001163491084899056,
+    "meanCost": 0.43958083032972906
    },
    {
     "rule": "RV_HIDDEN_PAIR",
@@ -120821,186 +120814,130 @@
     "meanCost": 0.5558213716108453
    },
    {
-    "rule": "RV_HIDDEN_PAIR",
-    "outs": 31,
-    "share": 0.00002767776149099076,
-    "disagreeShare": 0.00002767776149099076,
-    "meanCost": 0.7592550505050505
-   },
-   {
-    "rule": "RV_HIDDEN_PAIR",
-    "outs": 32,
-    "share": 0.0002370079178045658,
-    "disagreeShare": 0.0002370079178045658,
-    "meanCost": 0.7242200337822894
-   },
-   {
-    "rule": "RV_HIDDEN_PAIR",
-    "outs": 35,
-    "share": 0.00001783677962752738,
-    "disagreeShare": 0.00001783677962752738,
-    "meanCost": 0.8886037095088819
-   },
-   {
-    "rule": "RV_HIDDEN_PAIR",
-    "outs": 36,
-    "share": 0.00018652163064044374,
-    "disagreeShare": 0.00018652163064044374,
-    "meanCost": 0.8832741761890587
-   },
-   {
-    "rule": "RV_HIDDEN_PAIR",
-    "outs": 39,
-    "share": 0.000009533451180230151,
-    "disagreeShare": 0.000009533451180230151,
-    "meanCost": 0.9690738025415444
-   },
-   {
-    "rule": "RV_HIDDEN_PAIR",
-    "outs": 40,
-    "share": 0.00010897264335179741,
-    "disagreeShare": 0.00010897264335179741,
-    "meanCost": 0.9750912487870118
-   },
-   {
-    "rule": "RV_HIDDEN_PAIR",
-    "outs": 43,
-    "share": 0.0000033828375155655375,
-    "disagreeShare": 0.0000033828375155655375,
-    "meanCost": 0.9969696969696971
-   },
-   {
-    "rule": "RV_HIDDEN_PAIR",
-    "outs": 44,
-    "share": 5.552637336155554e-8,
-    "disagreeShare": 5.552637336155554e-8,
-    "meanCost": 1
-   },
-   {
     "rule": "RV_21_OUTS",
     "outs": 0,
-    "share": 0.0005751678028359284,
+    "share": 0.00042139961371298677,
     "disagreeShare": 0,
     "meanCost": 0
    },
    {
     "rule": "RV_21_OUTS",
     "outs": 1,
-    "share": 0.0006394146643215744,
+    "share": 0.0006773349060680274,
     "disagreeShare": 0,
     "meanCost": 0
    },
    {
     "rule": "RV_21_OUTS",
     "outs": 2,
-    "share": 0.00005359861157869538,
+    "share": 0.000018319431949823978,
     "disagreeShare": 0,
     "meanCost": 0
    },
    {
     "rule": "RV_21_OUTS",
     "outs": 3,
-    "share": 0.0006469562848266041,
+    "share": 0.0006601146115601296,
     "disagreeShare": 0,
     "meanCost": 0
    },
    {
     "rule": "RV_21_OUTS",
     "outs": 4,
-    "share": 0.0032171254611572087,
+    "share": 0.00515285456671817,
     "disagreeShare": 0,
     "meanCost": 0
    },
    {
     "rule": "RV_21_OUTS",
     "outs": 5,
-    "share": 0.00008972350058645817,
+    "share": 0.0001519842264095562,
     "disagreeShare": 0,
     "meanCost": 0
    },
    {
     "rule": "RV_21_OUTS",
     "outs": 6,
-    "share": 0.00011277691180364553,
+    "share": 0.00024277554186835198,
     "disagreeShare": 0,
     "meanCost": 0
    },
    {
     "rule": "RV_21_OUTS",
     "outs": 7,
-    "share": 0.009441029667399587,
+    "share": 0.00974215346139879,
     "disagreeShare": 0,
     "meanCost": 0
    },
    {
     "rule": "RV_21_OUTS",
     "outs": 8,
-    "share": 0.0021141965645576524,
+    "share": 0.0026798907138462016,
     "disagreeShare": 0,
     "meanCost": 0
    },
    {
     "rule": "RV_21_OUTS",
     "outs": 9,
-    "share": 0.000017490807608889994,
+    "share": 0.000015013477105066748,
     "disagreeShare": 0,
     "meanCost": 0
    },
    {
     "rule": "RV_21_OUTS",
     "outs": 11,
-    "share": 0.05195193568781672,
+    "share": 0.052030356012041194,
     "disagreeShare": 0,
     "meanCost": 0
    },
    {
     "rule": "RV_21_OUTS",
     "outs": 12,
-    "share": 0.001748393088111214,
+    "share": 0.002060617885523241,
     "disagreeShare": 0,
     "meanCost": 0
    },
    {
     "rule": "RV_21_OUTS",
     "outs": 15,
-    "share": 0.08366243245323463,
+    "share": 0.0837325494490118,
     "disagreeShare": 0,
     "meanCost": 0
    },
    {
     "rule": "RV_21_OUTS",
     "outs": 16,
-    "share": 0.0014685102675525486,
+    "share": 0.0017229449240736643,
     "disagreeShare": 0,
     "meanCost": 0
    },
    {
     "rule": "RV_21_OUTS",
     "outs": 19,
-    "share": 0.07878934395931574,
-    "disagreeShare": 0.01465889707480516,
-    "meanCost": 0.079416070829494
+    "share": 0.07884961997322945,
+    "disagreeShare": 0.014719173088718871,
+    "meanCost": 0.07943792914348974
    },
    {
     "rule": "RV_21_OUTS",
     "outs": 20,
-    "share": 0.002022039869815428,
-    "disagreeShare": 0.0001964181388772687,
-    "meanCost": 0.11522340791466178
+    "share": 0.0022911847440178663,
+    "disagreeShare": 0.00028165966450623516,
+    "meanCost": 0.11312579872699977
    },
    {
     "rule": "RV_FOLD",
     "outs": 23,
-    "share": 0.06905079544092596,
+    "share": 0.06910030788092651,
     "disagreeShare": 0.00012647199347966612,
     "meanCost": 0.030699088145896655
    },
    {
     "rule": "RV_FOLD",
     "outs": 24,
-    "share": 0.000913024428443547,
-    "disagreeShare": 0.000005922813158565924,
-    "meanCost": 1.490909090909091
+    "share": 0.001187038538463845,
+    "disagreeShare": 0.0000075886043594125905,
+    "meanCost": 1.5068736141906873
    },
    {
     "rule": "RV_FOLD",
@@ -121012,16 +120949,16 @@
    {
     "rule": "RV_FOLD",
     "outs": 27,
-    "share": 0.05215953598403711,
+    "share": 0.05219797731944126,
     "disagreeShare": 0,
     "meanCost": 0
    },
    {
     "rule": "RV_FOLD",
     "outs": 28,
-    "share": 0.0006220833170669535,
-    "disagreeShare": 0.0000035536878951395544,
-    "meanCost": 0.5151515151515151
+    "share": 0.0008868202514763822,
+    "disagreeShare": 0.000004886320855816887,
+    "meanCost": 0.5305785123966942
    },
    {
     "rule": "RV_FOLD",
@@ -121033,28 +120970,28 @@
    {
     "rule": "RV_FOLD",
     "outs": 31,
-    "share": 0.03671834349622579,
+    "share": 0.036746021257716775,
     "disagreeShare": 0,
     "meanCost": 0
    },
    {
     "rule": "RV_FOLD",
     "outs": 32,
-    "share": 0.0017433273743568444,
+    "share": 0.0019803352921614103,
     "disagreeShare": 0,
     "meanCost": 0
    },
    {
     "rule": "RV_FOLD",
     "outs": 35,
-    "share": 0.022342010169185442,
+    "share": 0.02235984694881297,
     "disagreeShare": 0,
     "meanCost": 0
    },
    {
     "rule": "RV_FOLD",
     "outs": 36,
-    "share": 0.00012197862849686946,
+    "share": 0.00030850025913731324,
     "disagreeShare": 0,
     "meanCost": 0
    },
@@ -121068,7 +121005,14 @@
    {
     "rule": "RV_FOLD",
     "outs": 39,
-    "share": 0.006456880055088997,
+    "share": 0.006466413506269227,
+    "disagreeShare": 0,
+    "meanCost": 0
+   },
+   {
+    "rule": "RV_FOLD",
+    "outs": 40,
+    "share": 0.00010897264335179741,
     "disagreeShare": 0,
     "meanCost": 0
    },
@@ -121078,808 +121022,822 @@
     "share": 0.0001792903883249735,
     "disagreeShare": 0,
     "meanCost": 0
+   },
+   {
+    "rule": "RV_FOLD",
+    "outs": 43,
+    "share": 0.0000033828375155655375,
+    "disagreeShare": 0,
+    "meanCost": 0
+   },
+   {
+    "rule": "RV_FOLD",
+    "outs": 44,
+    "share": 5.552637336155554e-8,
+    "disagreeShare": 0,
+    "meanCost": 0
    }
   ],
   "examples": [
    {
-    "key": "7s8s|2s2h2d2c3s",
-    "hand": "87s",
+    "key": "8s8h|2s2h2d2c3s",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8s|2s2h2d2c3h",
-    "hand": "87s",
+    "key": "8s8h|2s2h2d2c3d",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8s|2s2h2d2c4s",
-    "hand": "87s",
+    "key": "8s8h|2s2h2d2c4s",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8s|2s2h2d2c4h",
-    "hand": "87s",
+    "key": "8s8h|2s2h2d2c4d",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8s|2s2h2d2c5s",
-    "hand": "87s",
+    "key": "8s8h|2s2h2d2c5s",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8s|2s2h2d2c5h",
-    "hand": "87s",
+    "key": "8s8h|2s2h2d2c5d",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8s|2s2h2d2c6s",
-    "hand": "87s",
+    "key": "8s8h|2s2h2d2c6s",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8s|2s2h2d2c6h",
-    "hand": "87s",
+    "key": "8s8h|2s2h2d2c6d",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8s|2s3s3h3d3c",
-    "hand": "87s",
+    "key": "8s8h|2s2h2d2c7s",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8s|2s4s4h4d4c",
-    "hand": "87s",
+    "key": "8s8h|2s2h2d2c7d",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8s|2s5s5h5d5c",
-    "hand": "87s",
+    "key": "8s8h|2s3s3h3d3c",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8s|2s6s6h6d6c",
-    "hand": "87s",
+    "key": "8s8h|2s4s4h4d4c",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8s|2h3s3h3d3c",
-    "hand": "87s",
+    "key": "8s8h|2s5s5h5d5c",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8s|2h4s4h4d4c",
-    "hand": "87s",
+    "key": "8s8h|2s6s6h6d6c",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8s|2h5s5h5d5c",
-    "hand": "87s",
+    "key": "8s8h|2s7s7h7d7c",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8s|2h6s6h6d6c",
-    "hand": "87s",
+    "key": "8s8h|2d3s3h3d3c",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8s|3s3h3d3c4s",
-    "hand": "87s",
+    "key": "8s8h|2d4s4h4d4c",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8s|3s3h3d3c4h",
-    "hand": "87s",
+    "key": "8s8h|2d5s5h5d5c",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8s|3s3h3d3c5s",
-    "hand": "87s",
+    "key": "8s8h|2d6s6h6d6c",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8s|3s3h3d3c5h",
-    "hand": "87s",
+    "key": "8s8h|2d7s7h7d7c",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8s|3s3h3d3c6s",
-    "hand": "87s",
+    "key": "8s8h|3s3h3d3c4s",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8s|3s3h3d3c6h",
-    "hand": "87s",
+    "key": "8s8h|3s3h3d3c4d",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8s|3s4s4h4d4c",
-    "hand": "87s",
+    "key": "8s8h|3s3h3d3c5s",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8s|3s5s5h5d5c",
-    "hand": "87s",
+    "key": "8s8h|3s3h3d3c5d",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8s|3s6s6h6d6c",
-    "hand": "87s",
+    "key": "8s8h|3s3h3d3c6s",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8s|3h4s4h4d4c",
-    "hand": "87s",
+    "key": "8s8h|3s3h3d3c6d",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8s|3h5s5h5d5c",
-    "hand": "87s",
+    "key": "8s8h|3s3h3d3c7s",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8s|3h6s6h6d6c",
-    "hand": "87s",
+    "key": "8s8h|3s3h3d3c7d",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8s|4s4h4d4c5s",
-    "hand": "87s",
+    "key": "8s8h|3s4s4h4d4c",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8s|4s4h4d4c5h",
-    "hand": "87s",
+    "key": "8s8h|3s5s5h5d5c",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8s|4s4h4d4c6s",
-    "hand": "87s",
+    "key": "8s8h|3s6s6h6d6c",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8s|4s4h4d4c6h",
-    "hand": "87s",
+    "key": "8s8h|3s7s7h7d7c",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8s|4s5s5h5d5c",
-    "hand": "87s",
+    "key": "8s8h|3d4s4h4d4c",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8s|4s6s6h6d6c",
-    "hand": "87s",
+    "key": "8s8h|3d5s5h5d5c",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8s|4h5s5h5d5c",
-    "hand": "87s",
+    "key": "8s8h|3d6s6h6d6c",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8s|4h6s6h6d6c",
-    "hand": "87s",
+    "key": "8s8h|3d7s7h7d7c",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8s|5s5h5d5c6s",
-    "hand": "87s",
+    "key": "8s8h|4s4h4d4c5s",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8s|5s5h5d5c6h",
-    "hand": "87s",
+    "key": "8s8h|4s4h4d4c5d",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8s|5s6s6h6d6c",
-    "hand": "87s",
+    "key": "8s8h|4s4h4d4c6s",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8s|5h6s6h6d6c",
-    "hand": "87s",
+    "key": "8s8h|4s4h4d4c6d",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|2s2h2d2c3h",
-    "hand": "87o",
+    "key": "8s8h|4s4h4d4c7s",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|2s2h2d2c3s",
-    "hand": "87o",
+    "key": "8s8h|4s4h4d4c7d",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|2s2h2d2c3d",
-    "hand": "87o",
+    "key": "8s8h|4s5s5h5d5c",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|2s2h2d2c4h",
-    "hand": "87o",
+    "key": "8s8h|4s6s6h6d6c",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|2s2h2d2c4s",
-    "hand": "87o",
+    "key": "8s8h|4s7s7h7d7c",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|2s2h2d2c4d",
-    "hand": "87o",
+    "key": "8s8h|4d5s5h5d5c",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|2s2h2d2c5h",
-    "hand": "87o",
+    "key": "8s8h|4d6s6h6d6c",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|2s2h2d2c5s",
-    "hand": "87o",
+    "key": "8s8h|4d7s7h7d7c",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|2s2h2d2c5d",
-    "hand": "87o",
+    "key": "8s8h|5s5h5d5c6s",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|2s2h2d2c6h",
-    "hand": "87o",
+    "key": "8s8h|5s5h5d5c6d",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|2s2h2d2c6s",
-    "hand": "87o",
+    "key": "8s8h|5s5h5d5c7s",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|2s2h2d2c6d",
-    "hand": "87o",
+    "key": "8s8h|5s5h5d5c7d",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|2h3s3h3d3c",
-    "hand": "87o",
+    "key": "8s8h|5s6s6h6d6c",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|2h4s4h4d4c",
-    "hand": "87o",
+    "key": "8s8h|5s7s7h7d7c",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|2h5s5h5d5c",
-    "hand": "87o",
+    "key": "8s8h|5d6s6h6d6c",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|2h6s6h6d6c",
-    "hand": "87o",
+    "key": "8s8h|5d7s7h7d7c",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|2s3s3h3d3c",
-    "hand": "87o",
+    "key": "8s8h|6s6h6d6c7s",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|2s4s4h4d4c",
-    "hand": "87o",
+    "key": "8s8h|6s6h6d6c7d",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|2s5s5h5d5c",
-    "hand": "87o",
+    "key": "8s8h|6s7s7h7d7c",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|2s6s6h6d6c",
-    "hand": "87o",
+    "key": "8s8h|6d7s7h7d7c",
+    "hand": "88",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|2d3s3h3d3c",
-    "hand": "87o",
+    "key": "7s7h|2s8s8h8d8c",
+    "hand": "77",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|2d4s4h4d4c",
-    "hand": "87o",
+    "key": "7s7h|2s9s9h9d9c",
+    "hand": "77",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|2d5s5h5d5c",
-    "hand": "87o",
+    "key": "7s7h|2sTsThTdTc",
+    "hand": "77",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|2d6s6h6d6c",
-    "hand": "87o",
+    "key": "7s7h|2sJsJhJdJc",
+    "hand": "77",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|3s3h3d3c4h",
-    "hand": "87o",
+    "key": "7s7h|2sQsQhQdQc",
+    "hand": "77",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|3s3h3d3c4s",
-    "hand": "87o",
+    "key": "7s7h|2sKsKhKdKc",
+    "hand": "77",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|3s3h3d3c4d",
-    "hand": "87o",
+    "key": "7s7h|2sAsAhAdAc",
+    "hand": "77",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|3s3h3d3c5h",
-    "hand": "87o",
+    "key": "7s7h|2d8s8h8d8c",
+    "hand": "77",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|3s3h3d3c5s",
-    "hand": "87o",
+    "key": "7s7h|2d9s9h9d9c",
+    "hand": "77",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|3s3h3d3c5d",
-    "hand": "87o",
+    "key": "7s7h|2dTsThTdTc",
+    "hand": "77",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|3s3h3d3c6h",
-    "hand": "87o",
+    "key": "7s7h|2dJsJhJdJc",
+    "hand": "77",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|3s3h3d3c6s",
-    "hand": "87o",
+    "key": "7s7h|2dQsQhQdQc",
+    "hand": "77",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|3s3h3d3c6d",
-    "hand": "87o",
+    "key": "7s7h|2dKsKhKdKc",
+    "hand": "77",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|3h4s4h4d4c",
-    "hand": "87o",
+    "key": "7s7h|2dAsAhAdAc",
+    "hand": "77",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|3h5s5h5d5c",
-    "hand": "87o",
+    "key": "7s7h|3s8s8h8d8c",
+    "hand": "77",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|3h6s6h6d6c",
-    "hand": "87o",
+    "key": "7s7h|3s9s9h9d9c",
+    "hand": "77",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|3s4s4h4d4c",
-    "hand": "87o",
+    "key": "7s7h|3sTsThTdTc",
+    "hand": "77",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|3s5s5h5d5c",
-    "hand": "87o",
+    "key": "7s7h|3sJsJhJdJc",
+    "hand": "77",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|3s6s6h6d6c",
-    "hand": "87o",
+    "key": "7s7h|3sQsQhQdQc",
+    "hand": "77",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|3d4s4h4d4c",
-    "hand": "87o",
+    "key": "7s7h|3sKsKhKdKc",
+    "hand": "77",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|3d5s5h5d5c",
-    "hand": "87o",
+    "key": "7s7h|3sAsAhAdAc",
+    "hand": "77",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|3d6s6h6d6c",
-    "hand": "87o",
+    "key": "7s7h|3d8s8h8d8c",
+    "hand": "77",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|4s4h4d4c5h",
-    "hand": "87o",
+    "key": "7s7h|3d9s9h9d9c",
+    "hand": "77",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|4s4h4d4c5s",
-    "hand": "87o",
+    "key": "7s7h|3dTsThTdTc",
+    "hand": "77",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|4s4h4d4c5d",
-    "hand": "87o",
+    "key": "7s7h|3dJsJhJdJc",
+    "hand": "77",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|4s4h4d4c6h",
-    "hand": "87o",
+    "key": "7s7h|3dQsQhQdQc",
+    "hand": "77",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|4s4h4d4c6s",
-    "hand": "87o",
+    "key": "7s7h|3dKsKhKdKc",
+    "hand": "77",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|4s4h4d4c6d",
-    "hand": "87o",
+    "key": "7s7h|3dAsAhAdAc",
+    "hand": "77",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|4h5s5h5d5c",
-    "hand": "87o",
+    "key": "7s7h|4s8s8h8d8c",
+    "hand": "77",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|4h6s6h6d6c",
-    "hand": "87o",
+    "key": "7s7h|4s9s9h9d9c",
+    "hand": "77",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|4s5s5h5d5c",
-    "hand": "87o",
+    "key": "7s7h|4sTsThTdTc",
+    "hand": "77",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|4s6s6h6d6c",
-    "hand": "87o",
+    "key": "7s7h|4sJsJhJdJc",
+    "hand": "77",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|4d5s5h5d5c",
-    "hand": "87o",
+    "key": "7s7h|4sQsQhQdQc",
+    "hand": "77",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|4d6s6h6d6c",
-    "hand": "87o",
+    "key": "7s7h|4sKsKhKdKc",
+    "hand": "77",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|5s5h5d5c6h",
-    "hand": "87o",
+    "key": "7s7h|4sAsAhAdAc",
+    "hand": "77",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|5s5h5d5c6s",
-    "hand": "87o",
+    "key": "7s7h|4d8s8h8d8c",
+    "hand": "77",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|5s5h5d5c6d",
-    "hand": "87o",
+    "key": "7s7h|4d9s9h9d9c",
+    "hand": "77",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|5h6s6h6d6c",
-    "hand": "87o",
+    "key": "7s7h|4dTsThTdTc",
+    "hand": "77",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|5s6s6h6d6c",
-    "hand": "87o",
+    "key": "7s7h|4dJsJhJdJc",
+    "hand": "77",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    },
    {
-    "key": "7s8h|5d6s6h6d6c",
-    "hand": "87o",
+    "key": "7s7h|4dQsQhQdQc",
+    "hand": "77",
     "basicRule": "RV_FOLD",
     "best": "bet1x",
     "outs": 24,
-    "cost": 1.490909090909091
+    "cost": 1.709090909090909
    }
   ]
  }

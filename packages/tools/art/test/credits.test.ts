@@ -26,6 +26,11 @@ describe('renderAssetsTable', () => {
     );
   });
 
+  it('keeps a backtick inside a code span intact', () => {
+    const m: Manifest = { assets: { 'packages/game/public/assets/a.png': { source: 's', license: 'MIT', ai_generated: false, prompt: 'art/raw/odd`name/prompt.txt' } } };
+    expect(renderAssetsTable(m)).toContain('| `` art/raw/odd`name/prompt.txt `` |');
+  });
+
   it('renders just the header for an empty manifest', () => {
     expect(renderAssetsTable({ assets: {} })).toBe(`${HEADER}\n`);
   });

@@ -84,6 +84,16 @@ describe('packAll', () => {
     expect(existsSync(join(outDir, 'cards.png'))).toBe(false);
   });
 
+  it('warns that an earlier atlas is now stale when an .aseprite master is skipped', () => {
+    const { artDir, outDir } = artTree();
+    packAll({ artDir, outDir, aseprite: null });
+    mkdirSync(join(artDir, 'src'), { recursive: true });
+    writeFileSync(join(artDir, 'src', 'cards.aseprite'), 'x');
+    const [r] = packAll({ artDir, outDir, aseprite: null });
+    expect(r).toMatchObject({ status: 'skipped' });
+    expect(r!.warnings.join()).toMatch(/cards\.png.*stale/);
+  });
+
   it('runs the Aseprite CLI for an .aseprite master', () => {
     const { artDir, outDir } = artTree();
     mkdirSync(join(artDir, 'src'), { recursive: true });

@@ -116,8 +116,10 @@ export function packAll(opts: PackAllOptions): PackReport[] {
     const master = masters.get(asset);
     if (master) {
       if (!opts.aseprite) {
+        const stale = [outPng, outJson].filter(existsSync).map((p) => basename(p));
         return {
-          asset, source: 'aseprite', status: 'skipped', warnings: [],
+          asset, source: 'aseprite', status: 'skipped',
+          warnings: stale.length ? [`${stale.join(' and ')} from an earlier pack ${stale.length > 1 ? 'are' : 'is'} now stale and still ships`] : [],
           message: `Aseprite CLI not found on PATH — skipped ${basename(master)} ` +
             '(install Aseprite and add /Applications/Aseprite.app/Contents/MacOS to PATH)',
         };

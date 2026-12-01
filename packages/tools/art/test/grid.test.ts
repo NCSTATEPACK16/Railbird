@@ -44,6 +44,12 @@ describe('detectScale', () => {
     expect(detectScale(randomPaletteImage(96, 96, pal, 17)).scale).toBe(1);
   });
 
+  it('returns (does not hang) when only one candidate period fits, e.g. a 16 px tall image', () => {
+    const img = randomPaletteImage(20, 8, pal, 31);
+    const d = detectScale(upscale(img, 2));
+    expect(d.scale).toBe(2);
+  }, 2000);
+
   it('reports scale 1 with low confidence for an image with no edges', () => {
     const flat = upscale(randomPaletteImage(1, 1, pal, 1), 40);
     const d = detectScale(flat);

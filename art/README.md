@@ -46,7 +46,7 @@ pnpm art:check              # gate: every shipped PNG is palette-only, binary al
 pnpm art:credits [--check]  # regenerate the Assets table in CREDITS.md from manifest.json
 ```
 
-All four fail with a clear message until `palette/railbird.hex` exists. To try them before that, pass
+`art:ingest` and `art:check` fail with a clear message until `palette/railbird.hex` exists. `art:pack` and `art:credits` don't need it. To try ingest or check before that, pass
 `--palette packages/tools/art/test/fixtures/test-palette.hex`, which is a test fixture and not the game palette.
 
 **One name per asset.** `raw/<asset>/`, `clean/<asset>/`, `src/<asset>…` and the manifest key
@@ -72,6 +72,10 @@ so it needs its own entry too (`"kind": "data"`).
 - **Limits:**
   - Scales from 2 to 32 px per art pixel, with at least 8 cells across.
   - Frames from a sheet are aligned per cell, so pixel-exact alignment between frames is a hand-fix job.
+  - In a sheet, the widest chroma gaps separate cells and narrower gaps inside a cell are bridged. Leave cells
+    clearly wider gaps than any gap inside a drawing.
+  - Re-ingesting a raw file replaces all of its earlier outputs. Clean files with no raw source get a warning
+    and are left alone.
 
 ### `art:pack`
 - Sources, in priority order: `src/<asset>.aseprite`, then `src/<asset>/*.png`, then `clean/<asset>/*.png`. Packing from

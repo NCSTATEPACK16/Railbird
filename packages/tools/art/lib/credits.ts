@@ -5,6 +5,8 @@ const HEADER = '| Item | Source | License | AI-generated | Prompt |\n|---|---|--
 const PUBLIC_PREFIX = 'packages/game/public/';
 
 const cell = (s: string) => s.replace(/\r?\n/g, ' ').replace(/\|/g, '\\|').trim();
+/** Markdown code span that survives a backtick in the value. */
+const code = (s: string) => (s.includes('`') ? `\`\` ${cell(s)} \`\`` : `\`${cell(s)}\``);
 
 export function renderAssetsTable(manifest: Manifest): string {
   const rows = Object.keys(manifest.assets)
@@ -14,8 +16,8 @@ export function renderAssetsTable(manifest: Manifest): string {
       const item = path.startsWith(PUBLIC_PREFIX) ? path.slice(PUBLIC_PREFIX.length) : path;
       const credit = e.credit?.trim();
       const source = credit ? `${e.source} — ${credit}` : e.source;
-      const prompt = e.prompt ? `\`${cell(e.prompt)}\`` : '—';
-      return `| \`${cell(item)}\` | ${cell(source)} | ${cell(e.license)} | ${e.ai_generated ? 'yes' : 'no'} | ${prompt} |\n`;
+      const prompt = e.prompt ? code(e.prompt) : '—';
+      return `| ${code(item)} | ${cell(source)} | ${cell(e.license)} | ${e.ai_generated ? 'yes' : 'no'} | ${prompt} |\n`;
     });
   return HEADER + rows.join('');
 }

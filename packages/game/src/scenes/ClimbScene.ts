@@ -12,6 +12,7 @@ import {
   climbDeal,
   climbDecide,
   floorOf,
+  FLOORS,
   newRun,
   type ClimbRun,
 } from '../climb/climb';
@@ -158,7 +159,7 @@ export class ClimbScene extends CoachTableScene {
   }
 
   private newRun(): void {
-    this.registry.remove('climbRun');
+    // The finished run stays in the registry so the shop seeds the next one from it (nextRun).
     this.scene.start('CompShop');
   }
 
@@ -170,7 +171,8 @@ export class ClimbScene extends CoachTableScene {
     saveMeta(opts.store, this.meta);
     const f = floorOf(this.run);
     const cleared = this.run.phase === 'cleared';
-    const next = cleared ? 'ATLANTIC CITY UNLOCKED' : `BEST FLOOR ${this.meta.bestFloor}`;
+    const unlocked = FLOORS[this.run.floor + 1];
+    const next = cleared && unlocked ? `${unlocked.name} UNLOCKED` : `BEST FLOOR ${this.meta.bestFloor}`;
     const lines = [
       cleared ? `${f.name} CLEARED` : 'RUN OVER',
       `CHIPS ${formatChips(this.run.session.bank)} / QUOTA ${formatChips(f.quota)}`,

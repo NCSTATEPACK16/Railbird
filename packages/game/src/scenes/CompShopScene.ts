@@ -5,7 +5,7 @@ import Phaser from 'phaser';
 import { MODIFIER_IDS, type ModifierId } from '@railbird/core';
 import { textWidth } from '../cards/glyphs';
 import { addPixelTexture } from '../cards/textures';
-import { buy, canBuy, enterFloor, floorOf, newRun, PRICES, type ClimbRun } from '../climb/climb';
+import { buy, canBuy, enterFloor, floorOf, nextRun, PRICES, type ClimbRun } from '../climb/climb';
 import { drawShopBackdrop, drawShopCard, type ShopCardState } from '../climb/climbArt';
 import { CLIMB_MISC, VALUE_LINES } from '../climb/climbLines';
 import { bubbleLines } from '../coach/bubble';
@@ -43,7 +43,7 @@ export class CompShopScene extends Phaser.Scene {
     const opts = this.registry.get('climbOptions') as ClimbOptions;
     const saved = this.registry.get('climbRun') as ClimbRun | undefined;
     // A run in the shop carries on; anything else (none yet, a finished run) starts a new one.
-    this.run = saved?.phase === 'shop' ? saved : newRun({ seed: saved ? (saved.session.seed + 7919) >>> 0 : opts.seed });
+    this.run = nextRun(saved, opts.seed);
     this.registry.set('climbRun', this.run);
     this.menuOpen = false;
     this.column = [];

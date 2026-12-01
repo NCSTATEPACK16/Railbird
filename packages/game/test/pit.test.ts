@@ -8,6 +8,7 @@ import {
   pitDecide,
   seatTag,
   SEAT_START,
+  seatCost,
   startPitHand,
   watch,
   WATCH_HANDS,
@@ -82,6 +83,27 @@ describe('the Pit', () => {
     expect(p.seats.map((s) => seatTag(s, 'SETTLE'))).toEqual(
       nets.map((n, i) => `${['4X', 'FOLD', '4X'][i]} ${n > 0 ? `+${n}` : n === 0 ? 'PUSH' : n}`),
     );
+  });
+
+  it('a regular who can no longer cover a full hand sits out, bank frozen, tagged OUT', () => {
+    let p = newPit({ seed: 1, deck: () => HAND });
+    p = { ...p, seats: p.seats.map((s, i) => (i === 0 ? { ...s, bank: seatCost('frank') - 1 } : s)) };
+    p = startPitHand(p, { trips: false });
+    expect(p.seats[0]!.hole).toBeNull();
+    expect(p.seats[0]!.play).toBeNull();
+    expect(seatTag(p.seats[0]!, 'FLOP')).toBe('OUT');
+    p = play(p, 'bet4x');
+    expect(p.seats[0]!.bank).toBe(seatCost('frank') - 1);
+    expect(p.seats[0]!.result).toBeNull();
+    expect(seatTag(p.seats[0]!, 'SETTLE')).toBe('OUT');
+    expect(p.seats[1]!.result).not.toBeNull(); // the others play on
+  });
+
+  it('no regular\'s bank goes below zero, however long they play', () => {
+    const p = watch(newPit({ seed: 42 }), 400);
+    for (const s of p.seats) expect(s.bank).toBeGreaterThanOrEqual(0);
+    expect(seatCost('trixie')).toBe(7 * UNIT); // Ante, Blind, 4x Play and Trips
+    expect(seatCost('frank')).toBe(6 * UNIT);
   });
 
   it('keeps the last HISTORY banks for the sparkline', () => {

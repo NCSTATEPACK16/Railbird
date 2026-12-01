@@ -50,7 +50,10 @@ export function loadMeta(store: KeyValueStore): ClimbMeta {
     return EMPTY_META;
   }
   if (typeof data !== 'object' || data === null) return EMPTY_META;
-  const unlocks = Array.isArray(data.unlocks) ? data.unlocks.filter((u): u is FloorId => typeof u === 'string') : [];
+  const known = new Set<unknown>(FLOORS.map((f) => f.id));
+  const unlocks = Array.isArray(data.unlocks)
+    ? [...new Set(data.unlocks.filter((u): u is FloorId => known.has(u)))]
+    : [];
   return {
     bestFloor: count(data.bestFloor, 0),
     runs: count(data.runs, 0),

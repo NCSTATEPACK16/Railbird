@@ -113,6 +113,16 @@ describe('settleModified', () => {
     expect(settleModified(input(H.pairK, H.pairQ), fx).settlement.changedBy).toEqual([]);
   });
 
+  it('Dealer Stumbles changes nothing on a fold or a tie, even against 2s or 3s', () => {
+    const fx = floorEffects(['dealerStumbles']);
+    const fold = settleModified(input(H.aceHigh, H.pair3, 'fold'), fx).settlement;
+    expect(fold.net).toBe(settle(input(H.aceHigh, H.pair3, 'fold')).net);
+    expect(fold.changedBy).toEqual([]);
+    const tie = settleModified(input(H.pair3, H.pair3), fx).settlement;
+    expect(tie.net).toBe(settle(input(H.pair3, H.pair3)).net);
+    expect(tie.changedBy).toEqual([]);
+  });
+
   it('4x Insurance refunds half of the first lost 4x Play bet, then it is spent', () => {
     const fx = floorEffects(['insurance4x']);
     const first = settleModified(input(H.pairQ, H.pairK), fx);

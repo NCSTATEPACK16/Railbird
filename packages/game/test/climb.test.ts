@@ -11,7 +11,9 @@ import {
   enterFloor,
   FLOORS,
   floorOf,
+  FULL_HAND,
   newRun,
+  nextRun,
   PRICES,
   RUN_START_CHIPS,
   WELCOME_COMPS,
@@ -186,12 +188,43 @@ describe('the floor ends', () => {
     expect(r.floorsCleared).toBe(0);
   });
 
+  it('never deals a Trips bet the bank cannot cover with a 4x Play bet', () => {
+    let r = floorWith(LOSE_4X, [], true);
+    r = { ...r, session: { ...r.session, bank: FULL_HAND + 5 } };
+    r = climbDeal(r);
+    const h = r.session.hand!;
+    expect(h.phase !== 'BET' && h.trips).toBe(0); // Trips sits this one out
+    expect(r.session.bank).toBe(FULL_HAND + 5 - 2 * UNIT);
+    r = climbDecide(r, 'bet4x').run;
+    expect(r.session.bank).toBeGreaterThanOrEqual(0);
+    expect(r.trips).toBe(true); // the toggle stays as the player set it
+  });
+
   it('early, when the chips can no longer cover a full hand', () => {
     let r = floorWith(LOSE_4X);
     r = { ...r, session: { ...r.session, bank: 100 } };
     r = playHand(r); // -60 → 40 left
     expect(r.phase).toBe('failed');
     expect(r.handsPlayed).toBe(1);
+  });
+});
+
+describe('the next run', () => {
+  it('carries on a run that is in the shop', () => {
+    const r = buy(newRun({ seed: 3 }), 'dealerStumbles');
+    expect(nextRun(r, 3)).toBe(r);
+  });
+
+  it('starts fresh from the default seed when there is no run', () => {
+    expect(nextRun(undefined, 3)).toEqual(newRun({ seed: 3 }));
+  });
+
+  it('after a finished run, deals a different shoe', () => {
+    const done: ClimbRun = { ...newRun({ seed: 3 }), phase: 'failed' };
+    const fresh = nextRun(done, 3);
+    expect(fresh.phase).toBe('shop');
+    expect(fresh.session.seed).not.toBe(3);
+    expect(nextRun({ ...fresh, phase: 'cleared' }, 3).session.seed).not.toBe(fresh.session.seed);
   });
 });
 
@@ -203,6 +236,12 @@ describe('meta-unlocks persist', () => {
     expect(loadMeta(store)).toEqual(EMPTY_META);
     store.setItem(META_KEY, JSON.stringify({ bestFloor: 'x', runs: 2 }));
     expect(loadMeta(store)).toEqual({ ...EMPTY_META, runs: 2 });
+  });
+
+  it('keeps only known floors in the unlocks, once each', () => {
+    const store = new MemoryStore();
+    store.setItem(META_KEY, JSON.stringify({ unlocks: ['atlanticCity', 'bogus', 'atlanticCity', 7, 'vegas'] }));
+    expect(loadMeta(store).unlocks).toEqual(['atlanticCity', 'vegas']);
   });
 
   it('records a cleared run: best floor, runs, clears, and Atlantic City unlocked', () => {

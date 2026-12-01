@@ -13,12 +13,17 @@ import {
   type Choice,
   type Session,
 } from '../coach/session';
-import { REGULARS, seatPlay, type RegularId, type SeatPlay } from './regulars';
+import { REGULARS, regular, seatPlay, type RegularId, type SeatPlay } from './regulars';
 
 export const SEAT_START = 1000;
 /** Banks kept for each sparkline (the newest last). */
 export const HISTORY = 40;
 export const WATCH_HANDS = 25;
+
+/** What a regular needs to sit in for a hand: Ante, Blind, a 4x Play bet, and Trips if they bet it. */
+export function seatCost(id: RegularId): number {
+  return 6 * UNIT + (regular(id).trips ? UNIT : 0);
+}
 
 export interface Seat {
   readonly id: RegularId;
@@ -68,6 +73,8 @@ export function startPitHand(p: Pit, opts: { trips: boolean }): Pit {
   const deck = deckFor(session, session.handNo);
   const board = session.hand!.deal.board;
   const seats = p.seats.map((seat, i) => {
+    // No top-up for the regulars: one who can't cover a full hand sits out, bank frozen.
+    if (seat.bank < seatCost(seat.id)) return { ...seat, hole: null, play: null, result: null };
     const hole = [deck[9 + 2 * i]!, deck[10 + 2 * i]!] as const;
     return { ...seat, hole, play: seatPlay(REGULARS[i]!, hole, board), result: null };
   });
@@ -112,6 +119,7 @@ function finalAction(play: SeatPlay): string {
  *  as the hand reaches it, then the final bet and the hand's net. */
 export function seatTag(seat: Seat, phase: Phase): string {
   const play = seat.play;
+  if (!play && seat.bank < seatCost(seat.id)) return 'OUT';
   if (!play || phase === 'BET' || phase === 'PREFLOP') return '';
   if (phase === 'FLOP') return SHORT[play.preflop]!;
   if (phase === 'RIVER') return SHORT[play.flop ?? play.preflop]!;

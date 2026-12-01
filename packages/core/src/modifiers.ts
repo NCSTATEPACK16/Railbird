@@ -96,7 +96,8 @@ export function settleModified(
   }
 
   const changedBy = MODIFIER_IDS.filter((id) => {
-    if (id === 'dealerStumbles') return base.dealerQualifies !== pure.dealerQualifies;
+    // Only the Ante depends on the qualifier; on a fold or a tie it comes out the same either way.
+    if (id === 'dealerStumbles') return base.ante.net !== pure.ante.net;
     if (id === 'hotTrips') return base.trips.net !== pure.trips.net;
     return refund > 0;
   });

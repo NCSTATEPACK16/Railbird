@@ -87,6 +87,15 @@ export function newRun(opts: RunOptions): ClimbRun {
   };
 }
 
+/** Seed step between runs in one sitting, so a new run never deals the last one's shoe. */
+const NEXT_RUN_SEED = 7919;
+
+/** The run the Comp Shop opens on: a run still in the shop carries on; otherwise a new run starts. */
+export function nextRun(saved: ClimbRun | undefined, seed: number): ClimbRun {
+  if (saved?.phase === 'shop') return saved;
+  return newRun({ seed: saved ? (saved.session.seed + NEXT_RUN_SEED) >>> 0 : seed });
+}
+
 export function floorOf(run: ClimbRun): FloorDef {
   return FLOORS[run.floor]!;
 }
@@ -113,7 +122,9 @@ export function canDeal(run: ClimbRun): boolean {
 
 export function climbDeal(run: ClimbRun): ClimbRun {
   if (!canDeal(run)) throw new Error(`Can't deal now (${run.phase})`);
-  return { ...run, session: startHand(run.session, { trips: run.trips }), lastSettlement: null };
+  // There's no top-up on a floor: Trips sits out a hand the bank can't cover with a 4x Play bet as well.
+  const trips = run.trips && run.session.bank >= FULL_HAND + UNIT;
+  return { ...run, session: startHand(run.session, { trips }), lastSettlement: null };
 }
 
 /** A call earns comps when it's right (graded as at the Coach Table), never for winning. */

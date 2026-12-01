@@ -21,6 +21,8 @@ import type { ModeKey } from './modes';
 export class RegularsPitScene extends CoachTableScene {
   private pit!: Pit;
   private panels: Phaser.GameObjects.Image[] = [];
+  /** The texture each panel shows now; the previous one is freed when it changes, so long sessions don't pile them up. */
+  private panelKeys: string[] = [];
 
   constructor() {
     super('RegularsPit');
@@ -55,6 +57,7 @@ export class RegularsPitScene extends CoachTableScene {
 
   protected override createExtras(): void {
     this.panels = [];
+    this.panelKeys = [];
     const rects = seatRects();
     REGULARS.forEach((r, i) => {
       const { bust, panel } = rects[i]!;
@@ -142,7 +145,11 @@ export class RegularsPitScene extends CoachTableScene {
         start: SEAT_START,
       };
       const key = `seat-${seat.id}-${seat.hole?.join('.') ?? 'none'}-${view.faceUp}-${view.trips}-${view.tag}-${seat.bank}-${seat.history.join('.')}`;
+      const old = this.panelKeys[i];
+      if (old === key) return;
       this.panels[i]!.setTexture(addPixelTexture(this, key, drawSeatPanel(view)));
+      this.panelKeys[i] = key;
+      if (old && this.textures.exists(old)) this.textures.remove(old);
     });
   }
 

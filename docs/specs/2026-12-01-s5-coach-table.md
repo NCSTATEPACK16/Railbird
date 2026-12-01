@@ -54,4 +54,9 @@ reactions (the placeholder only swaps a pose tint), Daily Heat Check (S6).
 | Artie | bust centre (728, 304) |
 | Buttons | visible x 696, 96×32 at y 128 / 172 / 216; hit 96×44 centred on each |
 | Bubble | 152 wide, x 528, bottom y 310, tail toward Artie |
-| HUD | left x = safe left + 8, right edge = safe right − 8 |
+| HUD | 8 px inside the core; pushed in when a safe-area inset reaches the core |
+| Result labels | dealer: right of the dealer's cards (541, 148), below the shoe; player: left of the player's cards, right edge 306 |
+
+The prototype put the dealer label left of the dealer's cards and a net-chips float over the board. Here both would
+cover the felt print or the cards, so the dealer label sits right of the dealer's cards and the net goes in the
+player label.

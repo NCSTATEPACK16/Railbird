@@ -42,7 +42,7 @@ for (const d of DEVICES) {
     test.use({ viewport: { width: d.w, height: d.h }, deviceScaleFactor: d.dpr, hasTouch: d.touch, isMobile: d.touch });
 
     test(`k=${d.k}, ${d.gameW} wide, letterboxed in ink; deal, flip, screenshot`, async ({ page }) => {
-      await page.goto('/?still&seed=7');
+      await page.goto('/?scene=lab&still&seed=7');
       await ready(page);
 
       const view = (await page.evaluate(() => window.__cardlab!.view())) as View;
@@ -94,7 +94,7 @@ test.describe('touch targets', () => {
   test.use({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
 
   test('the whole 44×44 hit area of a button responds, not just its middle', async ({ page }) => {
-    await page.goto('/?still&seed=7');
+    await page.goto('/?scene=lab&still&seed=7');
     await ready(page);
     const corners = await page.evaluate(() => {
       const lab = window.__cardlab!;
@@ -119,7 +119,7 @@ test.describe('feel', () => {
   test.use({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
 
   test('a dragged card follows the finger and springs home on release', async ({ page }) => {
-    await page.goto('/?still&seed=7');
+    await page.goto('/?scene=lab&still&seed=7');
     await ready(page);
     await page.evaluate(() => window.__cardlab!.press('DEAL'));
     await settle(page);
@@ -146,7 +146,7 @@ test.describe('feel', () => {
   });
 
   test('slide moves the board cards between spots and they come to rest on whole pixels', async ({ page }) => {
-    await page.goto('/?still&seed=7');
+    await page.goto('/?scene=lab&still&seed=7');
     await ready(page);
     await page.evaluate(() => window.__cardlab!.press('DEAL'));
     await settle(page);
@@ -159,7 +159,7 @@ test.describe('feel', () => {
   });
 
   test('overlapping win pops still end at scale 1 and no rotation', async ({ page }) => {
-    await page.goto('/?still&seed=7');
+    await page.goto('/?scene=lab&still&seed=7');
     await ready(page);
     await page.evaluate(() => window.__cardlab!.press('DEAL'));
     await settle(page);
@@ -175,7 +175,7 @@ test.describe('feel', () => {
   });
 
   test('FLIP before DEAL does not skip the flop', async ({ page }) => {
-    await page.goto('/?still&seed=7');
+    await page.goto('/?scene=lab&still&seed=7');
     await ready(page);
     await page.evaluate(() => window.__cardlab!.press('FLIP'));
     await page.evaluate(() => window.__cardlab!.press('DEAL'));

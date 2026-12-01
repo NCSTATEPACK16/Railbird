@@ -49,6 +49,7 @@ export function drawFeltPrint(img: PixelImage, s: Spots): void {
   drawText(img, tripsRange(TRIPS_PAY_TABLE), x, 230, PALETTE.goldDark);
   for (const [name, e] of Object.entries(s.spots)) {
     const label = name.toUpperCase();
+    if (textWidth(label) > 2 * e.rx - 6) continue; // TRIPS is too wide for its ring; the felt line names it
     drawText(img, label, Math.round(e.cx - textWidth(label) / 2), Math.round(e.cy - 3), PALETTE.goldDark);
   }
 }

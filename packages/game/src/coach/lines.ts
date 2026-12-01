@@ -97,6 +97,11 @@ export const MISC = {
   tripsOff: 'No Trips. Just Ante and Blind.',
 } as const;
 
+/** What Artie says when a decision comes up with no call to react to yet. */
+export function promptLine(street: keyof typeof PROMPTS, toppedUp: boolean): string {
+  return toppedUp && street === 'preflop' ? `${MISC.topUp} ${PROMPTS.preflop}` : PROMPTS[street];
+}
+
 /** The hint Ask Artie shows: core's rule hint, with the dealer-outs count on the river. */
 export function hintLine(advice: Advice, outs: number | null): string {
   if ((advice.ruleId === 'RV_21_OUTS' || advice.ruleId === 'RV_FOLD') && outs !== null) {

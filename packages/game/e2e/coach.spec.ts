@@ -154,7 +154,7 @@ for (const d of DEVICES) {
 test.describe('touch targets', () => {
   test.use({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
 
-  test('each corner of the 44-tall hit area of all three buttons responds', async ({ page }) => {
+  test('every corner of the bottom button and the top corner of the top button respond (44-tall hit areas)', async ({ page }) => {
     await page.goto(HAND);
     await ready(page);
     await page.evaluate(() => window.__coach!.press('DEAL'));

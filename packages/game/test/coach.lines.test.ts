@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { RULES, type RuleId } from '@railbird/core';
 import { FONT5 } from '../src/cards/glyphs';
 import { BUBBLE_LINES, BUBBLE_TEXT_W, bubbleLines } from '../src/coach/bubble';
-import { allLines, hintLine, reactionLine, resultLine, RULE_LINES, PROMPTS } from '../src/coach/lines';
+import { allLines, hintLine, MISC, promptLine, reactionLine, resultLine, RULE_LINES, PROMPTS } from '../src/coach/lines';
 import type { CallResult } from '../src/coach/session';
 
 const RULE_IDS = Object.keys(RULES) as RuleId[];
@@ -61,7 +61,7 @@ describe("Artie's lines", () => {
 
   it('every line fits the speech bubble in the pixel font', () => {
     const hints = RULE_IDS.map((id) => hintLine({ ruleId: id, action: RULES[id].action, hint: RULES[id].hint }, 20));
-    for (const text of [...allLines(), ...hints]) {
+    for (const text of [...allLines(), ...hints, promptLine('preflop', true)]) {
       const lines = bubbleLines(text);
       expect(lines.length, text).toBeLessThanOrEqual(BUBBLE_LINES);
       for (const line of lines) {
@@ -76,6 +76,12 @@ describe("Artie's lines", () => {
     const banned = /casino|vegas|real money|cash|dollar|\$|£|€|bank ?roll|wager|gambl|las |atlantic city|macau/i;
     const hints = RULE_IDS.map((id) => RULES[id].hint);
     for (const text of [...allLines(), ...hints]) expect(text, text).not.toMatch(banned);
+  });
+
+  it('keeps the top-up line on screen by folding it into the first prompt', () => {
+    expect(promptLine('preflop', true)).toBe(`${MISC.topUp} ${PROMPTS.preflop}`);
+    expect(promptLine('preflop', false)).toBe(PROMPTS.preflop);
+    expect(promptLine('flop', true)).toBe(PROMPTS.flop);
   });
 
   it('has a prompt for each street', () => {

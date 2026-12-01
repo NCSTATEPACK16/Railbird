@@ -10,7 +10,7 @@ import { PALETTE, type Colour } from '../cards/pixels';
 import { addPixelTexture, ensureCardTextures } from '../cards/textures';
 import { bubbleLines } from '../coach/bubble';
 import { EvClient } from '../coach/evClient';
-import { hintLine, MISC, PROMPTS, reactionLine, resultLine } from '../coach/lines';
+import { hintLine, MISC, promptLine, reactionLine, resultLine } from '../coach/lines';
 import {
   advance,
   ask,
@@ -148,21 +148,23 @@ export class CoachTableScene extends Phaser.Scene {
     this.hud = {
       title: new PixelText(this, 0, 0, 'coach-hud-title', 18),
       bar: this.add.image(0, 0, '__DEFAULT').setOrigin(0, 0),
-      streak: new PixelText(this, 0, 0, 'coach-hud-streak', 18),
-      chips: new PixelText(this, 0, 0, 'coach-hud-chips', 14),
-      hand: new PixelText(this, 0, 0, 'coach-hud-hand', 14),
+      streak: new PixelText(this, 0, 0, 'coach-hud-streak', 24),
+      chips: new PixelText(this, 0, 0, 'coach-hud-chips', 16),
+      hand: new PixelText(this, 0, 0, 'coach-hud-hand', 16),
       mode: new PixelText(this, 0, 0, 'coach-hud-mode', 14),
     };
     this.hud.title.setText('RIGHT-CALL STREAK');
     this.hud.mode.setText('COACH TABLE');
 
     this.applyView();
-    this.registry.events.on('changedata-view', () => this.applyView());
-    this.registry.events.on('changedata-insets', () => this.applyView());
+    const onView = () => this.applyView();
+    this.registry.events.on('changedata-view', onView);
+    this.registry.events.on('changedata-insets', onView);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      this.registry.events.off('changedata-view');
-      this.registry.events.off('changedata-insets');
+      this.registry.events.off('changedata-view', onView);
+      this.registry.events.off('changedata-insets', onView);
       this.ev.destroy();
+      delete window.__coach;
     });
 
     this.say(MISC.welcome, 'idle');
@@ -371,7 +373,7 @@ export class CoachTableScene extends Phaser.Scene {
     const hand = this.session.hand;
     if (d) {
       // After a call, Artie's reaction stays up until the next action; otherwise he prompts.
-      if (!this.lastCall) this.say(PROMPTS[d.street], 'idle');
+      if (!this.lastCall) this.say(promptLine(d.street, this.session.toppedUp), this.session.toppedUp ? 'nod' : 'idle');
       this.ev.request({ id: d.id, street: d.street, hole: d.hole, board: d.board });
     } else if (hand?.phase === 'SETTLE') {
       this.showResult(hand.settlement);

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { RULES, type RuleId } from '@railbird/core';
 import { FONT5 } from '../src/cards/glyphs';
 import { BUBBLE_LINES, BUBBLE_TEXT_W, bubbleLines } from '../src/coach/bubble';
-import { allLines, hintLine, MISC, promptLine, reactionLine, resultLine, RULE_LINES, PROMPTS } from '../src/coach/lines';
+import { allLines, heatLine, hintLine, MISC, promptLine, reactionLine, resultLine, RULE_LINES, PROMPTS } from '../src/coach/lines';
 import type { CallResult } from '../src/coach/session';
 
 const RULE_IDS = Object.keys(RULES) as RuleId[];
@@ -82,6 +82,20 @@ describe("Artie's lines", () => {
     expect(promptLine('preflop', true)).toBe(`${MISC.topUp} ${PROMPTS.preflop}`);
     expect(promptLine('preflop', false)).toBe(PROMPTS.preflop);
     expect(promptLine('flop', true)).toBe(PROMPTS.flop);
+  });
+
+  it('heat lines lead with the heat change and still fit the bubble', () => {
+    expect(heatLine(call('PF_ACE', 'right'), 'up', 2)).toBe(`Heat up: 2X! ${RULE_LINES.PF_ACE.right}`);
+    expect(heatLine(call('PF_ACE', 'wrong'), 'down', 1)).toBe(`Heat drops to 1X. ${RULE_LINES.PF_ACE.wrong}`);
+    expect(heatLine(call('PF_ACE', 'right'), 'none', 3)).toBe(RULE_LINES.PF_ACE.right);
+    for (const id of RULE_IDS) {
+      for (const [verdict, change] of [['right', 'up'], ['wrong', 'down'], ['right', 'none']] as const) {
+        for (const close of [false, true]) {
+          const text = heatLine(call(id, verdict, close), change, 5);
+          expect(bubbleLines(text).length, text).toBeLessThanOrEqual(BUBBLE_LINES);
+        }
+      }
+    }
   });
 
   it('has a prompt for each street', () => {

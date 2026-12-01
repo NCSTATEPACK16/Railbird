@@ -143,12 +143,26 @@ export function resultLine(outcome: HandOutcome, net: number, clean: boolean): s
   }
 }
 
+export const HEAT_MISC = {
+  welcome: 'Daily Heat Check: 20 hands, the same shoe for everyone today. Right calls heat you up.',
+  done: "That's the shoe. Share your card and come back tomorrow.",
+} as const;
+
+/** Heat Check reaction: the rule line, led by the heat change. */
+export function heatLine(call: CallResult, change: 'up' | 'down' | 'none', multiplier: number): string {
+  const base = reactionLine(call);
+  if (change === 'up') return `Heat up: ${multiplier}X! ${base}`;
+  if (change === 'down') return `Heat drops to ${multiplier}X. ${base}`;
+  return base;
+}
+
 /** Every fixed line, for the fit and guardrail tests. */
 export function allLines(): string[] {
   return [
     ...Object.values(RULE_LINES).flatMap((l) => [l.right, l.wrong, l.close]),
     ...Object.values(PROMPTS),
     ...Object.values(MISC),
+    ...Object.values(HEAT_MISC),
     ...Object.values(RESULT),
   ];
 }

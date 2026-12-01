@@ -1,0 +1,10 @@
+# Netlify preview of the web build (PLAN §4 P3: John checks CardLab in iPhone Safari).
+# Netlify installs with pnpm (it sees pnpm-lock.yaml and the packageManager field) and reads
+# the Node version from .nvmrc. The build is a static Vite bundle; there are no functions.
+[build]
+  command = "pnpm build"
+  publish = "packages/game/dist"
+
+[build.environment]
+  # @playwright/test is a dev dependency; the deploy never needs its browsers.
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD = "1"

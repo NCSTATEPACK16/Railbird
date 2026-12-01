@@ -18,3 +18,26 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm guardrails
+
+  screenshots:
+    # CardLab in WebKit at the PLAN §3 device sizes. The PNGs are uploaded as an artifact.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @railbird/game exec playwright install --with-deps webkit
+      - run: pnpm test:e2e
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cardlab-screenshots
+          path: |
+            docs/screenshots/cardlab/
+            packages/game/playwright-report/
+            packages/game/test-results/
+          if-no-files-found: ignore

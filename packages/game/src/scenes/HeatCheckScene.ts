@@ -9,6 +9,7 @@ import { canStartHand, cleanHand, decision, newSession, startHand, type CallResu
 import {
   applyCall,
   dailySeed,
+  dayKey,
   HEAT_STEP,
   HEAT_TIERS,
   multiplier,
@@ -31,8 +32,8 @@ import { SPOTS } from '../view/spots';
 import { CHOICE_LABELS, CoachTableScene, type ButtonDef, type CoachOptions } from './CoachTableScene';
 
 export interface HeatOptions {
-  /** The local calendar date, YYYY-MM-DD. */
-  day: string;
+  /** A fixed YYYY-MM-DD (?day=, for tests and screenshots); null for today's local date. */
+  day: string | null;
   still: boolean;
 }
 
@@ -41,7 +42,10 @@ const CARD_X = 176;
 const CARD_Y = 76;
 
 export class HeatCheckScene extends CoachTableScene {
-  private heatOpts!: HeatOptions;
+  /** The shoe's local calendar date, taken each time the scene starts (an app left open overnight moves on). */
+  private day = '';
+  /** The result card as a PNG file, built when the shoe ends so SHARE can call Web Share inside the tap. */
+  private shareFile: File | null = null;
   private heat: Heat = newHeat();
   private marks: HandMark[] = [];
   private card: Phaser.GameObjects.Image | null = null;
@@ -63,11 +67,13 @@ export class HeatCheckScene extends CoachTableScene {
   // ---------------------------------------------------------------- mode hooks
 
   protected override options(): CoachOptions {
-    this.heatOpts = this.registry.get('heatOptions') as HeatOptions;
+    const opts = this.registry.get('heatOptions') as HeatOptions;
+    this.day = opts.day ?? dayKey(new Date());
     this.heat = newHeat();
     this.marks = [];
     this.card = null;
-    return { seed: dailySeed(this.heatOpts.day), still: this.heatOpts.still };
+    this.shareFile = null;
+    return { seed: dailySeed(this.day), still: opts.still };
   }
 
   protected override initialSession(): Session {
@@ -82,6 +88,10 @@ export class HeatCheckScene extends CoachTableScene {
   protected override startNextHand(): Session {
     if (this.over()) throw new Error('The shoe is done');
     return startHand(this.session, { trips: false });
+  }
+
+  protected override waitForEv(): boolean {
+    return true; // calls are scored, so each one is graded with its EV (close calls included)
   }
 
   protected override onCall(call: CallResult): void {
@@ -108,7 +118,7 @@ export class HeatCheckScene extends CoachTableScene {
     }
     if (this.over()) {
       return [
-        { label: 'SHARE', primary: true, act: () => void this.share() },
+        { label: 'SHARE', primary: true, act: () => this.share() },
         { label: 'COACH TABLE', primary: false, act: () => this.scene.start('CoachTable') },
       ];
     }
@@ -130,7 +140,7 @@ export class HeatCheckScene extends CoachTableScene {
     return {
       mode: 'heat',
       heat: {
-        day: this.heatOpts.day,
+        day: this.day,
         multiplier: multiplier(this.heat),
         progress: this.heat.progress,
         score: score(this.session.bank, this.heat),
@@ -139,6 +149,7 @@ export class HeatCheckScene extends CoachTableScene {
         hands: [...this.marks],
         correct: this.heat.correct,
         decisions: this.heat.decisions,
+        shareReady: this.shareFile !== null,
       },
     };
   }
@@ -206,11 +217,11 @@ export class HeatCheckScene extends CoachTableScene {
   // ---------------------------------------------------------------- end of the shoe
 
   private over(): boolean {
-    return runOver({ day: this.heatOpts.day, session: this.session, heat: this.heat, hands: this.marks });
+    return runOver({ day: this.day, session: this.session, heat: this.heat, hands: this.marks });
   }
 
   private result(): HeatResult {
-    return runResult({ day: this.heatOpts.day, session: this.session, heat: this.heat, hands: this.marks });
+    return runResult({ day: this.day, session: this.session, heat: this.heat, hands: this.marks });
   }
 
   private showEnd(): void {
@@ -219,6 +230,11 @@ export class HeatCheckScene extends CoachTableScene {
     this.card = this.add.image(CARD_X, CARD_Y, addPixelTexture(this, key, drawShareCard(r))).setOrigin(0, 0);
     this.children.bringToTop(this.card);
     this.say(HEAT_MISC.done, 'nod');
+    this.children.bringToTop(this.bubble); // Artie's line stays readable over the card's corner
+    const day = r.day;
+    this.shareCanvas().toBlob((blob) => {
+      if (blob && this.over() && this.day === day) this.shareFile = new File([blob], `railbird-heat-${day}.png`, { type: 'image/png' });
+    }, 'image/png');
   }
 
   /** The full-size 1200×630 card on a canvas. */
@@ -234,26 +250,28 @@ export class HeatCheckScene extends CoachTableScene {
     return canvas;
   }
 
-  /** Web Share with the PNG where the browser supports files; otherwise a download. */
-  private async share(): Promise<void> {
-    const result = this.result();
-    const name = `railbird-heat-${result.day}.png`;
-    const blob = await new Promise<Blob | null>((resolve) => this.shareCanvas().toBlob(resolve, 'image/png'));
-    if (!blob) return;
-    const file = new File([blob], name, { type: 'image/png' });
+  /**
+   * Web Share with the PNG where the browser takes files, otherwise a download. Web Share is called
+   * synchronously inside the tap (WebKit needs the user gesture), so the file is built ahead in showEnd().
+   */
+  private share(): void {
+    const file = this.shareFile;
+    if (!file) return; // still encoding; the next tap will have it
     const nav = navigator as Navigator & { canShare?: (data: ShareData) => boolean };
     if (typeof nav.share === 'function' && nav.canShare?.({ files: [file] })) {
-      try {
-        await nav.share({ files: [file], text: shareText(result) });
-        return;
-      } catch (err) {
-        if ((err as Error).name === 'AbortError') return; // the player closed the share sheet
-      }
+      nav.share({ files: [file], text: shareText(this.result()) }).catch((err: Error) => {
+        if (err.name !== 'AbortError') this.download(file); // AbortError: the player closed the share sheet
+      });
+      return;
     }
-    const url = URL.createObjectURL(blob);
+    this.download(file);
+  }
+
+  private download(file: File): void {
+    const url = URL.createObjectURL(file);
     const a = document.createElement('a');
     a.href = url;
-    a.download = name;
+    a.download = file.name;
     document.body.appendChild(a);
     a.click();
     a.remove();

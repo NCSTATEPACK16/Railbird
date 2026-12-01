@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { CardLabScene, type LabOptions } from './scenes/CardLabScene';
 import { CoachTableScene } from './scenes/CoachTableScene';
 import { HeatCheckScene } from './scenes/HeatCheckScene';
-import { dayKey, parseDayKey } from './heat/heat';
+import { parseDayKey } from './heat/heat';
 import { computeView, INK, type Insets, type View } from './view/scaling';
 
 // PLAN §3: render at device resolution (canvas = gameW·k × 360·k device px), shown at
@@ -59,8 +59,9 @@ if (query.get('scene') === 'lab') {
 } else {
   // Without ?seed each visit gets a fresh shoe.
   game.registry.set('coachOptions', { ...options, seed: query.has('seed') ? options.seed : (Date.now() >>> 0) });
-  // Heat Check deals today's shoe (local date). ?day=YYYY-MM-DD is for tests and screenshots.
-  game.registry.set('heatOptions', { day: parseDayKey(query.get('day')) ?? dayKey(new Date()), still: options.still });
+  // Heat Check deals today's shoe (local date, read when the scene starts). ?day=YYYY-MM-DD fixes it for
+  // tests and screenshots.
+  game.registry.set('heatOptions', { day: parseDayKey(query.get('day')), still: options.still });
   const heatFirst = query.get('mode') === 'heat';
   game.scene.add('CoachTable', CoachTableScene, !heatFirst);
   game.scene.add('HeatCheck', HeatCheckScene, heatFirst);

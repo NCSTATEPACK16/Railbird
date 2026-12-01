@@ -71,6 +71,8 @@ test('a full daily shoe: heat follows correct calls, score = chips × heat, shar
       continue;
     }
     expect(await labels(page)).toHaveLength(2); // no Ask Artie in Heat Check
+    // Buttons only show once the EV is in, so every call (close calls too) is graded the same way.
+    expect(s.evReady, `decision ${decisions + 1}`).toBe(true);
     // Follow the advice, except a deliberate wrong call on the first decision of every fifth hand.
     const handsDone = s.heat!.handsPlayed;
     const wrongOnPurpose = handsDone % 5 === 4 && s.decision.street === 'preflop';
@@ -125,6 +127,7 @@ test('a full daily shoe: heat follows correct calls, score = chips × heat, shar
   writeFileSync(`${SHOTS}share-card.png`, png);
 
   // SHARE falls back to a download when the Web Share API can't take the file.
+  await expect.poll(() => state(page).then((x) => x.heat!.shareReady)).toBe(true);
   const download = page.waitForEvent('download');
   await tap(page, 'SHARE');
   expect((await download).suggestedFilename()).toBe(`railbird-heat-${DAY}.png`);
@@ -152,4 +155,18 @@ test('Coach Table and Heat Check link to each other', async ({ page }) => {
   expect((await state(page)).heat!.handsPlayed).toBe(0);
   await tap(page, 'COACH TABLE');
   await page.waitForFunction(() => window.__coach?.ready === true && window.__coach.state().mode === 'coach');
+});
+
+test('without ?day the shoe follows the local date each time Heat Check starts', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 11, 1, 23, 58));
+  await page.goto('/?mode=heat&still');
+  await ready(page);
+  expect((await state(page)).heat!.day).toBe('2026-12-01');
+  // The app stays open past midnight; the next visit to Heat Check deals the new day's shoe.
+  await page.clock.setFixedTime(new Date(2026, 11, 2, 0, 3));
+  await tap(page, 'COACH TABLE');
+  await page.waitForFunction(() => window.__coach?.ready === true && window.__coach.state().mode === 'coach');
+  await tap(page, 'HEAT CHECK');
+  await ready(page);
+  expect((await state(page)).heat!.day).toBe('2026-12-02');
 });

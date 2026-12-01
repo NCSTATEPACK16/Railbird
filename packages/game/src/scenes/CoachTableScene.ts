@@ -99,6 +99,8 @@ export class CoachTableScene extends Phaser.Scene {
   protected lastCall: CallResult | null = null;
   /** The decision id the EV worker last answered (even with no result). */
   protected evAnswered = '';
+  /** The decision whose EV the buttons are waiting for (see waitForEv). */
+  protected evWait: string | null = null;
   protected hud!: {
     title: PixelText;
     bar: Phaser.GameObjects.Image;
@@ -144,6 +146,14 @@ export class CoachTableScene extends Phaser.Scene {
     return {};
   }
 
+  /**
+   * True to keep the choice buttons hidden until the EV for the decision has answered, so every call is
+   * graded with it (close calls depend on it). Heat Check scores calls, so it waits; the Coach Table doesn't.
+   */
+  protected waitForEv(): boolean {
+    return false;
+  }
+
   // ---------------------------------------------------------------- scene
 
   create(): void {
@@ -156,9 +166,15 @@ export class CoachTableScene extends Phaser.Scene {
     this.labels = [];
     this.labelText = [];
     this.lastCall = null;
+    this.evWait = null;
     this.ev = new EvClient((res) => {
       this.evAnswered = res.id;
       if (res.ev) this.session = setEv(this.session, res.id, res.ev);
+      if (res.id === this.evWait) {
+        this.evWait = null;
+        this.busyFlow = false;
+        this.refresh();
+      }
     });
     ensureCardTextures(this, FULL_DECK);
 
@@ -426,6 +442,13 @@ export class CoachTableScene extends Phaser.Scene {
     if (d) {
       // After a call, Artie's reaction stays up until the next action; otherwise he prompts.
       if (!this.lastCall) this.say(promptLine(d.street, this.session.toppedUp), this.session.toppedUp ? 'nod' : 'idle');
+      if (this.waitForEv()) {
+        // Stay busy; the EV answer (a microtask, or the flop worker) releases the buttons.
+        this.evWait = d.id;
+        this.ev.request({ id: d.id, street: d.street, hole: d.hole, board: d.board });
+        this.refresh();
+        return;
+      }
       this.ev.request({ id: d.id, street: d.street, hole: d.hole, board: d.board });
     } else if (hand?.phase === 'SETTLE') {
       this.onSettled(hand.settlement);

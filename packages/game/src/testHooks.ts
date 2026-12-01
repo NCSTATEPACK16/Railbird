@@ -39,6 +39,8 @@ export interface HeatSnapshot {
   hands: string[];
   correct: number;
   decisions: number;
+  /** The share PNG is encoded and SHARE will act on a tap. */
+  shareReady: boolean;
 }
 
 export interface CoachSnapshot {

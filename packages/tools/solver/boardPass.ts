@@ -21,7 +21,9 @@ import {
   evaluate6Fast,
   evaluate7,
   rankOf,
+  holeCardPlays,
   riverRule,
+  type BoardFacts,
   type HandCategory,
   type RuleId,
 } from './core';
@@ -129,13 +131,8 @@ export interface Scratch {
   readonly s6: Int32Array;
   readonly s6Desc: Int32Array;
   readonly flops: Int32Array;
-  readonly features: {
-    playerCategory: HandCategory;
-    boardCategory: HandCategory;
-    holePair: boolean;
-    holeOnBoard: boolean;
-    dealerOuts: number;
-  };
+  readonly features: { hidden: boolean; dealerOuts: number };
+  readonly rankCounts: Int32Array;
 }
 
 export function createScratch(): Scratch {
@@ -151,7 +148,8 @@ export function createScratch(): Scratch {
     s6: new Int32Array(LIVE),
     s6Desc: new Int32Array(LIVE),
     flops: new Int32Array(10),
-    features: { playerCategory: 0, boardCategory: 0, holePair: false, holeOnBoard: false, dealerOuts: 0 },
+    features: { hidden: false, dealerOuts: 0 },
+    rankCounts: new Int32Array(13),
   };
 }
 
@@ -168,7 +166,7 @@ export function runBoard(board: Int32Array, acc: Accumulators, stats: RiverStats
   const b2 = board[2]!;
   const b3 = board[3]!;
   const b4 = board[4]!;
-  const { live, pos, score, keys, below, above, cnt, nqCnt, s6, s6Desc, flops, features } = s;
+  const { live, pos, score, keys, below, above, cnt, nqCnt, s6, s6Desc, flops, features, rankCounts } = s;
 
   // Live cards, ascending, and the board's rank mask.
   pos.fill(-1);
@@ -183,7 +181,16 @@ export function runBoard(board: Int32Array, acc: Accumulators, stats: RiverStats
     live[n++] = c;
   }
   const rankMask = (1 << rankOf(b0)) | (1 << rankOf(b1)) | (1 << rankOf(b2)) | (1 << rankOf(b3)) | (1 << rankOf(b4));
-  const boardCategory = CATEGORY_BY_SCORE[evaluate5Fast(b0, b1, b2, b3, b4)]! as HandCategory;
+  const boardScore = evaluate5Fast(b0, b1, b2, b3, b4);
+  const boardCategory = CATEGORY_BY_SCORE[boardScore]! as HandCategory;
+  rankCounts.fill(0);
+  for (let i = 0; i < 5; i++) rankCounts[rankOf(board[i]!)]!++;
+  const facts: BoardFacts = {
+    score: boardScore,
+    category: boardCategory,
+    rankMask,
+    lowPairRank: boardCategory === 2 /* TwoPair */ ? rankCounts.indexOf(2) : -1,
+  };
 
   // 1. Scores.
   for (let k = 0; k < HOLDINGS; k++) {
@@ -270,10 +277,7 @@ export function runBoard(board: Int32Array, acc: Accumulators, stats: RiverStats
     for (let p = 0; p < LIVE && s6Desc[p]! > sc; p++) outs++;
     if (s6[pa]! > sc) outs--;
     if (s6[pb]! > sc) outs--;
-    features.playerCategory = CATEGORY_BY_SCORE[sc]! as HandCategory;
-    features.boardCategory = boardCategory;
-    features.holePair = rankOf(rep.a) === rankOf(rep.b);
-    features.holeOnBoard = ((rankMask >> rankOf(rep.a)) & 1) === 1 || ((rankMask >> rankOf(rep.b)) & 1) === 1;
+    features.hidden = holeCardPlays(sc, CATEGORY_BY_SCORE[sc]! as HandCategory, rankOf(rep.a), rankOf(rep.b), facts);
     features.dealerOuts = outs;
     const slot = RULE_SLOT.get(riverRule(features))!;
     const basic2 = RULE_BETS[slot] ? bet2 : FOLD2;
@@ -294,6 +298,9 @@ export function runBoard(board: Int32Array, acc: Accumulators, stats: RiverStats
       stats.disagree[cell]! += rep.combos;
       stats.cost2[cell]! += rep.combos * cost2;
       const top = stats.top;
+      // Most disagreements are cheaper than the last kept example: skip them
+      // before allocating anything.
+      if (top.length === TOP_EXAMPLES && cost2 < top[TOP_EXAMPLES - 1]!.cost2) continue;
       const example = { rep: r, board: [b0, b1, b2, b3, b4], rule: RIVER_RULES[slot]!, outs, cost2 };
       if (top.length < TOP_EXAMPLES || compareExamples(example, top[top.length - 1]!) < 0) {
         top.push(example);

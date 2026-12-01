@@ -3,23 +3,23 @@
  "smoke": false,
  "boards": 2598960,
  "edgeOptimal": 0.021849713762753388,
- "edgeBasic": 0.02402734671558283,
- "gap": 0.0021776329528294426,
+ "edgeBasic": 0.023726244837027764,
+ "gap": 0.0018765310742743756,
  "gapByStreet": {
   "preflop": 0,
-  "flop": 0.0008642101331410171,
-  "river": 0.0013134228196884138
+  "flop": 0.000775078616176573,
+  "river": 0.0011014524580977997
  },
  "closeCalls": {
   "preflop": 0,
-  "flop": 120604,
-  "flopDisagreeShare": 0.08985332594576292,
-  "flopReachedDisagreeShare": 0.020926520729357117,
-  "riverDisagreeShare": 0.018488852881222224
+  "flop": 118429,
+  "flopDisagreeShare": 0.0883471850278573,
+  "flopReachedDisagreeShare": 0.019752433661115777,
+  "riverDisagreeShare": 0.01727715636172636
  },
  "runtime": {
-  "wallSeconds": 123,
-  "enumerationSeconds": 119,
+  "wallSeconds": 138,
+  "enumerationSeconds": 133,
   "workers": 6,
   "cpus": 6,
   "cpuModel": "Apple A18 Pro",
@@ -113,6 +113,6 @@
  ],
  "checksums": {
   "preflop.json": "c8d984c64180cc70bb8310c38acd05ccae0d908fd4c2eec996c42d038aeabe24",
-  "close-calls.json": "3781cd11fd36ef454d8d93c7bbaac5099788bb38e4071a6e353e602b38f6b1f4"
+  "close-calls.json": "aa5efc29fd7091307b50f72caa3e854861a6e94ffb8b681344a01e5af7e015da"
  }
 }

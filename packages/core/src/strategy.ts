@@ -22,6 +22,7 @@ export type RuleId =
   | 'PF_QUEEN'
   | 'PF_JACK'
   | 'PF_CHECK'
+  | 'FL_UNDERPAIR'
   | 'FL_TWO_PAIR'
   | 'FL_HIDDEN_PAIR'
   | 'FL_FLUSH_DRAW'
@@ -43,6 +44,7 @@ export const RULES: Readonly<Record<RuleId, Rule>> = Object.freeze({
   PF_QUEEN: { street: 'preflop', action: 'bet4x', hint: 'Queen with a suited 6+, or an offsuit 8+: bet 4x.' },
   PF_JACK: { street: 'preflop', action: 'bet4x', hint: 'Jack with a suited 8+, or an offsuit ten: bet 4x.' },
   PF_CHECK: { street: 'preflop', action: 'check', hint: 'Too weak for 4x. Check and see the flop.' },
+  FL_UNDERPAIR: { street: 'flop', action: 'check', hint: 'Pocket 2s to 4s under a paired flop, every card higher: check.' },
   FL_TWO_PAIR: { street: 'flop', action: 'bet2x', hint: 'Two pair or better using your cards: bet 2x.' },
   FL_HIDDEN_PAIR: { street: 'flop', action: 'bet2x', hint: 'A pair that uses your card: bet 2x (not pocket deuces).' },
   FL_FLUSH_DRAW: { street: 'flop', action: 'bet2x', hint: 'Four to a flush with your ten or higher in it: bet 2x.' },
@@ -62,6 +64,7 @@ const advice = (ruleId: RuleId): Advice => ({ ruleId, action: RULES[ruleId].acti
 
 // Ranks: 0 = 2 … 8 = T, 9 = J, 10 = Q, 11 = K, 12 = A.
 const R3 = 1;
+const R4 = 2;
 const R5 = 3;
 const R6 = 4;
 const R8 = 6;
@@ -113,9 +116,19 @@ const holeOnBoard = (hole: readonly Card[], board: readonly Card[]): boolean =>
 export function flopRule(hole: readonly Card[], flop: readonly Card[]): RuleId {
   assertDeal(hole, flop, 3);
   const [a, b] = hole as [Card, Card];
+  const pocketPair = rankOf(a) === rankOf(b);
+  // The exact solver: a tiny pocket pair under a paired flop is two pair on
+  // paper but loses value betting 2x (see the S2 plan, finding 6).
+  if (
+    pocketPair &&
+    rankOf(a) <= R4 &&
+    boardRankCategory(flop) === HandCategory.Pair &&
+    flop.every((c) => rankOf(c) > rankOf(a))
+  ) {
+    return 'FL_UNDERPAIR';
+  }
   const category = categoryOf(evaluateHand([...hole, ...flop]));
   if (category >= HandCategory.TwoPair && category > boardRankCategory(flop)) return 'FL_TWO_PAIR';
-  const pocketPair = rankOf(a) === rankOf(b);
   if ((pocketPair && rankOf(a) >= R3) || holeOnBoard(hole, flop)) return 'FL_HIDDEN_PAIR';
   for (let suit = 0; suit < 4; suit++) {
     const inSuit = [...hole, ...flop].filter((c) => suitOf(c) === suit).length;

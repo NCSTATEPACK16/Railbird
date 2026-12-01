@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { FULL_DECK, deckWithout, parseCards, rankOf, suitOf } from '../src/cards';
 import { HandCategory, evaluateHand } from '../src/evaluator';
 import { shuffledDeck } from '../src/rng';
+import { flopEv } from '../src/ev/flop';
 import {
   RIVER_OUTS_LIMIT,
   RULES,
@@ -74,7 +75,16 @@ describe('flopAdvice', () => {
   it.each<[string, string, RuleId]>([
     ['2c 2d', '2h 9s Kd', 'FL_TWO_PAIR'],
     ['2c 2d', '5h 9s Kd', 'FL_CHECK'],
-    ['2c 2d', '9h 9s Kd', 'FL_TWO_PAIR'],
+    ['2c 2d', '9h 9s Kd', 'FL_UNDERPAIR'],
+    ['2c 2d', '3h 3s 4d', 'FL_UNDERPAIR'],
+    ['3c 3d', 'Th Ts Jd', 'FL_UNDERPAIR'],
+    ['4c 4d', 'Th Ts Jd', 'FL_UNDERPAIR'],
+    ['4c 4d', '5h 5s 6d', 'FL_UNDERPAIR'],
+    ['5c 5d', 'Th Ts Jd', 'FL_TWO_PAIR'], // 55 and up still bet
+    ['3c 3d', '2h 2s 9d', 'FL_TWO_PAIR'], // the board pair is below the pocket pair
+    ['4c 4d', '9h 9s 2d', 'FL_TWO_PAIR'], // a flop card is below the pocket pair
+    ['4c 4d', '9h 9s 4s', 'FL_TWO_PAIR'], // full house
+    ['2c 2d', '9h 9s 2s', 'FL_TWO_PAIR'], // full house
     ['3c 3d', '5h 9s Kd', 'FL_HIDDEN_PAIR'],
     ['Ac 7d', '7h 9s Kd', 'FL_HIDDEN_PAIR'],
     ['2c 7d', '2h 9s Kd', 'FL_HIDDEN_PAIR'],
@@ -167,6 +177,23 @@ describe('riverRule', () => {
     expect(riverAdvice(parseCards('3c 2d'), parseCards('Ah Kd 9s 7c 5h')).action).toBe('fold');
     // Counterfeited: the exact EV folds this (costs 0.97 Antes to bet).
     expect(riverAdvice(parseCards('2c 3d'), parseCards('Ks Kh 7d 7s 2h')).action).toBe('fold');
+  });
+});
+
+describe('FL_UNDERPAIR follows the exact flop EV at its boundary', () => {
+  // Golden cases from the solver: check where the rule checks, bet 2x just outside it.
+  it.each<[string, string, 'check' | 'bet2x']>([
+    ['2c 2d', '3h 3s 4d', 'check'],
+    ['2c 2d', 'Kh Ks Ad', 'check'],
+    ['3c 3d', 'Th Ts Jd', 'check'],
+    ['4c 4d', 'Th Ts Jd', 'check'],
+    ['5c 5d', 'Th Ts Jd', 'bet2x'],
+    ['3c 3d', '2h 2s 9d', 'bet2x'],
+    ['4c 4d', '9h 9s 2d', 'bet2x'],
+  ])('%s on %s: exact EV says %s, and so does the rule', (hole, flop, best) => {
+    const ev = flopEv(parseCards(hole), parseCards(flop), new Map());
+    expect(ev.action).toBe(best);
+    expect(flopAdvice(parseCards(hole), parseCards(flop)).action).toBe(best);
   });
 });
 

@@ -50,6 +50,19 @@ export function blit(dst: Image, src: Image, x: number, y: number): void {
   }
 }
 
+/** Integer nearest-neighbour upscale (k× each side), e.g. 3× to view art at iPhone scale. */
+export function scaleNearest(src: Image, k: number): Image {
+  const out = createImage(src.width * k, src.height * k);
+  for (let y = 0; y < out.height; y++) {
+    const sy = Math.floor(y / k);
+    for (let x = 0; x < out.width; x++) {
+      const si = (sy * src.width + Math.floor(x / k)) * 4;
+      out.data.set(src.data.subarray(si, si + 4), (y * out.width + x) * 4);
+    }
+  }
+  return out;
+}
+
 const PNG_MAGIC = [0x89, 0x50, 0x4e, 0x47];
 const JPEG_MAGIC = [0xff, 0xd8, 0xff];
 const startsWith = (buf: Uint8Array, magic: number[]) => magic.every((b, i) => buf[i] === b);

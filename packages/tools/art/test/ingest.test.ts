@@ -144,11 +144,21 @@ describe('ingestAll', () => {
     expect(reports[0]).toMatchObject({ asset: 'cards', frames: 2, warnings: [] });
   });
 
-  it('fails with the expected manifest key when the asset has no entry', () => {
+  it('fails with the expected manifest key when a named asset has no entry', () => {
     const { rawDir, cleanDir } = setup();
-    expect(() => ingestAll({ rawDir, cleanDir, manifest: { assets: {} }, palette, engine: builtinEngine })).toThrow(
+    expect(() => ingestAll({ rawDir, cleanDir, manifest: { assets: {} }, palette, engine: builtinEngine, only: ['cards'] })).toThrow(
       /packages\/game\/public\/assets\/cards\.png/,
     );
+  });
+
+  it('skips raw folders with no manifest entry (style probes like g0-*) when ingesting everything', () => {
+    const { rawDir, cleanDir } = setup();
+    mkdirSync(join(rawDir, 'g0-warm'));
+    writePng(join(rawDir, 'g0-warm', 'sheet.png'), render(placeholderCard(3)));
+    const reports = ingestAll({ rawDir, cleanDir, manifest: manifestFor(), palette, engine: builtinEngine });
+    expect(reports.map((r) => [r.asset, r.skipped ?? false])).toEqual([['cards', false], ['g0-warm', true]]);
+    expect(reports[1]!.warnings.join()).toMatch(/no manifest entry.*not a shipped asset/);
+    expect(existsSync(join(cleanDir, 'g0-warm'))).toBe(false);
   });
 
   it('fails when the entry has no native size', () => {

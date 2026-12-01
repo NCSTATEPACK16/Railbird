@@ -120,6 +120,18 @@ describe('art:palette CLI', () => {
     expect(run([src, '--out', out, '--preview', preview, '--force']).status).toBe(0);
   });
 
+  it('--judge writes the cleaned sheet at 1× and at 3× (1 art px = 1 pt on iPhone)', () => {
+    const d = tempDir();
+    const src = join(d, 'g0-warm.png');
+    writePng(src, styleSheet());
+    const r = run([src, '--out', join(d, 'p.hex'), '--preview', join(d, 'pv.png'), '--judge', join(d, 'judge')]);
+    expect(r.status).toBe(0);
+    const one = readImage(join(d, 'judge', 'g0-warm-1x.png'));
+    const three = readImage(join(d, 'judge', 'g0-warm-3x.png'));
+    expect([one.width, one.height]).toEqual([121, 67]);
+    expect([three.width, three.height]).toEqual([363, 201]);
+  });
+
   it('exits 1 with usage when the image is missing', () => {
     const r = run([]);
     expect(r.status).toBe(1);

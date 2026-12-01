@@ -29,6 +29,10 @@ main('art:ingest', () => {
   });
   if (reports.length === 0) console.log('art:ingest: no raw asset folders found');
   for (const r of reports) {
+    if (r.skipped) {
+      console.log(`${r.asset}: skipped — ${r.warnings.join('; ')}`);
+      continue;
+    }
     const how = [...new Set(r.details.map((d) => `${d.engine}, scale ${fmt(d.scale)}`))].join('; ');
     const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
     console.log(`${r.asset}: ${plural(r.files, 'file')} → ${plural(r.frames, 'frame')}${how ? ` (${how})` : ''}`);

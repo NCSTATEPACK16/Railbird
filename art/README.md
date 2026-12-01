@@ -37,6 +37,38 @@ The crop boxes are in original pixels (x, y, w, h):
 | `ref_frank.png` | 935, 522, 379, 445 |
 | `ref_trixie.png` | 925, 1030, 385, 432 |
 
+## G0 intake (choosing the style)
+G0 is the style sheet from `docs/PLAN.md` §7. Everything after it is drawn to match the winner, so pick it on the
+phone, not on a monitor.
+
+1. **Drop each probe in its own folder:** `raw/g0-<style>/` (for example `raw/g0-warm/`, `raw/g0-thin-outline/`), with
+   the sheet image and the exact prompt in `prompt.txt`, follow-ups included. `art:ingest` skips `g0-*` folders because
+   they have no manifest entry; they are probes, not shipped assets.
+2. **Make judging copies.** For each probe, run
+   ```bash
+   pnpm art:palette art/raw/g0-warm/sheet.png --out art/raw/g0-warm/palette.hex \
+     --preview art/raw/g0-warm/palette.png --judge art/raw/g0-warm/judge
+   ```
+   This snaps the sheet to its pixel grid and writes `judge/sheet-1x.png` (the art as the game stores it),
+   `judge/sheet-3x.png` (how it looks on an iPhone, where 1 art px = 1 pt), the probe's palette and a swatch preview.
+   "no pixel grid detected" or an odd grid scale is a mark against that probe.
+3. **Judge each probe in two ways:**
+   - **At 1× on the phone.** AirDrop `sheet-3x.png` and view it at 100% in landscape. Does Artie's face read? Do the
+     card, chips and felt hold up at their real size? Is the light warm, not muddy?
+   - **A 960-wide crop.** Crop 960 px across the raw draft and look at it at 100%. That is 240 art px at 4×. Every art
+     pixel should be a crisp block of the same size, with no blur, halos, gradients or in-between colours.
+     A probe that fails here costs hand-fix time on every later asset.
+4. **Lock the winner.** Copy it to `style/style_sheet.png`. Then make the game palette from it:
+   ```bash
+   pnpm art:palette art/style/style_sheet.png
+   ```
+   This writes `palette/railbird.hex` and `clean/palette-preview.png`. Open the preview and hand-edit the hex file if
+   two swatches look the same or a ramp has a gap. The script won't overwrite it later without `--force`.
+   Once the palette exists, `art:ingest` and `art:check` work.
+5. **Then the rest, in this order:** G1 (mock frame: layout reference, never shipped) → G7 Artie (the anchor
+   character; attach his cleaned best cell to later prompts) → G8 Dolly → G12 UI kit and G16 share frame. Each of
+   these goes in `raw/<asset>/` with a manifest entry and through the pipeline checklist above.
+
 ## Scripts (`packages/tools/art`)
 
 ```bash
@@ -44,9 +76,11 @@ pnpm art:ingest [asset …]   # raw/<asset>/ → clean/<asset>/
 pnpm art:pack [asset …]     # src/ or clean/ → packages/game/public/assets/
 pnpm art:check              # gate: every shipped PNG is palette-only, binary alpha, native size, right frame count
 pnpm art:credits [--check]  # regenerate the Assets table in CREDITS.md from manifest.json
+pnpm art:palette <image>    # a ≤32-colour palette from a style sheet → palette/railbird.hex + clean/palette-preview.png
 ```
 
-`art:ingest` and `art:check` fail with a clear message until `palette/railbird.hex` exists. `art:pack` and `art:credits` don't need it. To try ingest or check before that, pass
+`art:ingest` and `art:check` fail with a clear message until `palette/railbird.hex` exists (make it with
+`art:palette`). `art:pack` and `art:credits` don't need it. To try ingest or check before that, pass
 `--palette packages/tools/art/test/fixtures/test-palette.hex`, which is a test fixture and not the game palette.
 
 **One name per asset.** `raw/<asset>/`, `clean/<asset>/`, `src/<asset>…` and the manifest key
@@ -76,6 +110,18 @@ so it needs its own entry too (`"kind": "data"`).
     clearly wider gaps than any gap inside a drawing.
   - Re-ingesting a raw file replaces all of its earlier outputs. Clean files with no raw source get a warning
     and are left alone.
+
+### `art:palette`
+- **What it does.** Snaps the image to its pixel grid (like ingest), keys out the chroma, then picks at most `--max`
+  colours (default 32) in CIELAB: variance-reducing splits, k-means, then merging of near-duplicates. The hex file is
+  sorted neutrals first, then by hue, each group dark → light. The same image always gives the same file.
+- **Options:**
+  - `--out` (default `palette/railbird.hex`) and `--preview` (default `clean/palette-preview.png`).
+  - `--chroma #00FFFF` for art drawn on cyan.
+  - `--merge` (default 6, ΔE) merges colours closer than this, and nearby colours that are only noise between two
+    stronger ones. Lower it (3–4) if a tight shading ramp collapses; raise it if JPEG noise leaves near-twins.
+  - `--judge <dir>` also writes `<name>-1x.png` and `<name>-3x.png` judging copies (see G0 intake).
+  - `--force` replaces an existing palette. Without it the script refuses, because the locked palette is hand-edited.
 
 ### `art:pack`
 - Sources, in priority order: `src/<asset>.aseprite`, then `src/<asset>/*.png`, then `clean/<asset>/*.png`. Packing from

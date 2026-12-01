@@ -177,6 +177,8 @@ export type IngestReport = {
   expectedFrames: number;
   details: { file: string; scale: number; engine: string; frames: number }[];
   warnings: string[];
+  /** True for a raw folder with no manifest entry (a style probe, not a shipped asset). */
+  skipped?: boolean;
 };
 
 export type IngestAllOptions = {
@@ -213,7 +215,15 @@ export function ingestAll(opts: IngestAllOptions): IngestReport[] {
 
 function ingestAsset(asset: string, opts: IngestAllOptions, workDir: string): IngestReport {
   const entry = entryForAsset(opts.manifest, asset);
-  if (!entry) throw new Error(`raw/${asset}/: no manifest entry "${assetPath(asset)}" (add one with "native" and "frames")`);
+  if (!entry) {
+    const why = `no manifest entry "${assetPath(asset)}"`;
+    // Named explicitly: the user expects it to ship, so stop. Otherwise it is a style probe (g0-*, g1-*): skip it.
+    if (opts.only?.length) throw new Error(`raw/${asset}/: ${why} (add one with "native" and "frames")`);
+    return {
+      asset, files: 0, frames: 0, expectedFrames: 0, details: [], skipped: true,
+      warnings: [`${why}: not a shipped asset (style probe?), skipped`],
+    };
+  }
   if (!entry.native) throw new Error(`"${assetPath(asset)}" has no "native" size in the manifest`);
   const files = readdirSync(join(opts.rawDir, asset))
     .filter((f) => RAW_EXT.has(extname(f).toLowerCase()))

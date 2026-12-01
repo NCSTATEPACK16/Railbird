@@ -46,7 +46,13 @@ export type ExtractOptions = {
   merge?: number;
 };
 
-export type ExtractResult = { palette: RGB[]; scale: number; sourceColours: number };
+export type ExtractResult = {
+  palette: RGB[];
+  scale: number;
+  sourceColours: number;
+  /** The sheet snapped and downscaled to its art-pixel grid (1×), before keying: for judging on the phone. */
+  onex: Image;
+};
 
 export const DEFAULT_MERGE = 6;
 const KMEANS_PASSES = 6;
@@ -164,7 +170,7 @@ export function extractPalette(img: Image, opts: ExtractOptions = {}): ExtractRe
     if (near.length) return near[0]!.rgb;
     return [...c.members].sort((a, b) => dist(a.lab, c.centre) - dist(b.lab, c.centre) || a.key - b.key)[0]!.rgb;
   });
-  return { palette: sortPalette(palette), scale: grid.scale, sourceColours: entries.length };
+  return { palette: sortPalette(palette), scale: grid.scale, sourceColours: entries.length, onex: grid.image };
 }
 
 type Split = { gain: number; left: Entry[]; right: Entry[] };

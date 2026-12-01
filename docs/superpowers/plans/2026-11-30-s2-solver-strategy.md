@@ -43,8 +43,9 @@ Disjoint counts come from the sorted walk. With all-holding counts `X_all` and p
 1. **"Dealer outs"** means the number of unseen single cards `c` for which `board + c` alone (6 cards) beats the player's 7-card hand. The brief's parenthetical says "holdings", but "fewer than 21" only makes sense counted in cards, the standard single-card count.
 2. **"Hidden" means a hole card is used.**
    - Flop two pair+: the category of hole+flop is ≥ two pair **and** higher than the flop's own category (none / pair / trips).
-   - River hidden pair+: the category is ≥ pair **and** (category > the board's category, **or** a pocket pair, **or** a hole card's rank is on the board).
+   - River hidden pair+: a hole card is part of the made hand, not just a kicker (`holeCardPlays`). That means a higher category than the board, a two pair above the board's two pair, or a higher straight, flush or full house than the board's. A counterfeited card, such as 2-3 on K-K-7-7-2, doesn't count. (Changed 2026-12-01 after code review; the first version counted any pocket pair or hole card matching a board rank.)
    - Flop hidden pair excludes **pocket** 2s only. A 2 that pairs the flop counts.
+   - Flop `FL_UNDERPAIR` (added 2026-12-01; John: "Follow the solver"): pocket 2s, 3s or 4s on a paired flop where every flop card is higher than the pair check instead of betting 2x as two pair. The exact EV gain of checking, averaged over those flops with the basic river line after, is 22 +0.12, 33 +0.069, 44 +0.015 Antes; 55 is −0.044, so 55 and up still bet. With a lower board pair or a lower third card, betting stays better for every pocket pair.
 3. **3x is evaluated** (as `bet3x`) and is never optimal. The strategy never recommends it.
 4. **River close calls are a summary, not a list.** There are about 2.8B river states, so the summary has counts, weighted frequency and cost by rule × outs, plus the 100 costliest examples. Preflop (169) and flop (deduplicated by suit symmetry) are full lists. At runtime the game detects river close calls exactly through `ev/river.ts`.
 
@@ -263,15 +264,15 @@ Steps:
 | | |
 |---|---|
 | Optimal-play edge | 2.184971% |
-| Basic-strategy edge | 2.381400% (2.402735% before the 2026-12-01 fix to the river "hidden" rule, which stopped counting counterfeited hole cards) |
-| Gap | 0.196429% = preflop 0 + flop 0.086421% + river 0.110008% |
+| Basic-strategy edge | 2.372624%. History: 2.402735% at first; 2.381400% after the 2026-12-01 fix to the river "hidden" rule (counterfeited hole cards no longer count); 2.372624% after adding `FL_UNDERPAIR` the same day |
+| Gap | 0.187653% = preflop 0 + flop 0.077508% + river 0.110145% |
 | Preflop close calls | **0**. The brief's 4x chart matches the exact EV on all 169 classes, including every boundary (33/22, K5o/K4o, Q6s/Q5s, Q8o/Q7o, J8s/J7s, JTo/J9o) |
-| Flop close calls | 120,604 suit-canonical states, 9.0% of all (holding, flop) states. Of the states the basic line actually reaches (a preflop check), 2.1% are close calls. Most are `FL_CHECK → best bet2x` (101,707). The largest cost is 0.476 Antes |
+| Flop close calls | 118,429 suit-canonical states (120,604 before `FL_UNDERPAIR`), 8.8% of all (holding, flop) states. Of the states the basic line actually reaches (a preflop check), 2.0% are close calls. By rule: `FL_CHECK` 101,707, `FL_HIDDEN_PAIR` 13,470, `FL_FLUSH_DRAW` 2,965, `FL_UNDERPAIR` 240 (mostly 44 on boards where betting still wins), `FL_TWO_PAIR` 47. The largest cost is 0.476 Antes |
 | River | Basic ≠ exact on 1.73% of river decisions, with a mean cost of 0.085 Antes (1.85% and 0.118 before the fix). Most of it is `RV_21_OUTS` at exactly 19 outs, a common bucket just under the cutoff |
 | Solver runtime | 123–150 s wall (2.6M boards, 6 workers) on a 6-core Apple A18 Pro (2P + 4E), Node 26.4, peak RSS 0.9 GB. No Rust port needed |
 | Determinism | `preflop.json` is byte-identical across full runs; all outputs are identical with 2 vs 6 workers |
 | Flop EV runtime | `flopEv` takes 38 ms mean and 40 ms p95 per uncached call (Node 26, one core) |
-| Monte Carlo (sanity) | 40M hands, seed 2026: 2.469% (95% CI 2.315–2.623%) brackets 2.3814%. Before the fix: 2.490% (CI 2.336–2.644%) bracketed 2.4027%. The 1M-hand runs vary by seed: 3.415% (CI 2.455–4.375%, seed 2026, about a 2σ miss), 1.964%, 2.025%, 2.865%. sd = 4.9 Antes per hand |
+| Monte Carlo (sanity) | 40M hands, seed 2026: 2.460% (95% CI 2.306–2.614%) brackets 2.3726%. Earlier versions of the strategy: 2.469% (CI 2.315–2.623%) bracketed 2.3814%; 2.490% (CI 2.336–2.644%) bracketed 2.4027%. The 1M-hand runs vary by seed: 3.415% (CI 2.455–4.375%, seed 2026, about a 2σ miss), 1.964%, 2.025%, 2.865%. sd = 4.9 Antes per hand |
 
 Outputs:
 - `packages/core/src/data/preflop.json`: the game imports it through `@railbird/core` → `preflopEv` / `PREFLOP_TABLE`.

@@ -84,6 +84,8 @@ export interface Session {
   /** The last settled hand's net, or null before one settles. */
   readonly lastNet: number | null;
   readonly deck: ((handNo: number) => readonly Card[]) | null;
+  /** Hand out more practice chips when the bank can't cover a hand (off in Heat Check). */
+  readonly topUp: boolean;
 }
 
 export interface SessionOptions {
@@ -91,6 +93,8 @@ export interface SessionOptions {
   readonly chips?: number;
   /** Fixed decks by hand number (tests); otherwise each hand is shuffled from the seed. */
   readonly deck?: (handNo: number) => readonly Card[];
+  /** Default true. */
+  readonly topUp?: boolean;
 }
 
 export function newSession(opts: SessionOptions): Session {
@@ -107,6 +111,7 @@ export function newSession(opts: SessionOptions): Session {
     toppedUp: false,
     lastNet: null,
     deck: opts.deck ?? null,
+    topUp: opts.topUp ?? true,
   };
 }
 
@@ -118,7 +123,7 @@ export function startHand(s: Session, opts: { trips: boolean }): Session {
   if (!canStartHand(s)) throw new Error(`A hand is in play (${s.hand?.phase})`);
   const handNo = s.handNo + 1;
   const trips = opts.trips ? UNIT : 0;
-  const toppedUp = s.bank < FULL_HAND + trips;
+  const toppedUp = s.topUp && s.bank < FULL_HAND + trips;
   const bank = toppedUp ? s.bank + START_CHIPS : s.bank;
   const fresh = s.deck ? createHand({ deck: s.deck(handNo) }) : createHand({ seed: (s.seed + handNo - 1) >>> 0 });
   const hand = step(fresh, { type: 'PLACE_BETS', ante: UNIT, trips });

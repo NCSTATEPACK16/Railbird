@@ -68,6 +68,17 @@ export interface RiverStats {
 
 export const TOP_EXAMPLES = 400;
 
+/**
+ * A total order (costliest first, then rep, then board), so each worker's top
+ * list merges into the same global top list however the boards were split.
+ */
+export function compareExamples(a: RiverExample, b: RiverExample): number {
+  if (a.cost2 !== b.cost2) return b.cost2 - a.cost2;
+  if (a.rep !== b.rep) return a.rep - b.rep;
+  for (let i = 0; i < 5; i++) if (a.board[i] !== b.board[i]) return a.board[i]! - b.board[i]!;
+  return 0;
+}
+
 export function createAccumulators(): Accumulators {
   const n = N_REPS * N_FLOPS;
   return {
@@ -283,9 +294,10 @@ export function runBoard(board: Int32Array, acc: Accumulators, stats: RiverStats
       stats.disagree[cell]! += rep.combos;
       stats.cost2[cell]! += rep.combos * cost2;
       const top = stats.top;
-      if (top.length < TOP_EXAMPLES || cost2 > top[top.length - 1]!.cost2) {
-        top.push({ rep: r, board: [b0, b1, b2, b3, b4], rule: RIVER_RULES[slot]!, outs, cost2 });
-        top.sort((a, b) => b.cost2 - a.cost2);
+      const example = { rep: r, board: [b0, b1, b2, b3, b4], rule: RIVER_RULES[slot]!, outs, cost2 };
+      if (top.length < TOP_EXAMPLES || compareExamples(example, top[top.length - 1]!) < 0) {
+        top.push(example);
+        top.sort(compareExamples);
         if (top.length > TOP_EXAMPLES) top.pop();
       }
     }

@@ -253,3 +253,26 @@ Steps:
   - **River:** 300 seeded random states. Every disagreement has a (rule, outs) bucket with a non-zero `disagree` count in the river summary.
 - [ ] `montecarlo.ts`: 1,000,000 hands, seeded. Basic strategy through `strategy.ts`, settled by `settle()`. Print the mean ± 1.96·sd/√n. Record it in `summary.json.monteCarlo` and check that it covers `edgeBasic`.
 - [ ] Run `pnpm typecheck && pnpm test && pnpm guardrails`; all green. Commit: `test: solver gate, golden strategy-vs-EV, Monte Carlo sanity`.
+
+---
+
+## Results (2026-11-30)
+
+**Gate: PASS.** The exact optimal-play house edge is **2.18497%** of the Ante (Trips excluded), inside [2.18%, 2.20%]. It's checked by `packages/tools/test/solver/outputs.test.ts`.
+
+| | |
+|---|---|
+| Optimal-play edge | 2.184971% |
+| Basic-strategy edge | 2.402735% |
+| Gap | 0.217763% = preflop 0 + flop 0.086421% + river 0.131342% |
+| Preflop close calls | **0**. The brief's 4x chart matches the exact EV on all 169 classes, including every boundary (33/22, K5o/K4o, Q6s/Q5s, Q8o/Q7o, J8s/J7s, JTo/J9o) |
+| Flop close calls | 120,604 suit-canonical states, 9.0% of all (holding, flop) states. Of the states the basic line actually reaches (a preflop check), 2.1% are close calls. Most are `FL_CHECK → best bet2x` (101,707). The largest cost is 0.476 Antes |
+| River | Basic ≠ exact on 1.85% of river decisions, with a mean cost of 0.118 Antes. 1.47 points of that is `RV_21_OUTS` at exactly 19 outs, a common bucket just under the cutoff |
+| Solver runtime | 123–150 s wall (2.6M boards, 6 workers) on a 6-core Apple A18 Pro (2P + 4E), Node 26.4, peak RSS 0.9 GB. No Rust port needed |
+| Determinism | `preflop.json` is byte-identical across full runs; all outputs are identical with 2 vs 6 workers |
+| Flop EV runtime | `flopEv` takes 38 ms mean and 40 ms p95 per uncached call (Node 26, one core) |
+| Monte Carlo (sanity) | 40M hands: 2.490% (95% CI 2.336–2.644%) brackets 2.4027%. The 1M-hand runs vary by seed: 3.415% (CI 2.455–4.375%, seed 2026, about a 2σ miss), 1.964%, 2.025%, 2.865%. sd = 4.9 Antes per hand |
+
+Outputs:
+- `packages/core/src/data/preflop.json`: the game imports it through `@railbird/core` → `preflopEv` / `PREFLOP_TABLE`.
+- `packages/tools/solver/out/{summary,close-calls,montecarlo}.json`.

@@ -52,13 +52,13 @@ export interface CoachOptions {
   still: boolean;
 }
 
-interface ButtonDef {
+export interface ButtonDef {
   label: string;
   primary: boolean;
   act: () => void;
 }
 
-const CHOICE_LABELS: Record<Choice, string> = {
+export const CHOICE_LABELS: Record<Choice, string> = {
   bet4x: 'BET 4X',
   bet2x: 'BET 2X',
   bet1x: 'BET 1X',
@@ -80,26 +80,28 @@ const PLAYER_LABEL_RIGHT = 306;
 const PLAYER_LABEL_Y = 282;
 
 export class CoachTableScene extends Phaser.Scene {
-  private opts!: CoachOptions;
-  private session!: Session;
-  private ev!: EvClient;
-  private trips = false;
-  private busyFlow = false;
-  private cards: CardView[] = [];
-  private buttons: PixelButton[] = [];
-  private defs: ButtonDef[] = [];
-  private slots: ButtonSlot[] = [];
-  private artie!: Phaser.GameObjects.Image;
-  private pose: Pose = 'idle';
-  private bubble!: Phaser.GameObjects.Image;
-  private bubbleText: string[] = [];
-  private stacks!: Record<SpotName, Phaser.GameObjects.Image>;
-  private labels: Phaser.GameObjects.Image[] = [];
-  private labelText: string[] = [];
-  private lastCall: CallResult | null = null;
+  protected opts!: CoachOptions;
+  protected session!: Session;
+  protected ev!: EvClient;
+  protected trips = false;
+  protected busyFlow = false;
+  protected cards: CardView[] = [];
+  protected buttons: PixelButton[] = [];
+  protected defs: ButtonDef[] = [];
+  protected slots: ButtonSlot[] = [];
+  protected artie!: Phaser.GameObjects.Image;
+  protected pose: Pose = 'idle';
+  protected bubble!: Phaser.GameObjects.Image;
+  protected bubbleText: string[] = [];
+  protected stacks!: Record<SpotName, Phaser.GameObjects.Image>;
+  protected labels: Phaser.GameObjects.Image[] = [];
+  protected labelText: string[] = [];
+  protected lastCall: CallResult | null = null;
   /** The decision id the EV worker last answered (even with no result). */
-  private evAnswered = '';
-  private hud!: {
+  protected evAnswered = '';
+  /** The decision whose EV the buttons are waiting for (see waitForEv). */
+  protected evWait: string | null = null;
+  protected hud!: {
     title: PixelText;
     bar: Phaser.GameObjects.Image;
     streak: PixelText;
@@ -107,18 +109,72 @@ export class CoachTableScene extends Phaser.Scene {
     hand: PixelText;
     mode: PixelText;
   };
-  private readonly rng = Math.random;
+  protected readonly rng = Math.random;
 
-  constructor() {
-    super('CoachTable');
+  constructor(key = 'CoachTable') {
+    super(key);
   }
 
+  // ---------------------------------------------------------------- mode hooks (Heat Check overrides these)
+
+  protected options(): CoachOptions {
+    return this.registry.get('coachOptions') as CoachOptions;
+  }
+
+  protected initialSession(): Session {
+    return newSession({ seed: this.opts.seed });
+  }
+
+  protected welcomeLine(): string {
+    return MISC.welcome;
+  }
+
+  protected startNextHand(): Session {
+    return startHand(this.session, { trips: this.trips });
+  }
+
+  /** Artie reacts to a call. */
+  protected onCall(call: CallResult): void {
+    this.say(reactionLine(call), call.close ? 'advise' : call.verdict === 'right' ? 'nod' : 'wince');
+  }
+
+  protected onSettled(st: Settlement): void {
+    this.showResult(st);
+  }
+
+  protected snapshotExtra(): Partial<CoachSnapshot> {
+    return {};
+  }
+
+  /**
+   * True to keep the choice buttons hidden until the EV for the decision has answered, so every call is
+   * graded with it (close calls depend on it). Heat Check scores calls, so it waits; the Coach Table doesn't.
+   */
+  protected waitForEv(): boolean {
+    return false;
+  }
+
+  // ---------------------------------------------------------------- scene
+
   create(): void {
-    this.opts = this.registry.get('coachOptions') as CoachOptions;
-    this.session = newSession({ seed: this.opts.seed });
+    this.opts = this.options();
+    this.session = this.initialSession();
+    this.trips = false;
+    this.busyFlow = false;
+    this.buttons = [];
+    this.defs = [];
+    this.labels = [];
+    this.labelText = [];
+    this.lastCall = null;
+    this.evWait = null;
     this.ev = new EvClient((res) => {
       this.evAnswered = res.id;
       if (res.ev) this.session = setEv(this.session, res.id, res.ev);
+      if (res.id === this.evWait) {
+        this.evWait = null;
+        this.busyFlow = false;
+        this.refresh();
+      }
     });
     ensureCardTextures(this, FULL_DECK);
 
@@ -145,16 +201,7 @@ export class CoachTableScene extends Phaser.Scene {
 
     this.bubble = this.add.image(0, 0, '__DEFAULT').setOrigin(0, 0).setVisible(false);
 
-    this.hud = {
-      title: new PixelText(this, 0, 0, 'coach-hud-title', 18),
-      bar: this.add.image(0, 0, '__DEFAULT').setOrigin(0, 0),
-      streak: new PixelText(this, 0, 0, 'coach-hud-streak', 24),
-      chips: new PixelText(this, 0, 0, 'coach-hud-chips', 16),
-      hand: new PixelText(this, 0, 0, 'coach-hud-hand', 16),
-      mode: new PixelText(this, 0, 0, 'coach-hud-mode', 14),
-    };
-    this.hud.title.setText('RIGHT-CALL STREAK');
-    this.hud.mode.setText('COACH TABLE');
+    this.createHud();
 
     this.applyView();
     const onView = () => this.applyView();
@@ -167,9 +214,12 @@ export class CoachTableScene extends Phaser.Scene {
       delete window.__coach;
     });
 
-    this.say(MISC.welcome, 'idle');
+    this.say(this.welcomeLine(), 'idle');
     this.refresh();
+    this.installHooks();
+  }
 
+  protected installHooks(): void {
     window.__coach = {
       ready: true,
       view: () => this.view(),
@@ -189,13 +239,26 @@ export class CoachTableScene extends Phaser.Scene {
     };
   }
 
+  protected createHud(): void {
+    this.hud = {
+      title: new PixelText(this, 0, 0, 'coach-hud-title', 18),
+      bar: this.add.image(0, 0, '__DEFAULT').setOrigin(0, 0),
+      streak: new PixelText(this, 0, 0, 'coach-hud-streak', 24),
+      chips: new PixelText(this, 0, 0, 'coach-hud-chips', 16),
+      hand: new PixelText(this, 0, 0, 'coach-hud-hand', 16),
+      mode: new PixelText(this, 0, 0, 'coach-hud-mode', 14),
+    };
+    this.hud.title.setText('RIGHT-CALL STREAK');
+    this.hud.mode.setText('COACH TABLE');
+  }
+
   // ---------------------------------------------------------------- view
 
-  private view(): View {
+  protected view(): View {
     return this.registry.get('view') as View;
   }
 
-  private applyView(): void {
+  protected applyView(): void {
     const v = this.view();
     const cam = this.cameras.main;
     cam.setSize(v.canvasW, v.canvasH);
@@ -204,7 +267,7 @@ export class CoachTableScene extends Phaser.Scene {
     this.layoutHud();
   }
 
-  private layoutHud(): void {
+  protected layoutHud(): void {
     const insets = (this.registry.get('insets') as Insets | undefined) ?? { left: 0, right: 0, top: 0, bottom: 0 };
     const a = hudAnchors(safeRect(this.view(), insets), SPOTS);
     this.hud.title.setPosition(a.left - 2, a.top - 2);
@@ -216,15 +279,15 @@ export class CoachTableScene extends Phaser.Scene {
     right(this.hud.mode, 'COACH TABLE', a.top + 20);
   }
 
-  private chipsText(): string {
+  protected chipsText(): string {
     return `CHIPS ${this.session.bank}`;
   }
 
-  private handText(): string {
+  protected handText(): string {
     return `HAND ${this.session.handNo}`;
   }
 
-  private refreshHud(): void {
+  protected refreshHud(): void {
     const s = this.session;
     const lit = Math.min(HEAT_SEGMENTS, s.streak);
     this.hud.bar.setTexture(addPixelTexture(this, `heat-${lit}`, drawHeatBar(lit)));
@@ -236,7 +299,7 @@ export class CoachTableScene extends Phaser.Scene {
 
   // ---------------------------------------------------------------- Artie
 
-  private say(text: string, pose: Pose): void {
+  protected say(text: string, pose: Pose): void {
     const lines = bubbleLines(text);
     this.bubbleText = lines;
     const key = `bubble:${lines.join('|')}`;
@@ -245,19 +308,19 @@ export class CoachTableScene extends Phaser.Scene {
     this.setPose(pose);
   }
 
-  private setPose(pose: Pose): void {
+  protected setPose(pose: Pose): void {
     this.pose = pose;
     this.artie.setTexture(`bust-artie-${pose}`);
   }
 
   // ---------------------------------------------------------------- buttons
 
-  private refresh(): void {
+  protected refresh(): void {
     this.refreshHud();
     this.setButtons(this.busyFlow ? [] : this.buttonDefs());
   }
 
-  private buttonDefs(): ButtonDef[] {
+  protected buttonDefs(): ButtonDef[] {
     const s = this.session;
     const d = decision(s);
     if (d) {
@@ -272,38 +335,43 @@ export class CoachTableScene extends Phaser.Scene {
       return [
         { label: s.handNo === 0 ? 'DEAL' : 'NEXT HAND', primary: true, act: () => void this.deal() },
         { label: this.trips ? 'TRIPS: ON' : 'TRIPS: OFF', primary: false, act: () => this.toggleTrips() },
+        { label: 'HEAT CHECK', primary: false, act: () => this.scene.start('HeatCheck') },
       ];
     }
     return [];
   }
 
-  private setButtons(defs: ButtonDef[]): void {
-    const same = defs.length === this.defs.length && defs.every((d, i) => d.label === this.defs[i]!.label);
+  protected setButtons(defs: ButtonDef[]): void {
+    const old = this.defs;
     this.defs = defs;
-    if (same && this.buttons.length === defs.length) return;
-    for (const b of this.buttons) b.destroy();
     this.slots = coachButtons(defs.map((d) => d.label), SPOTS);
-    this.buttons = this.slots.map(
-      (slot, i) => new PixelButton(this, slot, defs[i]!.primary, () => this.defs.find((d) => d.label === slot.label)?.act()),
-    );
+    if (this.buttons.length === defs.length) {
+      // Same number of buttons: relabel in place so they stay tappable this frame (see PixelButton.setLabel).
+      defs.forEach((d, i) => {
+        if (d.label !== old[i]?.label || d.primary !== old[i]?.primary) this.buttons[i]!.setLabel(d.label, d.primary);
+      });
+      return;
+    }
+    for (const b of this.buttons) b.destroy();
+    this.buttons = this.slots.map((slot, i) => new PixelButton(this, slot, defs[i]!.primary, () => this.defs[i]?.act()));
   }
 
   // ---------------------------------------------------------------- flow
 
-  private toggleTrips(): void {
+  protected toggleTrips(): void {
     this.trips = !this.trips;
     this.say(this.trips ? MISC.tripsOn : MISC.tripsOff, 'idle');
     this.refresh();
   }
 
-  private wait(ms: number): Promise<void> {
+  protected wait(ms: number): Promise<void> {
     return new Promise((resolve) => this.time.delayedCall(ms, resolve));
   }
 
-  private async deal(): Promise<void> {
+  protected async deal(): Promise<void> {
     if (this.busyFlow || !canStartHand(this.session)) return;
     this.busyFlow = true;
-    this.session = startHand(this.session, { trips: this.trips });
+    this.session = this.startNextHand();
     this.lastCall = null;
     this.clearLabels();
     this.say(this.session.toppedUp ? MISC.topUp : MISC.dealing, this.session.toppedUp ? 'nod' : 'idle');
@@ -325,7 +393,7 @@ export class CoachTableScene extends Phaser.Scene {
     this.toDecisionOrEnd();
   }
 
-  private askArtie(): void {
+  protected askArtie(): void {
     const d = decision(this.session);
     if (!d) return;
     this.session = ask(this.session);
@@ -333,13 +401,13 @@ export class CoachTableScene extends Phaser.Scene {
     this.refresh();
   }
 
-  private async choose(choice: Choice): Promise<void> {
+  protected async choose(choice: Choice): Promise<void> {
     if (this.busyFlow || !decision(this.session)) return;
     this.busyFlow = true;
     const { session, call } = decide(this.session, choice);
     this.session = session;
     this.lastCall = call;
-    this.say(reactionLine(call), call.close ? 'advise' : call.verdict === 'right' ? 'nod' : 'wince');
+    this.onCall(call);
     if (choice === 'fold') for (const c of [this.cards[0]!, this.cards[2]!]) c.fold();
     this.showStacks();
     this.refresh();
@@ -358,7 +426,7 @@ export class CoachTableScene extends Phaser.Scene {
   }
 
   /** Flips the board cards the hand machine says are visible now. */
-  private async revealBoard(): Promise<void> {
+  protected async revealBoard(): Promise<void> {
     const hand = this.session.hand;
     if (!hand) return;
     const shown = visibleBoard(hand).length;
@@ -368,21 +436,28 @@ export class CoachTableScene extends Phaser.Scene {
     await this.wait(200);
   }
 
-  private toDecisionOrEnd(): void {
+  protected toDecisionOrEnd(): void {
     const d = decision(this.session);
     const hand = this.session.hand;
     if (d) {
       // After a call, Artie's reaction stays up until the next action; otherwise he prompts.
       if (!this.lastCall) this.say(promptLine(d.street, this.session.toppedUp), this.session.toppedUp ? 'nod' : 'idle');
+      if (this.waitForEv()) {
+        // Stay busy; the EV answer (a microtask, or the flop worker) releases the buttons.
+        this.evWait = d.id;
+        this.ev.request({ id: d.id, street: d.street, hole: d.hole, board: d.board });
+        this.refresh();
+        return;
+      }
       this.ev.request({ id: d.id, street: d.street, hole: d.hole, board: d.board });
     } else if (hand?.phase === 'SETTLE') {
-      this.showResult(hand.settlement);
+      this.onSettled(hand.settlement);
     }
     this.busyFlow = false;
     this.refresh();
   }
 
-  private showResult(st: Settlement): void {
+  protected showResult(st: Settlement): void {
     const net = st.net;
     const dealerName = CATEGORY_NAMES[st.dealerCategory]!.toUpperCase();
     const playerName = CATEGORY_NAMES[st.playerCategory]!.toUpperCase();
@@ -402,14 +477,14 @@ export class CoachTableScene extends Phaser.Scene {
 
   // ---------------------------------------------------------------- chips and labels
 
-  private stakes(): Record<SpotName, number> {
+  protected stakes(): Record<SpotName, number> {
     const hand = this.session.hand;
     if (!hand || hand.phase === 'BET') return { ante: 0, blind: 0, trips: 0, play: 0 };
     const play = hand.play === null || hand.play === 'fold' ? 0 : hand.play * hand.ante;
     return { ante: hand.ante, blind: hand.ante, trips: hand.trips, play };
   }
 
-  private setStack(name: SpotName, amount: number): void {
+  protected setStack(name: SpotName, amount: number): void {
     const img = this.stacks[name];
     const n = Math.min(MAX_STACK, Math.ceil(amount / UNIT));
     if (n <= 0) {
@@ -423,20 +498,20 @@ export class CoachTableScene extends Phaser.Scene {
     this.children.bringToTop(img);
   }
 
-  private showStacks(): void {
+  protected showStacks(): void {
     const st = this.stakes();
     for (const name of ['trips', 'ante', 'blind', 'play'] as const) this.setStack(name, st[name]);
   }
 
   /** After settlement: losing bets go, wins pile up their payout, pushes stay. */
-  private payStacks(st: Settlement): void {
+  protected payStacks(st: Settlement): void {
     for (const name of ['trips', 'ante', 'blind', 'play'] as const) {
       const b = st[name];
       this.setStack(name, b.outcome === 'none' || b.outcome === 'lose' ? 0 : b.stake + b.net);
     }
   }
 
-  private addLabel(lines: string[], colours: Colour[], at: (w: number) => { x: number; y: number }): void {
+  protected addLabel(lines: string[], colours: Colour[], at: (w: number) => { x: number; y: number }): void {
     const key = `label:${lines.join('|')}:${colours.join(',')}`;
     const img = drawPanel(lines, colours);
     const p = at(img.w);
@@ -445,7 +520,7 @@ export class CoachTableScene extends Phaser.Scene {
     this.labelText.push(...lines);
   }
 
-  private clearLabels(): void {
+  protected clearLabels(): void {
     for (const l of this.labels) l.destroy();
     this.labels = [];
     this.labelText = [];
@@ -453,10 +528,11 @@ export class CoachTableScene extends Phaser.Scene {
 
   // ---------------------------------------------------------------- hooks
 
-  private snapshot(): CoachSnapshot {
+  protected snapshot(): CoachSnapshot {
     const s = this.session;
     const d = decision(s);
     return {
+      mode: 'coach',
       phase: s.hand?.phase ?? null,
       handNo: s.handNo,
       chips: s.bank,
@@ -469,6 +545,7 @@ export class CoachTableScene extends Phaser.Scene {
       decision: d ? { street: d.street, ruleId: d.advice.ruleId, action: d.advice.action, choices: [...d.choices] } : null,
       lastCall: this.lastCall ? { verdict: this.lastCall.verdict, close: this.lastCall.close, asked: this.lastCall.asked } : null,
       labels: [...this.labelText],
+      ...this.snapshotExtra(),
     };
   }
 

@@ -29,7 +29,22 @@ export interface CardLabHooks {
 }
 
 /** What the Coach Table shows, for the e2e suite. */
+export interface HeatSnapshot {
+  day: string;
+  multiplier: number;
+  progress: number;
+  score: number;
+  handsPlayed: number;
+  over: boolean;
+  hands: string[];
+  correct: number;
+  decisions: number;
+  /** The share PNG is encoded and SHARE will act on a tap. */
+  shareReady: boolean;
+}
+
 export interface CoachSnapshot {
+  mode: 'coach' | 'heat';
   phase: 'BET' | 'PREFLOP' | 'FLOP' | 'RIVER' | 'SHOWDOWN' | 'SETTLE' | null;
   handNo: number;
   chips: number;
@@ -44,6 +59,7 @@ export interface CoachSnapshot {
   decision: { street: string; ruleId: string; action: string; choices: string[] } | null;
   lastCall: { verdict: string; close: boolean; asked: boolean } | null;
   labels: string[];
+  heat?: HeatSnapshot;
 }
 
 export interface CoachHooks {
@@ -55,6 +71,8 @@ export interface CoachHooks {
   cards: () => CardState[];
   /** Presses the on-screen button with this label; false if it isn't showing. */
   press: (label: string) => boolean;
+  /** Heat Check only: the 1200×630 result card as a PNG data URL, once the shoe is done. */
+  shareCard?: () => string | null;
 }
 
 declare global {

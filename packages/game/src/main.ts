@@ -5,7 +5,14 @@ import { HeatCheckScene } from './scenes/HeatCheckScene';
 import { ClimbScene, type ClimbOptions } from './scenes/ClimbScene';
 import { CompShopScene } from './scenes/CompShopScene';
 import { RegularsPitScene } from './scenes/RegularsPitScene';
-import type { KeyValueStore } from './climb/meta';
+import { TitleScene } from './scenes/TitleScene';
+import { SettingsScene } from './scenes/SettingsScene';
+import { ResultsScene } from './scenes/ResultsScene';
+import { installAudio } from './audio/player';
+import { masterGain } from './audio/sfx';
+import { displayTitle } from './gameTitle';
+import { defaultSettings, loadSettings, type Settings } from './save/settings';
+import { browserStore } from './save/store';
 import { parseDayKey } from './heat/heat';
 import { computeView, INK, type Insets, type View } from './view/scaling';
 
@@ -28,12 +35,13 @@ function currentView(): View {
 }
 
 const query = new URLSearchParams(window.location.search);
+document.title = displayTitle();
+const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
 /** ?seed=N fixes the shoe; ?still (or reduced motion) turns idle sway off. Used by both scenes. */
 function labOptions(): LabOptions {
   const seed = Number.parseInt(query.get('seed') ?? '', 10);
-  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-  return { seed: Number.isFinite(seed) ? seed : 20261130, still: reduced || query.has('still') };
+  return { seed: Number.isFinite(seed) ? seed : 20261130, still: prefersReducedMotion || query.has('still') };
 }
 
 const probe = document.createElement('div');
@@ -52,7 +60,16 @@ const game = new Phaser.Game({
   scale: { mode: Phaser.Scale.NONE, zoom: view.cssW / view.canvasW },
   scene: [],
   banner: false,
+  // One AudioContext for the whole page: our SFX player (src/audio/player.ts), not Phaser's sound manager.
+  audio: { noAudio: true },
 });
+// Saves (settings, Coach Table progress, Climb meta) go through one store: localStorage now, Capacitor
+// Preferences later. Every read and write tolerates a store that refuses (private browsing).
+const store = browserStore();
+game.registry.set('store', store);
+game.registry.set('settings', loadSettings(store, defaultSettings(prefersReducedMotion)));
+const player = installAudio(() => masterGain(game.registry.get('settings') as Settings));
+window.__audio = { state: () => player.state, heard: () => [...player.heard] };
 game.registry.set('view', view);
 game.registry.set('insets', readInsets(probe));
 const options = labOptions();
@@ -68,15 +85,15 @@ if (query.get('scene') === 'lab') {
   game.registry.set('heatOptions', { day: parseDayKey(query.get('day')), still: options.still });
   const seed = query.has('seed') ? options.seed : (Date.now() >>> 0);
   game.registry.set('pitOptions', { ...options, seed });
-  // Climb meta-unlocks persist in localStorage (S8 can swap in Capacitor Preferences); loadMeta and
-  // saveMeta swallow a store that refuses, as private browsing can.
-  const store: KeyValueStore = {
-    getItem: (key) => window.localStorage.getItem(key),
-    setItem: (key, value) => window.localStorage.setItem(key, value),
-  };
+  // Climb meta-unlocks persist through the same store (loadMeta and saveMeta swallow a refusing one).
   game.registry.set('climbOptions', { ...options, seed, store } satisfies ClimbOptions);
-  // ?mode=heat | pit | climb opens that mode; the Climb starts in the Comp Shop.
-  const first = { heat: 'HeatCheck', pit: 'RegularsPit', climb: 'CompShop' }[query.get('mode') ?? ''] ?? 'CoachTable';
+  // The Title is home. ?mode=coach | heat | pit | climb deep-links into a mode (the Climb starts in the
+  // Comp Shop); a deep link never starts the first-run tour, which is for players who came in the front door.
+  const first = { coach: 'CoachTable', heat: 'HeatCheck', pit: 'RegularsPit', climb: 'CompShop' }[query.get('mode') ?? ''] ?? 'Title';
+  game.registry.set('tourAllowed', !query.has('mode'));
+  game.scene.add('Title', TitleScene, first === 'Title');
+  game.scene.add('Settings', SettingsScene, false);
+  game.scene.add('Results', ResultsScene, false);
   game.scene.add('CoachTable', CoachTableScene, first === 'CoachTable');
   game.scene.add('HeatCheck', HeatCheckScene, first === 'HeatCheck');
   game.scene.add('RegularsPit', RegularsPitScene, first === 'RegularsPit');

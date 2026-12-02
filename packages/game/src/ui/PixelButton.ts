@@ -4,6 +4,7 @@ import { drawText, textWidth } from '../cards/glyphs';
 import { createImage, fillRect, PALETTE, type PixelImage } from '../cards/pixels';
 import { addPixelTexture } from '../cards/textures';
 import type { ButtonSlot } from '../view/buttons';
+import { emitSfx } from '../audio/bus';
 
 type ButtonState = 'up' | 'hover' | 'down';
 
@@ -59,7 +60,9 @@ export class PixelButton extends Phaser.GameObjects.Container {
       const fire = this.pressed;
       this.pressed = false;
       this.show('hover');
-      if (fire) onClick();
+      if (!fire) return;
+      emitSfx({ type: 'tap' });
+      onClick();
     });
     scene.add.existing(this);
   }

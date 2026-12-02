@@ -215,3 +215,14 @@ describe('menu screens layout', () => {
     for (const l of Object.values(RESULTS_LINES)) expect(bubbleLines(l).length).toBeLessThanOrEqual(BUBBLE_LINES);
   });
 });
+
+import { modeMenuLabels } from '../src/scenes/modes';
+
+describe('MODES menu', () => {
+  it('lists the other modes and BACK on the Coach Table; elsewhere TITLE takes the Coach Table slot', () => {
+    expect(modeMenuLabels('CoachTable')).toEqual(['HeatCheck', 'RegularsPit', 'Climb', 'BACK']);
+    expect(modeMenuLabels('RegularsPit')).toEqual(['Title', 'HeatCheck', 'Climb', 'BACK']);
+    expect(modeMenuLabels('Climb')).toEqual(['Title', 'HeatCheck', 'RegularsPit', 'BACK']);
+    for (const k of ['CoachTable', 'HeatCheck', 'RegularsPit', 'Climb'] as const) expect(modeMenuLabels(k).length).toBeLessThanOrEqual(4);
+  });
+});

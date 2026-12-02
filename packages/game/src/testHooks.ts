@@ -76,6 +76,8 @@ export interface CoachSnapshot {
   mode: 'coach' | 'heat' | 'pit' | 'climb';
   /** The MODES menu is open. */
   menu: boolean;
+  /** The first-run tour step showing, or null. */
+  tour: number | null;
   phase: 'BET' | 'PREFLOP' | 'FLOP' | 'RIVER' | 'SHOWDOWN' | 'SETTLE' | null;
   handNo: number;
   chips: number;
@@ -125,10 +127,56 @@ export interface CoachHooks {
   shareCard?: () => string | null;
 }
 
+// Structural copies of Settings and Summary: this file is shared with the e2e project, which must not pull
+// in core through the coach modules.
+export interface SettingsSnapshot {
+  sound: boolean;
+  volume: number;
+  dealSpeed: 'normal' | 'fast';
+  reduceMotion: boolean;
+}
+
+export interface SummarySnapshot {
+  hands: number;
+  calls: number;
+  right: number;
+  rate: number | null;
+  bestStreak: number;
+  net: number;
+  mistakes: readonly { ruleId: string; street: string; choice: string; advised: string; cost: number | null; take: string }[];
+}
+
+/** Title, Settings and Results. */
+export interface MenuSnapshot {
+  scene: string;
+  labels: string[];
+  /** Every line of text on screen. */
+  lines: string[];
+  settings?: SettingsSnapshot;
+  summary?: SummarySnapshot;
+}
+
+export interface MenuHooks {
+  ready: boolean;
+  scene: string;
+  view: () => View;
+  buttons: () => ButtonSlot[];
+  state: () => MenuSnapshot;
+  press: (label: string) => boolean;
+}
+
+/** The SFX player: 'locked' until the first gesture, then the AudioContext state; `heard` lists event types. */
+export interface AudioHooks {
+  state: () => string;
+  heard: () => string[];
+}
+
 declare global {
   interface Window {
     __cardlab?: CardLabHooks;
     __coach?: CoachHooks;
     __shop?: ShopHooks;
+    __menu?: MenuHooks;
+    __audio?: AudioHooks;
   }
 }

@@ -7,6 +7,7 @@ import { blit, cloneImage, createImage, crop, readImage, writePng, type Image } 
 import { nearestIndex, type RGB } from './palette.ts';
 import { downscaleDominant, type GridEngine } from './grid.ts';
 import { assetPath, entryForAsset, type Chroma, type Manifest } from './manifest.ts';
+import { ingestRailSheet } from './bust.ts';
 
 export type Native = { w: number; h: number };
 export type Align = 'center' | 'bottom';
@@ -233,15 +234,15 @@ function ingestAsset(asset: string, opts: IngestAllOptions, workDir: string): In
   };
   if (files.length === 0) report.warnings.push('no PNG or JPEG files');
   for (const file of files) {
-    const r = ingestImage(readImage(join(opts.rawDir, asset, file)), {
-      native: entry.native,
-      chroma: entry.chroma ?? DEFAULT_CHROMA,
-      palette: opts.palette,
-      engine: opts.engine,
-      workDir,
-      ...(opts.chromaTolerance !== undefined ? { chromaTolerance: opts.chromaTolerance } : {}),
-      ...(opts.align ? { align: opts.align } : {}),
-    });
+    const img = readImage(join(opts.rawDir, asset, file));
+    const tolerance = opts.chromaTolerance !== undefined ? { chromaTolerance: opts.chromaTolerance } : {};
+    const chroma = entry.chroma ?? DEFAULT_CHROMA;
+    const r: IngestResult = entry.crop === 'rail'
+      ? { ...ingestRailSheet(img, { native: entry.native, chroma, palette: opts.palette, ...tolerance }), engine: 'rail' }
+      : ingestImage(img, {
+          native: entry.native, chroma, palette: opts.palette, engine: opts.engine, workDir,
+          ...tolerance, ...(opts.align ? { align: opts.align } : {}),
+        });
     const stem = basename(file, extname(file));
     removeOutputsOf(join(opts.cleanDir, asset), stem);
     r.frames.forEach((f, i) => {

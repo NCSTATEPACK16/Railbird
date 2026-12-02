@@ -43,8 +43,39 @@ export interface HeatSnapshot {
   shareReady: boolean;
 }
 
+export interface SeatSnapshot {
+  id: string;
+  bank: number;
+  tag: string;
+  faceUp: boolean;
+  hole: string[];
+  history: number;
+  net: number | null;
+}
+
+export interface PitSnapshot {
+  seats: SeatSnapshot[];
+  watched: { hands: number; you: number; seats: number[] } | null;
+}
+
+export interface ClimbSnapshot {
+  phase: 'shop' | 'floor' | 'cleared' | 'failed';
+  floor: string;
+  handsPlayed: number;
+  hands: number;
+  quota: number;
+  comps: number;
+  active: string[];
+  insuranceUsed: boolean;
+  trips: boolean;
+  lastChange: string[];
+  meta: { bestFloor: number; runs: number; clears: number; unlocks: string[] };
+}
+
 export interface CoachSnapshot {
-  mode: 'coach' | 'heat';
+  mode: 'coach' | 'heat' | 'pit' | 'climb';
+  /** The MODES menu is open. */
+  menu: boolean;
   phase: 'BET' | 'PREFLOP' | 'FLOP' | 'RIVER' | 'SHOWDOWN' | 'SETTLE' | null;
   handNo: number;
   chips: number;
@@ -60,6 +91,25 @@ export interface CoachSnapshot {
   lastCall: { verdict: string; close: boolean; asked: boolean } | null;
   labels: string[];
   heat?: HeatSnapshot;
+  pit?: PitSnapshot;
+  climb?: ClimbSnapshot;
+}
+
+export interface ShopSnapshot {
+  comps: number;
+  chips: number;
+  floor: string;
+  items: { id: string; price: number; state: 'buy' | 'short' | 'owned' }[];
+  bubble: string[];
+  labels: string[];
+}
+
+export interface ShopHooks {
+  ready: boolean;
+  view: () => View;
+  buttons: () => ButtonSlot[];
+  state: () => ShopSnapshot;
+  press: (label: string) => boolean;
 }
 
 export interface CoachHooks {
@@ -79,5 +129,6 @@ declare global {
   interface Window {
     __cardlab?: CardLabHooks;
     __coach?: CoachHooks;
+    __shop?: ShopHooks;
   }
 }

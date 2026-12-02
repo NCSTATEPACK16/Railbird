@@ -6,15 +6,19 @@ import type { Spots } from './spots';
 
 const COLUMN_INSET = 8;
 const FIRST_BUTTON_Y = 128;
-const MAX_BUTTONS = 3;
+const MAX_BUTTONS = 4;
 
-/** The right-hand button column: visible 96×32 pills at y 128/172/216, hit areas 96×44 around them. */
+/**
+ * The right-hand button column: visible 96×32 pills at y 128/172/216, hit areas 96×44 around them.
+ * A fourth button (a betting phase with MODES) starts the column one slot higher, at y 84.
+ */
 export function coachButtons(labels: readonly string[], s: Spots): ButtonSlot[] {
   if (labels.length > MAX_BUTTONS) throw new Error(`At most ${MAX_BUTTONS} buttons, got ${labels.length}`);
   const x = s.core.x + s.core.w - COLUMN_INSET - BUTTON_W;
   const pad = (MIN_HIT - BUTTON_H) / 2;
+  const first = labels.length === MAX_BUTTONS ? FIRST_BUTTON_Y - MIN_HIT : FIRST_BUTTON_Y;
   return labels.map((label, i) => {
-    const vy = FIRST_BUTTON_Y + i * MIN_HIT;
+    const vy = first + i * MIN_HIT;
     return { label, visible: { x, y: vy, w: BUTTON_W, h: BUTTON_H }, hit: { x, y: vy - pad, w: BUTTON_W, h: MIN_HIT } };
   });
 }

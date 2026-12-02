@@ -9,3 +9,4 @@ export * from './strategy';
 export * from './ev/canonical';
 export * from './ev/flop';
 export * from './ev/preflop';
+export * from './modifiers';

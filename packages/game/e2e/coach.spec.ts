@@ -41,7 +41,7 @@ test.describe('a coached hand (iPhone 13/14)', () => {
     test.setTimeout(60_000); // a whole hand, plus a cold dev server when this runs first
     await page.goto(HAND);
     await ready(page);
-    expect(await labels(page)).toEqual(['DEAL', 'TRIPS: OFF', 'HEAT CHECK']);
+    expect(await labels(page)).toEqual(['DEAL', 'TRIPS: OFF', 'HEAT CHECK', 'MODES']);
     let s = await state(page);
     expect([s.handNo, s.chips, s.streak]).toEqual([0, 1000, 0]);
     await page.screenshot({ path: `${SHOTS}01-welcome.png` });
@@ -100,7 +100,7 @@ test.describe('a coached hand (iPhone 13/14)', () => {
     expect(s.best).toBe(2);
     expect(s.labels.some((l) => l.startsWith('DEALER: '))).toBe(true);
     expect(s.labels.some((l) => l.startsWith('YOU: '))).toBe(true);
-    expect(await labels(page)).toEqual(['NEXT HAND', 'TRIPS: OFF', 'HEAT CHECK']);
+    expect(await labels(page)).toEqual(['NEXT HAND', 'TRIPS: OFF', 'HEAT CHECK', 'MODES']);
     expect(await page.evaluate(() => window.__coach!.cards().every((c) => c.faceUp))).toBe(true);
     // Chips: 1000 - Ante - Blind - Play, plus everything the settlement paid back.
     const net = Number(s.labels.find((l) => l.endsWith(' CHIPS'))!.replace(' CHIPS', ''));
@@ -109,7 +109,7 @@ test.describe('a coached hand (iPhone 13/14)', () => {
 
     // Next hand: the hand number moves on and the labels clear; the streak carries over.
     await tap(page, 'TRIPS: OFF');
-    expect(await labels(page)).toEqual(['NEXT HAND', 'TRIPS: ON', 'HEAT CHECK']);
+    expect(await labels(page)).toEqual(['NEXT HAND', 'TRIPS: ON', 'HEAT CHECK', 'MODES']);
     await tap(page, 'NEXT HAND');
     await idle(page);
     s = await state(page);

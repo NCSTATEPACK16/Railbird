@@ -149,7 +149,7 @@ test('the same day deals the same shoe on every load; another day deals a differ
 test('Coach Table and Heat Check link to each other', async ({ page }) => {
   await page.goto('/?still&seed=4');
   await page.waitForFunction(() => window.__coach?.ready === true);
-  expect(await labels(page)).toEqual(['DEAL', 'TRIPS: OFF', 'HEAT CHECK']);
+  expect(await labels(page)).toEqual(['DEAL', 'TRIPS: OFF', 'HEAT CHECK', 'MODES']);
   await tap(page, 'HEAT CHECK');
   await ready(page);
   expect((await state(page)).heat!.handsPlayed).toBe(0);

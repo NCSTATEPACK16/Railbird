@@ -222,7 +222,10 @@ export class CoachTableScene extends Phaser.Scene {
     this.tweens.timeScale = this.speed;
     this.time.timeScale = this.speed;
     this.log = emptyLog();
+    // A restarted scene reuses this object; the old tour objects were destroyed with the old display list.
     this.tourStep = null;
+    this.tourBox = null;
+    this.tourGhost = null;
     this.session = this.initialSession();
     this.trips = false;
     this.busyFlow = false;

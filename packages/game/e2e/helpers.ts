@@ -2,7 +2,7 @@
 import { expect, type Page } from '@playwright/test';
 import '../src/testHooks';
 
-export type Hook = '__coach' | '__shop';
+export type Hook = '__coach' | '__shop' | '__menu';
 
 export async function idle(page: Page) {
   await expect.poll(() => page.evaluate(() => window.__coach!.busy()), { timeout: 15000 }).toBe(false);

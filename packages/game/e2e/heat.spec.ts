@@ -48,7 +48,7 @@ test('a full daily shoe: heat follows correct calls, score = chips × heat, shar
   });
   await page.goto(URL_DAY(DAY));
   await ready(page);
-  expect(await labels(page)).toEqual(['DEAL', 'COACH TABLE']);
+  expect(await labels(page)).toEqual(['DEAL', 'COACH TABLE', 'TITLE']);
   let s = await state(page);
   expect(s.heat).toMatchObject({ day: DAY, multiplier: 1, score: 1000, handsPlayed: 0, over: false });
   await page.screenshot({ path: `${SHOTS}01-welcome.png` });
@@ -66,7 +66,7 @@ test('a full daily shoe: heat follows correct calls, score = chips × heat, shar
     s = await state(page);
     if (s.heat!.over) break;
     if (!s.decision) {
-      expect(await labels(page)).toEqual(['NEXT HAND', 'COACH TABLE']);
+      expect(await labels(page)).toEqual(['NEXT HAND', 'COACH TABLE', 'TITLE']);
       await press(page, 'NEXT HAND');
       continue;
     }
@@ -116,7 +116,7 @@ test('a full daily shoe: heat follows correct calls, score = chips × heat, shar
   expect(s.heat!.hands.filter((h) => h === 'miss').length).toBeGreaterThanOrEqual(4);
   expect(s.heat!.score).toBe(Math.max(0, s.chips) * s.heat!.multiplier);
   expect(shotUp && shotDown).toBe(true);
-  expect(await labels(page)).toEqual(['SHARE', 'COACH TABLE']);
+  expect(await labels(page)).toEqual(['SHARE', 'COACH TABLE', 'TITLE']);
   await page.screenshot({ path: `${SHOTS}04-result.png` });
 
   // The 1200×630 PNG.
@@ -147,9 +147,11 @@ test('the same day deals the same shoe on every load; another day deals a differ
 });
 
 test('Coach Table and Heat Check link to each other', async ({ page }) => {
-  await page.goto('/?still&seed=4');
+  await page.goto('/?mode=coach&still&seed=4');
   await page.waitForFunction(() => window.__coach?.ready === true);
-  expect(await labels(page)).toEqual(['DEAL', 'TRIPS: OFF', 'HEAT CHECK', 'MODES']);
+  expect(await labels(page)).toEqual(['DEAL', 'TRIPS: OFF', 'TITLE', 'MODES']);
+  // Heat Check moved from the Coach Table's column into MODES (the column's third slot is now END).
+  await tap(page, 'MODES');
   await tap(page, 'HEAT CHECK');
   await ready(page);
   expect((await state(page)).heat!.handsPlayed).toBe(0);
@@ -166,6 +168,7 @@ test('without ?day the shoe follows the local date each time Heat Check starts',
   await page.clock.setFixedTime(new Date(2026, 11, 2, 0, 3));
   await tap(page, 'COACH TABLE');
   await page.waitForFunction(() => window.__coach?.ready === true && window.__coach.state().mode === 'coach');
+  await tap(page, 'MODES');
   await tap(page, 'HEAT CHECK');
   await ready(page);
   expect((await state(page)).heat!.day).toBe('2026-12-02');

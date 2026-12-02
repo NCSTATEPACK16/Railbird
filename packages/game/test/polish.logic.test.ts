@@ -226,3 +226,20 @@ describe('MODES menu', () => {
     for (const k of ['CoachTable', 'HeatCheck', 'RegularsPit', 'Climb'] as const) expect(modeMenuLabels(k).length).toBeLessThanOrEqual(4);
   });
 });
+
+import { textImage, uiTextWidth } from '../src/ui/uiText';
+import { textWidth } from '../src/cards/glyphs';
+
+describe('menu text', () => {
+  it('measures like the card font, plus a percent sign', () => {
+    expect(uiTextWidth('RAILBIRD')).toBe(textWidth('RAILBIRD'));
+    expect(uiTextWidth('RAILBIRD', 5)).toBe(textWidth('RAILBIRD', 5));
+    expect(uiTextWidth('71%')).toBe(textWidth('71') + 6);
+  });
+
+  it('stacks lines into one image, sized for the widest line and the shadow', () => {
+    const img = textImage(['AB', 'ABCD'], '#ffffff', 2, '#000000');
+    expect(img.w).toBe(uiTextWidth('ABCD', 2) + 2);
+    expect(img.h).toBe(2 * 9 * 2 - 2 * 2 + 2);
+  });
+});

@@ -1,6 +1,6 @@
 // art:ingest — raw Gemini draft → clean, native-size, palette-locked frames in art/clean/<asset>/.
 // Order: grid engine (detect, snap, downscale) → key chroma → binarize alpha → split cells → fit native → quantize.
-import { existsSync, mkdtempSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, rmSync, statSync, unlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, extname, join } from 'node:path';
 import { blit, cloneImage, createImage, crop, readImage, writePng, type Image } from './image.ts';
@@ -14,6 +14,12 @@ export type Align = 'center' | 'bottom';
 export const DEFAULT_CHROMA: Chroma = '#00FF00';
 /** Euclidean RGB distance; flat #00FF00 plus JPEG noise sits well inside it, felt green #1f6b45 (≈ 156) doesn't. */
 export const DEFAULT_CHROMA_TOLERANCE = 100;
+/**
+ * Blended halos (subject colour mixed into the key) fall outside the distance but stay strongly key-dominant:
+ * for #00FF00, green exceeds both red and blue by this much and is bright. Felt green #1f6b45 is +38, so it stays.
+ */
+const KEY_DOMINANCE = 100;
+const KEY_MIN_LEVEL = 150;
 const RAW_EXT = new Set(['.png', '.jpg', '.jpeg']);
 
 export function keyChroma(img: Image, chroma: Chroma, tolerance = DEFAULT_CHROMA_TOLERANCE): Image {
@@ -22,9 +28,15 @@ export function keyChroma(img: Image, chroma: Chroma, tolerance = DEFAULT_CHROMA
   const out = cloneImage(img);
   const d = out.data;
   const t2 = tolerance * tolerance;
+  const cyan = chroma === '#00FFFF';
   for (let i = 0; i < d.length; i += 4) {
-    const dr = d[i]! - kr, dg = d[i + 1]! - kg, db = d[i + 2]! - kb;
-    if (dr * dr + dg * dg + db * db <= t2) d.set([0, 0, 0, 0], i);
+    const r = d[i]!, g = d[i + 1]!, b = d[i + 2]!;
+    const dr = r - kr, dg = g - kg, db = b - kb;
+    // Key channel level vs the strongest other channel: G vs max(R,B) for green; min(G,B) vs R for cyan.
+    const level = cyan ? Math.min(g, b) : g;
+    const other = cyan ? r : Math.max(r, b);
+    const dominant = level >= KEY_MIN_LEVEL && level - other >= KEY_DOMINANCE;
+    if (dr * dr + dg * dg + db * db <= t2 || dominant) d.set([0, 0, 0, 0], i);
   }
   return out;
 }
@@ -59,7 +71,11 @@ export function quantize(img: Image, palette: readonly RGB[]): Image {
 
 type Span = [start: number, end: number]; // inclusive
 
-/** Runs of indices where `filled(i)` is true, merged greedily while the merged run still fits in `max`. */
+/**
+ * Runs of indices where `filled(i)` is true, grouped into cells. If everything fits in `max` it is one cell.
+ * Otherwise the widest gaps separate cells and only narrower gaps are bridged (a cane drawn apart from the body),
+ * and only while the merged piece still fits `max`. Evenly spaced cells (equal gaps) are never merged.
+ */
 function runs(len: number, filled: (i: number) => boolean, max: number): Span[] {
   const raw: Span[] = [];
   for (let i = 0; i < len; i++) {
@@ -68,12 +84,16 @@ function runs(len: number, filled: (i: number) => boolean, max: number): Span[] 
     if (last && last[1] === i - 1) last[1] = i;
     else raw.push([i, i]);
   }
-  const merged: Span[] = [];
-  for (const r of raw) {
-    const cur = merged[merged.length - 1];
-    if (cur && r[1] - cur[0] + 1 <= max) cur[1] = r[1];
+  if (raw.length === 0) return raw;
+  if (raw[raw.length - 1]![1] - raw[0]![0] + 1 <= max) return [[raw[0]![0], raw[raw.length - 1]![1]]];
+  const gaps = raw.slice(1).map((r, i) => r[0] - raw[i]![1] - 1);
+  const widest = Math.max(...gaps);
+  const merged: Span[] = [[raw[0]![0], raw[0]![1]]];
+  raw.slice(1).forEach((r, i) => {
+    const cur = merged[merged.length - 1]!;
+    if (gaps[i]! < widest && r[1] - cur[0] + 1 <= max) cur[1] = r[1];
     else merged.push([r[0], r[1]]);
-  }
+  });
   return merged;
 }
 
@@ -157,6 +177,8 @@ export type IngestReport = {
   expectedFrames: number;
   details: { file: string; scale: number; engine: string; frames: number }[];
   warnings: string[];
+  /** True for a raw folder with no manifest entry (a style probe, not a shipped asset). */
+  skipped?: boolean;
 };
 
 export type IngestAllOptions = {
@@ -193,7 +215,15 @@ export function ingestAll(opts: IngestAllOptions): IngestReport[] {
 
 function ingestAsset(asset: string, opts: IngestAllOptions, workDir: string): IngestReport {
   const entry = entryForAsset(opts.manifest, asset);
-  if (!entry) throw new Error(`raw/${asset}/: no manifest entry "${assetPath(asset)}" (add one with "native" and "frames")`);
+  if (!entry) {
+    const why = `no manifest entry "${assetPath(asset)}"`;
+    // Named explicitly: the user expects it to ship, so stop. Otherwise it is a style probe (g0-*, g1-*): skip it.
+    if (opts.only?.length) throw new Error(`raw/${asset}/: ${why} (add one with "native" and "frames")`);
+    return {
+      asset, files: 0, frames: 0, expectedFrames: 0, details: [], skipped: true,
+      warnings: [`${why}: not a shipped asset (style probe?), skipped`],
+    };
+  }
   if (!entry.native) throw new Error(`"${assetPath(asset)}" has no "native" size in the manifest`);
   const files = readdirSync(join(opts.rawDir, asset))
     .filter((f) => RAW_EXT.has(extname(f).toLowerCase()))
@@ -213,6 +243,7 @@ function ingestAsset(asset: string, opts: IngestAllOptions, workDir: string): In
       ...(opts.align ? { align: opts.align } : {}),
     });
     const stem = basename(file, extname(file));
+    removeOutputsOf(join(opts.cleanDir, asset), stem);
     r.frames.forEach((f, i) => {
       const name = r.frames.length === 1 ? `${stem}.png` : `${stem}_${String(i + 1).padStart(2, '0')}.png`;
       writePng(join(opts.cleanDir, asset, name), f);
@@ -221,8 +252,23 @@ function ingestAsset(asset: string, opts: IngestAllOptions, workDir: string): In
     report.details.push({ file, scale: r.scale, engine: r.engine, frames: r.frames.length });
     report.warnings.push(...r.warnings.map((w) => `${file}: ${w}`));
   }
+  const stems = new Set(files.map((f) => basename(f, extname(f))));
+  for (const f of listPngs(join(opts.cleanDir, asset))) {
+    if (!stems.has(outputStem(f))) report.warnings.push(`clean/${asset}/${f} has no raw source (renamed or removed?); delete it if it is stale`);
+  }
   if (report.files > 0 && report.frames !== report.expectedFrames) {
     report.warnings.push(`made ${report.frames} frame(s); the manifest says ${report.expectedFrames}`);
   }
   return report;
+}
+
+const listPngs = (dir: string): string[] =>
+  existsSync(dir) ? readdirSync(dir).filter((f) => f.toLowerCase().endsWith('.png')).sort() : [];
+
+/** `ace.png` → `ace`, `sheet_03.png` → `sheet`: the raw stem an ingest output came from. */
+const outputStem = (file: string): string => file.replace(/\.png$/i, '').replace(/_\d{2,}$/, '');
+
+/** Deletes earlier ingest outputs of one raw file, so a re-ingest that makes fewer cells leaves no stale frames. */
+function removeOutputsOf(dir: string, stem: string): void {
+  for (const f of listPngs(dir)) if (outputStem(f) === stem) unlinkSync(join(dir, f));
 }

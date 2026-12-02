@@ -16,6 +16,7 @@
     "art:check": "node packages/tools/art/cli/check.ts",
     "art:pack": "node packages/tools/art/cli/pack.ts",
     "art:credits": "node packages/tools/art/cli/credits.ts",
+    "art:palette": "node packages/tools/art/cli/palette.ts",
     "prepare": "simple-git-hooks",
     "test:e2e": "pnpm --filter @railbird/game test:e2e"
   },

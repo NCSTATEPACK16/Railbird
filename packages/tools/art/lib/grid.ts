@@ -106,7 +106,8 @@ export function detectScale(img: Image): Detection {
   // Refine around the chosen peak, then snap to an integer when one fits as well.
   const lo = ss[Math.max(0, pick - 1)]!, hi = ss[Math.min(ss.length - 1, pick + 1)]!;
   let s = ss[pick]!, r = rs[pick]!;
-  for (let t = lo; t <= hi; t += (hi - lo) / 200) {
+  for (let k = 0; k <= 200; k++) {
+    const t = lo + ((hi - lo) * k) / 200;
     const v = score(ex, ey, t);
     if (v > r) { r = v; s = t; }
   }

@@ -73,6 +73,32 @@ describe('frame helpers', () => {
     expect([k.data[3], k.data[7], k.data[11]]).toEqual([0, 255, 255]);
   });
 
+  it('keyChroma also removes a blended chroma halo just outside the distance tolerance', () => {
+    const img = createImage(3, 1);
+    img.data.set([60, 200, 60, 255, 0x1f, 0x6b, 0x45, 255, 0xff, 0xcf, 0x7a, 255]);
+    const k = keyChroma(img, '#00FF00');
+    expect([k.data[3], k.data[7], k.data[11]]).toEqual([0, 255, 255]);
+    const c = createImage(2, 1);
+    c.data.set([60, 200, 210, 255, 0x2c, 0x3a, 0x66, 255]);
+    const kc = keyChroma(c, '#00FFFF');
+    expect([kc.data[3], kc.data[7]]).toEqual([0, 255]);
+  });
+
+  it('splitFrames keeps evenly spaced narrow cells apart (edge-on chip spin frames)', () => {
+    const img = createImage(36, 20);
+    for (const x of [0, 10, 20, 30]) blit(img, createImage(6, 20, [26, 22, 38, 255]), x, 0);
+    expect(splitFrames(img, { w: 20, h: 20 })).toHaveLength(4);
+  });
+
+  it('splitFrames bridges a small in-cell gap but not the wider gap between cells', () => {
+    const img = createImage(52 + 6 + 52, 72);
+    for (const x0 of [0, 58]) {
+      blit(img, createImage(40, 72, [26, 22, 38, 255]), x0, 0);
+      blit(img, createImage(4, 30, [90, 56, 37, 255]), x0 + 43, 40);
+    }
+    expect(splitFrames(img, CARD)).toHaveLength(2);
+  });
+
   it('splitFrames keeps a detached prop (a cane) with its cell', () => {
     const img = createImage(60, 72);
     blit(img, createImage(40, 72, [26, 22, 38, 255]), 0, 0);
@@ -118,11 +144,21 @@ describe('ingestAll', () => {
     expect(reports[0]).toMatchObject({ asset: 'cards', frames: 2, warnings: [] });
   });
 
-  it('fails with the expected manifest key when the asset has no entry', () => {
+  it('fails with the expected manifest key when a named asset has no entry', () => {
     const { rawDir, cleanDir } = setup();
-    expect(() => ingestAll({ rawDir, cleanDir, manifest: { assets: {} }, palette, engine: builtinEngine })).toThrow(
+    expect(() => ingestAll({ rawDir, cleanDir, manifest: { assets: {} }, palette, engine: builtinEngine, only: ['cards'] })).toThrow(
       /packages\/game\/public\/assets\/cards\.png/,
     );
+  });
+
+  it('skips raw folders with no manifest entry (style probes like g0-*) when ingesting everything', () => {
+    const { rawDir, cleanDir } = setup();
+    mkdirSync(join(rawDir, 'g0-warm'));
+    writePng(join(rawDir, 'g0-warm', 'sheet.png'), render(placeholderCard(3)));
+    const reports = ingestAll({ rawDir, cleanDir, manifest: manifestFor(), palette, engine: builtinEngine });
+    expect(reports.map((r) => [r.asset, r.skipped ?? false])).toEqual([['cards', false], ['g0-warm', true]]);
+    expect(reports[1]!.warnings.join()).toMatch(/no manifest entry.*not a shipped asset/);
+    expect(existsSync(join(cleanDir, 'g0-warm'))).toBe(false);
   });
 
   it('fails when the entry has no native size', () => {
@@ -141,6 +177,16 @@ describe('ingestAll', () => {
     ingestAll({ rawDir, cleanDir, manifest: manifestFor(), palette, engine: scratchy });
     expect(readdirSync(join(cleanDir, 'cards')).sort()).toEqual(['ace.png', 'king.png']);
     expect(existsSync(join(cleanDir, 'engine-scratch.png'))).toBe(false);
+  });
+
+  it('removes stale frames from an earlier run of the same raw file, and warns about orphans', () => {
+    const { rawDir, cleanDir } = setup();
+    writePng(join(cleanDir, 'cards', 'ace_01.png'), placeholderCard(1));
+    writePng(join(cleanDir, 'cards', 'ace_02.png'), placeholderCard(1));
+    writePng(join(cleanDir, 'cards', 'gone.png'), placeholderCard(1));
+    const [r] = ingestAll({ rawDir, cleanDir, manifest: manifestFor(), palette, engine: builtinEngine });
+    expect(readdirSync(join(cleanDir, 'cards')).sort()).toEqual(['ace.png', 'gone.png', 'king.png']);
+    expect(r!.warnings.join('\n')).toMatch(/gone\.png has no raw source/);
   });
 
   it('only processes the named assets', () => {

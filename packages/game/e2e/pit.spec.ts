@@ -27,6 +27,8 @@ test.describe("Regulars' Pit (iPhone 13/14)", () => {
     s = await coachState(page);
     expect(s.phase).toBe('PREFLOP');
     expect(s.pit!.seats.every((x) => x.tag === '' && !x.faceUp && x.hole.length === 2)).toBe(true);
+    expect(s.pit!.seats.map((x) => x.pose)).toEqual(['idle', 'idle', 'idle']);
+    expect(s.dealerPose).toBe('idle');
     await expectTouchTargets(page);
     await page.screenshot({ path: `${SHOTS}02-preflop.png` });
 
@@ -40,7 +42,10 @@ test.describe("Regulars' Pit (iPhone 13/14)", () => {
       expect(seat.bank).toBe(1000 + seat.net!);
       expect(seat.history).toBe(2);
       expect(seat.tag).toMatch(/^(4X|2X|1X|FOLD) (\+\d+|-\d+|PUSH)$/);
+      // Frank and Trixie's sprites (and Nora's reported pose) follow their result.
+      expect(seat.pose).toBe(seat.net! > 0 ? 'win' : seat.net! < 0 ? 'loss' : 'idle');
     }
+    expect(['clap', 'push', 'idle']).toContain(s.dealerPose);
     await page.screenshot({ path: `${SHOTS}03-showdown.png` });
 
     const before = s;

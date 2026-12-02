@@ -2,7 +2,7 @@
 // tags, Artie's speech bubble, chip stacks, the streak heat bar and label panels. Pure PixelImages.
 import { BLIND_PAY_TABLE, CATEGORY_NAMES, HandCategory, TRIPS_PAY_TABLE, type PayTable } from '@railbird/core';
 import { drawText, textWidth } from '../cards/glyphs';
-import { blit, createImage, fillRect, getPixel, PALETTE, setPixel, type Colour, type PixelImage } from '../cards/pixels';
+import { blit, createImage, fillRect, PALETTE, setPixel, type Colour, type PixelImage } from '../cards/pixels';
 import { BUBBLE_PAD_X, BUBBLE_W, LINE_H } from '../coach/bubble';
 import type { Spots } from '../view/spots';
 
@@ -80,7 +80,9 @@ export function drawPitFeltPrint(img: PixelImage, s: Spots): void {
 // ---------------------------------------------------------------- busts
 
 export type Pose = 'idle' | 'nod' | 'wince' | 'advise';
-export type Character = 'artie' | 'dolly' | 'frank' | 'nora' | 'trixie';
+/** Characters still drawn in code: Artie (his sheet hasn't landed) and Nora (her sheet needs a redo). Dolly,
+ * Frank and Trixie are sprite sheets now (src/art/busts.ts). */
+export type Character = 'artie' | 'nora';
 
 interface Look {
   name: string;
@@ -94,32 +96,9 @@ interface Look {
   extra?: (img: PixelImage) => void;
 }
 
-const dots = (img: PixelImage, colours: readonly Colour[], step: number) => {
-  for (let y = 72; y < 96; y += step) {
-    for (let x = 12 + ((y / step) % 2) * (step / 2); x < 86; x += step) {
-      if (getPixel(img, x, y)[3] === 0) continue;
-      fillRect(img, x, y, 2, 2, colours[(x + y) % colours.length]!);
-    }
-  }
-};
-
-// Placeholder colours follow the G9 prompts (PLAN §7): Frank's blue hibiscus shirt over a white tee,
-// Nora's silver bob and pearls, Trixie's auburn curls, gold hoops and leopard jacket.
+// Placeholder silhouettes in the game palette: Artie in burgundy and gold, Nora's silver bob and pearls.
 const LOOKS: Record<Character, Look> = {
   artie: { name: 'ARTIE', body: PALETTE.burgundy, trim: PALETTE.gold, hair: PALETTE.mute, skin: PALETTE.skin },
-  dolly: { name: 'DOLLY', body: PALETTE.navy, trim: PALETTE.accent, hair: PALETTE.woodDark, skin: PALETTE.skin },
-  frank: {
-    name: 'FRANK',
-    body: PALETTE.blue,
-    trim: PALETTE.cream,
-    hair: PALETTE.woodDark,
-    skin: PALETTE.skinShade,
-    extra: (img) => {
-      dots(img, [PALETTE.accentLight, PALETTE.accent], 8);
-      fillRect(img, 36, 24, 24, 3, PALETTE.ink); // sunglasses pushed up
-      fillRect(img, 42, 50, 12, 2, PALETTE.woodDark); // mustache
-    },
-  },
   nora: {
     name: 'NORA',
     body: PALETTE.teal,
@@ -130,23 +109,6 @@ const LOOKS: Record<Character, Look> = {
     extra: (img) => {
       fillRect(img, 28, 48, 3, 3, PALETTE.cream); // pearls
       fillRect(img, 65, 48, 3, 3, PALETTE.cream);
-    },
-  },
-  trixie: {
-    name: 'TRIXIE',
-    body: PALETTE.gold,
-    trim: PALETTE.burgundy,
-    hair: PALETTE.red,
-    skin: PALETTE.skin,
-    hairBack: { rx: 28, ry: 26, dy: 2 },
-    extra: (img) => {
-      dots(img, [PALETTE.woodDark], 6);
-      for (const ex of [27, 66]) {
-        fillRect(img, ex, 48, 4, 1, PALETTE.gold); // gold hoops
-        fillRect(img, ex, 53, 4, 1, PALETTE.gold);
-        fillRect(img, ex - 1, 49, 1, 4, PALETTE.gold);
-        fillRect(img, ex + 4, 49, 1, 4, PALETTE.gold);
-      }
     },
   },
 };

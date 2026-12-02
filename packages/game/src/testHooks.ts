@@ -44,6 +44,8 @@ export interface HeatSnapshot {
 }
 
 export interface SeatSnapshot {
+  /** The bust's pose: idle, action, win or loss (Nora's drawn placeholder reports it too). */
+  pose: string;
   id: string;
   bank: number;
   tag: string;
@@ -87,6 +89,8 @@ export interface CoachSnapshot {
   /** Artie's bubble text, as wrapped lines. */
   bubble: string[];
   pose: string;
+  /** Dolly's sprite pose: idle, deal, flip, push or clap. */
+  dealerPose: string;
   decision: { street: string; ruleId: string; action: string; choices: string[] } | null;
   lastCall: { verdict: string; close: boolean; asked: boolean } | null;
   labels: string[];

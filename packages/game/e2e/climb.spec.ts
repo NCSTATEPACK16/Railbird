@@ -26,16 +26,16 @@ test('a Climb run: Comp Shop, Tunica with Hot Trips, the floor result, meta save
   let shop = await shopState(page);
   expect(shop).toMatchObject({ comps: 12, chips: 500, floor: 'TUNICA' });
   expect(shop.items.map((i) => [i.id, i.price, i.state])).toEqual([
-    ['dealerStumbles', 4, 'buy'],
+    ['dealerStumbles', 8, 'buy'],
     ['insurance4x', 8, 'buy'],
-    ['hotTrips', 12, 'buy'],
+    ['hotTrips', 6, 'buy'],
   ]);
   expect(await labels(page, '__shop')).toEqual(['BUY STUMBLES', 'BUY INSURANCE', 'BUY HOT TRIPS', 'TO THE FLOOR', 'MODES']);
   await expectTouchTargets(page, '__shop');
   await page.screenshot({ path: `${SHOTS}01-shop.png` });
 
   await tap(page, 'BUY HOT TRIPS', '__shop');
-  await expect.poll(() => shopState(page).then((x) => x.comps)).toBe(0);
+  await expect.poll(() => shopState(page).then((x) => x.comps)).toBe(6);
   shop = await shopState(page);
   expect(shop.items.map((i) => i.state)).toEqual(['short', 'short', 'owned']);
   expect(shop.bubble.join(' ')).toContain('TRIPS ON');
@@ -72,7 +72,7 @@ test('a Climb run: Comp Shop, Tunica with Hot Trips, the floor result, meta save
   s = await coachState(page);
   const cleared = s.climb!.phase === 'cleared';
   expect(['cleared', 'failed']).toContain(s.climb!.phase);
-  expect(s.climb!.comps).toBe(calls + (cleared ? 5 : 0));
+  expect(s.climb!.comps).toBe(12 - 6 + calls + (cleared ? 5 : 0)); // welcome comps less Hot Trips, then earned
   expect(cleared).toBe(s.chips >= 450);
   expect(await labels(page)).toEqual(['NEW RUN', 'MODES']);
   expect(s.climb!.meta).toMatchObject({ runs: 1, bestFloor: cleared ? 1 : 0, clears: cleared ? 1 : 0 });

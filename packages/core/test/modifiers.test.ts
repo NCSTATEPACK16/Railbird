@@ -7,7 +7,6 @@ import {
   MODIFIERS,
   MODIFIER_IDS,
   NO_EFFECTS,
-  STUMBLE_QUALIFIER,
   floorEffects,
   settleModified,
   type FloorEffects,
@@ -55,21 +54,19 @@ describe('modifier data', () => {
     }
   });
 
-  it('Dealer Stumbles qualifies from the lowest pair of 4s', () => {
-    expect(STUMBLE_QUALIFIER).toBe(H.pair4low);
-    expect(H.pair3).toBeLessThan(STUMBLE_QUALIFIER);
-  });
-
-  it('Hot Trips pays every hand at the next better hand\'s odds; the Royal stays on top', () => {
+  it('Hot Trips adds 1 to every line of the Trips table, and pays nothing new', () => {
     expect(HOT_TRIPS_PAY_TABLE).toEqual({
-      [HandCategory.ThreeOfAKind]: TRIPS_PAY_TABLE[HandCategory.Straight],
-      [HandCategory.Straight]: TRIPS_PAY_TABLE[HandCategory.Flush],
-      [HandCategory.Flush]: TRIPS_PAY_TABLE[HandCategory.FullHouse],
-      [HandCategory.FullHouse]: TRIPS_PAY_TABLE[HandCategory.FourOfAKind],
-      [HandCategory.FourOfAKind]: TRIPS_PAY_TABLE[HandCategory.StraightFlush],
-      [HandCategory.StraightFlush]: TRIPS_PAY_TABLE[HandCategory.RoyalFlush],
-      [HandCategory.RoyalFlush]: TRIPS_PAY_TABLE[HandCategory.RoyalFlush],
+      [HandCategory.ThreeOfAKind]: 4,
+      [HandCategory.Straight]: 5,
+      [HandCategory.Flush]: 8,
+      [HandCategory.FullHouse]: 10,
+      [HandCategory.FourOfAKind]: 31,
+      [HandCategory.StraightFlush]: 41,
+      [HandCategory.RoyalFlush]: 51,
     });
+    for (const [cat, odds] of Object.entries(TRIPS_PAY_TABLE)) {
+      expect(HOT_TRIPS_PAY_TABLE[Number(cat) as HandCategory]).toBe(odds + 1);
+    }
     expect(Object.isFrozen(HOT_TRIPS_PAY_TABLE)).toBe(true);
   });
 
@@ -99,28 +96,29 @@ describe('settleModified', () => {
     expect(effects).toBe(NO_EFFECTS);
   });
 
-  it('Dealer Stumbles: a pair of 3s no longer qualifies, so the Ante pushes either way', () => {
+  it('Dealer Stumbles: when the dealer does not qualify, the Ante pays 1:1 instead of pushing, win or lose', () => {
     const fx = floorEffects(['dealerStumbles']);
-    const win = settleModified(input(H.pairK, H.pair3), fx).settlement;
+    const highCard = s('Kd Jc 8h 5s 3c');
+    const win = settleModified(input(H.pairK, highCard), fx).settlement;
     expect(win.dealerQualifies).toBe(false);
-    expect(win.ante).toEqual({ stake: 10, outcome: 'push', net: 0 });
-    expect(win.net).toBe(settle(input(H.pairK, H.pair3)).net - 10);
+    expect(win.ante).toEqual({ stake: 10, outcome: 'win', net: 10 });
+    expect(win.net).toBe(settle(input(H.pairK, highCard)).net + 10);
     expect(win.changedBy).toEqual(['dealerStumbles']);
-    const loss = settleModified(input(H.aceHigh, H.pair2), fx).settlement;
-    expect(loss.ante.outcome).toBe('push');
-    expect(loss.net).toBe(settle(input(H.aceHigh, H.pair2)).net + 10);
-    // A pair of 4s or better still qualifies; nothing changes.
-    expect(settleModified(input(H.pairK, H.pairQ), fx).settlement.changedBy).toEqual([]);
+    const loss = settleModified(input(H.aceHigh, s('Ac Kd 8s 6h 2c')), fx).settlement;
+    expect(loss.outcome).toBe('lose');
+    expect(loss.ante).toEqual({ stake: 10, outcome: 'win', net: 10 });
+    expect(loss.play.net).toBe(-40); // only the Ante changes
+    expect(loss.net).toBe(settle(input(H.aceHigh, s('Ac Kd 8s 6h 2c'))).net + 10);
   });
 
-  it('Dealer Stumbles changes nothing on a fold or a tie, even against 2s or 3s', () => {
+  it('Dealer Stumbles changes nothing when the dealer qualifies, or on a fold or a tie', () => {
     const fx = floorEffects(['dealerStumbles']);
-    const fold = settleModified(input(H.aceHigh, H.pair3, 'fold'), fx).settlement;
-    expect(fold.net).toBe(settle(input(H.aceHigh, H.pair3, 'fold')).net);
-    expect(fold.changedBy).toEqual([]);
-    const tie = settleModified(input(H.pair3, H.pair3), fx).settlement;
-    expect(tie.net).toBe(settle(input(H.pair3, H.pair3)).net);
-    expect(tie.changedBy).toEqual([]);
+    const highCard = s('Kd Jc 8h 5s 3c');
+    for (const inp of [input(H.pairK, H.pair2), input(H.aceHigh, H.pair3), input(H.aceHigh, highCard, 'fold'), input(highCard, highCard)]) {
+      const r = settleModified(inp, fx).settlement;
+      expect(r.net).toBe(settle(inp).net);
+      expect(r.changedBy).toEqual([]);
+    }
   });
 
   it('4x Insurance refunds half of the first lost 4x Play bet, then it is spent', () => {
@@ -145,13 +143,14 @@ describe('settleModified', () => {
     }
   });
 
-  it('Hot Trips pays one tier higher and only touches the Trips bet', () => {
+  it('Hot Trips pays one more on each Trips line and only touches the Trips bet', () => {
     const fx = floorEffects(['hotTrips']);
     const r = settleModified(input(H.trips, H.pairK, 'fold', 10), fx).settlement;
-    expect(r.trips).toEqual({ stake: 10, outcome: 'win', net: 40 });
+    expect(r.trips).toEqual({ stake: 10, outcome: 'win', net: 40 }); // 3:1 becomes 4:1
     const pure = settle(input(H.trips, H.pairK, 'fold', 10));
     expect({ ...r, trips: pure.trips, net: pure.net, refund: 0, changedBy: [] }).toEqual({ ...pure, refund: 0, changedBy: [] });
-    expect(settleModified(input(H.royal, H.pairK, 4, 10), fx).settlement.trips.net).toBe(500);
+    expect(settleModified(input(H.royal, H.pairK, 4, 10), fx).settlement.trips.net).toBe(510);
+    expect(settleModified(input(H.flush, H.pairK, 4, 10), fx).settlement.trips.net).toBe(80);
     expect(settleModified(input(H.pairK, H.pairQ, 4, 10), fx).settlement.trips.net).toBe(-10);
     expect(settleModified(input(H.trips, H.pairK, 4, 0), fx).settlement.changedBy).toEqual([]);
   });

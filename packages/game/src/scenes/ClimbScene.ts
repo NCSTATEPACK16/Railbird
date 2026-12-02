@@ -76,7 +76,7 @@ export class ClimbScene extends CoachTableScene {
   protected override drawFelt(table: PixelImage): void {
     const on = (id: string) => this.run.effects.active.includes(id as never);
     drawFeltPrint(table, SPOTS, {
-      ...(on('dealerStumbles') ? { qualifier: 'PAIR OF 4S OR BETTER' } : {}),
+      ...(on('dealerStumbles') ? { qualifier: 'PAIR, OR ANTE PAYS 1:1' } : {}),
       ...(on('hotTrips') ? { trips: HOT_TRIPS_PAY_TABLE } : {}),
     });
   }

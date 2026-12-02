@@ -36,7 +36,7 @@ describe('felt print', () => {
     drawFeltPrint(b, SPOTS, {});
     expect(same(a, b)).toBe(true);
     const c = drawTable(SPOTS);
-    drawFeltPrint(c, SPOTS, { qualifier: 'PAIR OF 4S OR BETTER' });
+    drawFeltPrint(c, SPOTS, { qualifier: 'PAIR, OR ANTE PAYS 1:1' });
     expect(same(a, c)).toBe(false);
   });
 

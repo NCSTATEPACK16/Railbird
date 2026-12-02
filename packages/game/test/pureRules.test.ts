@@ -78,7 +78,7 @@ describe('pure rules outside the Climb', () => {
   it('no module outside src/climb imports the modifiers', () => {
     const sources = import.meta.glob<string>('../src/**/*.ts', { query: '?raw', import: 'default', eager: true });
     const users = Object.entries(sources)
-      .filter(([, text]) => /settleModified|floorEffects|HOT_TRIPS_PAY_TABLE|STUMBLE_QUALIFIER|qualifier:/.test(text))
+      .filter(([, text]) => /settleModified|floorEffects|HOT_TRIPS_PAY_TABLE/.test(text))
       .map(([file]) => file);
     expect(users.every((f) => f.startsWith('../src/climb/') || f.includes('/scenes/Climb') || f.includes('/scenes/CompShop')), users.join(', ')).toBe(true);
     expect(users).toContain('../src/climb/climb.ts');

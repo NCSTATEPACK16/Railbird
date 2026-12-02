@@ -73,6 +73,7 @@ describe('a run', () => {
     expect(r.comps).toBe(WELCOME_COMPS - PRICES.hotTrips);
     expect(r.bought).toEqual(['hotTrips']);
     expect(canBuy(r, 'hotTrips')).toBe(false); // owned
+    expect(r.comps).toBeLessThan(PRICES.insurance4x);
     expect(canBuy(r, 'insurance4x')).toBe(false); // can't afford
     expect(() => buy(r, 'insurance4x')).toThrow();
     r = enterFloor(r);
@@ -81,8 +82,10 @@ describe('a run', () => {
     expect(canBuy({ ...r, comps: 99 }, 'dealerStumbles')).toBe(false); // not in the shop
   });
 
-  it('prices: Dealer Stumbles 4, 4x Insurance 8, Hot Trips 12; 12 welcome comps buy any one', () => {
-    expect(PRICES).toEqual({ dealerStumbles: 4, insurance4x: 8, hotTrips: 12 });
+  it('prices: Dealer Stumbles 8, 4x Insurance 8, Hot Trips 6; 12 welcome comps buy any one, not two', () => {
+    expect(PRICES).toEqual({ dealerStumbles: 8, insurance4x: 8, hotTrips: 6 });
+    const cheapestPair = Math.min(...MODIFIER_IDS.flatMap((a) => MODIFIER_IDS.filter((b) => b !== a).map((b) => PRICES[a] + PRICES[b])));
+    expect(cheapestPair).toBeGreaterThan(WELCOME_COMPS);
     for (const id of MODIFIER_IDS) expect(canBuy(newRun({ seed: 1 }), id)).toBe(true);
   });
 
@@ -106,12 +109,15 @@ describe('a run', () => {
     }
   });
 
-  it('Dealer Stumbles: the dealer\'s 3s no longer qualify, so the Ante pushes', () => {
-    const pure = playHand(floorWith(LOW_PAIR));
-    const r = playHand(floorWith(LOW_PAIR, ['dealerStumbles']));
+  it('Dealer Stumbles: the dealer doesn\'t qualify, so the Ante pays 1:1 instead of pushing', () => {
+    const pure = playHand(floorWith(WIN_4X));
+    const r = playHand(floorWith(WIN_4X, ['dealerStumbles']));
     expect(r.lastSettlement!.dealerQualifies).toBe(false);
+    expect(r.lastSettlement!.ante.outcome).toBe('win');
     expect(r.lastSettlement!.changedBy).toEqual(['dealerStumbles']);
-    expect(r.session.bank).toBe(pure.session.bank - UNIT);
+    expect(r.session.bank).toBe(pure.session.bank + UNIT);
+    // A dealer pair of 3s still qualifies: nothing changes.
+    expect(playHand(floorWith(LOW_PAIR, ['dealerStumbles'])).session.bank).toBe(playHand(floorWith(LOW_PAIR)).session.bank);
   });
 
   it('4x Insurance refunds half of the first lost 4x bet, once a floor', () => {

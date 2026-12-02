@@ -14,13 +14,13 @@ export const CLIMB_MISC = {
 
 /** The honest value of each power-up in this game, measured with basic strategy (see the S7 spec). */
 export const VALUE_LINES: Readonly<Record<ModifierId, string>> = {
-  dealerStumbles: 'Careful: a dealer with 2s or 3s mostly loses to you anyway. This one costs about 0.03 Antes a hand.',
-  insurance4x: 'Half back on your first lost 4X bet. Worth about 2 Antes a floor.',
-  hotTrips: 'It only helps with Trips on. Then it is worth about 0.8 Antes a hand.',
+  dealerStumbles: "When the dealer doesn't qualify, your Ante pays instead of pushing. Worth about 1.7 Antes a floor.",
+  insurance4x: 'Half back on your first lost 4X bet. Worth about 1.7 Antes a floor.',
+  hotTrips: 'Every Trips line pays one more, but only with Trips on. Then it is worth about 1.8 Antes a floor.',
 };
 
 const CHANGED: Readonly<Record<ModifierId, (st: ModifiedSettlement) => string>> = {
-  dealerStumbles: () => 'Stumbles! A dealer pair under 4s does not qualify. The Ante pushes.',
+  dealerStumbles: () => "Stumbles! The dealer didn't qualify, so your Ante paid 1:1.",
   insurance4x: (st) => `4X Insurance: ${st.refund} chips back.`,
   hotTrips: (st) => `Hot Trips paid ${st.trips.net} on your Trips.`,
 };

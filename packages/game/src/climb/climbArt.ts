@@ -8,7 +8,7 @@ import { SHOP_CARD_H, SHOP_CARD_W } from '../view/shopLayout';
 
 export type ShopCardState = 'buy' | 'short' | 'owned';
 
-const ICON_TEXT: Record<ModifierId, string> = { dealerStumbles: '4+', insurance4x: '50', hotTrips: '+1' };
+const ICON_TEXT: Record<ModifierId, string> = { dealerStumbles: '1:1', insurance4x: '50', hotTrips: '+1' };
 const EFFECT_W = SHOP_CARD_W - 16;
 const LINE_H = 9;
 

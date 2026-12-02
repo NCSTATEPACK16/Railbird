@@ -3,7 +3,7 @@
  * See PROJECT_BRIEF §4. Tables are data so payout modifiers can swap them.
  */
 
-import { HandCategory, MAX_SCORE, categoryFloor, categoryOf, type HandScore } from './evaluator';
+import { HandCategory, MAX_SCORE, categoryOf, type HandScore } from './evaluator';
 
 /** Odds to 1 by hand category. A missing category is the table's "else" case. */
 export type PayTable = Readonly<Partial<Record<HandCategory, number>>>;
@@ -42,12 +42,8 @@ export const DEFAULT_PAY_TABLES: PayTables = Object.freeze({
 /** The dealer needs a pair or better. */
 export const DEALER_QUALIFIER: HandCategory = HandCategory.Pair;
 
-/** The lowest qualifying dealer score under the pure rules (the lowest pair). */
-export const DEALER_QUALIFIER_SCORE: HandScore = categoryFloor(DEALER_QUALIFIER);
-
-/** `qualifier` is the lowest score that qualifies; only Climb modifiers pass one (see modifiers.ts). */
-export function dealerQualifies(dealer: HandScore, qualifier: HandScore = DEALER_QUALIFIER_SCORE): boolean {
-  return dealer >= qualifier;
+export function dealerQualifies(dealer: HandScore): boolean {
+  return categoryOf(dealer) >= DEALER_QUALIFIER;
 }
 
 export type PreflopMultiple = 3 | 4;
@@ -62,12 +58,7 @@ export interface SettleInput {
   readonly play: PlayDecision;
   readonly player: HandScore;
   readonly dealer: HandScore;
-  readonly tables?: PayTables | undefined;
-  /**
-   * The lowest dealer score that qualifies. Omit it for the pure rules (a pair or better);
-   * only High-Limit Climb modifiers set it.
-   */
-  readonly qualifier?: HandScore | undefined;
+  readonly tables?: PayTables;
 }
 
 export type BetOutcome = 'win' | 'lose' | 'push' | 'none';
@@ -117,15 +108,13 @@ export function settle(input: SettleInput): Settlement {
   assertStakes(ante, trips);
   assertScore('player', player);
   assertScore('dealer', dealer);
-  const qualifier = input.qualifier ?? DEALER_QUALIFIER_SCORE;
-  assertScore('qualifier', qualifier);
   if (play !== 'fold' && ![1, 2, 3, 4].includes(play)) {
     throw new RangeError(`Play must be 1-4 or 'fold', got ${String(play)}`);
   }
 
   const playerCategory = categoryOf(player);
   const dealerCategory = categoryOf(dealer);
-  const qualifies = dealerQualifies(dealer, qualifier);
+  const qualifies = dealerCategory >= DEALER_QUALIFIER;
 
   // Trips resolves on the player's hand alone, whatever happens in the main game.
   const tripsOdds = tables.trips[playerCategory];

@@ -38,7 +38,9 @@ export const RUN_START_CHIPS = 500;
 export const WELCOME_COMPS = 12;
 export const COMPS_PER_CALL = 1;
 export const CLEAR_BONUS = 5;
-export const PRICES: Readonly<Record<ModifierId, number>> = Object.freeze({ dealerStumbles: 4, insurance4x: 8, hotTrips: 12 });
+// Each power-up is worth about 1.7–1.8 Antes a 12-hand floor (S7 spec). Hot Trips costs less because it only
+// pays with Trips on, and Trips' swing lowers the chance of making the quota.
+export const PRICES: Readonly<Record<ModifierId, number>> = Object.freeze({ dealerStumbles: 8, insurance4x: 8, hotTrips: 6 });
 /** Ante + Blind + a 4x Play bet: below this the floor ends. */
 export const FULL_HAND = 6 * UNIT;
 

@@ -8,8 +8,7 @@
  * call it; they settle with the pure rules.
  */
 
-import { makeCard } from './cards';
-import { HandCategory, evaluateHand, type HandScore } from './evaluator';
+import type { HandCategory } from './evaluator';
 import { DEFAULT_PAY_TABLES, TRIPS_PAY_TABLE, settle, type BetResult, type PayTable, type SettleInput, type Settlement } from './rules';
 
 export const MODIFIER_IDS = ['dealerStumbles', 'insurance4x', 'hotTrips'] as const;
@@ -22,29 +21,18 @@ export interface ModifierInfo {
 }
 
 export const MODIFIERS: Readonly<Record<ModifierId, ModifierInfo>> = Object.freeze({
-  dealerStumbles: { name: 'DEALER STUMBLES', effect: 'The dealer needs a pair of 4s or better to qualify.' },
+  dealerStumbles: { name: 'DEALER STUMBLES', effect: "When the dealer doesn't qualify, your Ante pays 1:1 instead of pushing." },
   insurance4x: { name: '4X INSURANCE', effect: 'Your first lost 4x Play bet comes back at half.' },
-  hotTrips: { name: 'HOT TRIPS', effect: 'Trips pays one tier higher: three of a kind pays 4:1.' },
+  hotTrips: { name: 'HOT TRIPS', effect: 'Every Trips line pays one more: three of a kind pays 4:1.' },
 });
-
-/** Dealer Stumbles: the lowest pair of 4s (4-4-5-3-2) is the new qualifier. */
-export const STUMBLE_QUALIFIER: HandScore = evaluateHand([
-  makeCard(2, 0),
-  makeCard(2, 1),
-  makeCard(3, 2),
-  makeCard(1, 3),
-  makeCard(0, 0),
-]);
 
 /** 4x Insurance gives back this share of the lost Play bet. */
 export const INSURANCE_REFUND = 0.5;
 
-/** Hot Trips: each paying hand gets the next better hand's odds; the Royal, already on top, keeps its own. */
+/** Hot Trips: +1 on every line of the Trips table (3:1 becomes 4:1 ... 50:1 becomes 51:1). Nothing new pays. */
 export const HOT_TRIPS_PAY_TABLE: PayTable = Object.freeze(
   Object.fromEntries(
-    (Object.keys(TRIPS_PAY_TABLE).map(Number) as HandCategory[])
-      .sort((a, b) => a - b)
-      .map((cat, i, cats) => [cat, TRIPS_PAY_TABLE[cats[Math.min(i + 1, cats.length - 1)]!]!]),
+    Object.entries(TRIPS_PAY_TABLE).map(([cat, odds]) => [Number(cat) as HandCategory, odds + 1]),
   ) as PayTable,
 );
 
@@ -80,11 +68,15 @@ export function settleModified(
 ): { settlement: ModifiedSettlement; effects: FloorEffects } {
   const on = (id: ModifierId) => effects.active.includes(id);
   const pure = settle(input);
-  const base = settle({
-    ...input,
-    qualifier: on('dealerStumbles') ? STUMBLE_QUALIFIER : undefined,
-    tables: on('hotTrips') ? { ...DEFAULT_PAY_TABLES, trips: HOT_TRIPS_PAY_TABLE } : undefined,
-  });
+  const base = on('hotTrips') ? settle({ ...input, tables: { ...DEFAULT_PAY_TABLES, trips: HOT_TRIPS_PAY_TABLE } }) : pure;
+
+  // Dealer Stumbles: an Ante that pushed only because the dealer didn't qualify (a win or a loss, not a
+  // fold or a tie) pays 1:1 instead.
+  let ante: BetResult = base.ante;
+  if (on('dealerStumbles') && !base.dealerQualifies && (base.outcome === 'win' || base.outcome === 'lose')) {
+    ante = { stake: base.ante.stake, outcome: 'win', net: base.ante.stake };
+  }
+  const stumbleGain = ante.net - base.ante.net;
 
   let play: BetResult = base.play;
   let refund = 0;
@@ -96,10 +88,9 @@ export function settleModified(
   }
 
   const changedBy = MODIFIER_IDS.filter((id) => {
-    // Only the Ante depends on the qualifier; on a fold or a tie it comes out the same either way.
-    if (id === 'dealerStumbles') return base.ante.net !== pure.ante.net;
+    if (id === 'dealerStumbles') return stumbleGain > 0;
     if (id === 'hotTrips') return base.trips.net !== pure.trips.net;
     return refund > 0;
   });
-  return { settlement: { ...base, play, net: base.net + refund, refund, changedBy }, effects: next };
+  return { settlement: { ...base, ante, play, net: base.net + stumbleGain + refund, refund, changedBy }, effects: next };
 }

@@ -15,7 +15,7 @@ const DEVICES = [
 ] as const;
 
 const SHOTS = fileURLToPath(new URL('../../../docs/screenshots/cardlab/', import.meta.url));
-const INK = 'rgb(26, 22, 38)';
+const INK = 'rgb(25, 21, 38)'; // the palette's #191526
 
 async function ready(page: Page) {
   await page.waitForFunction(() => window.__cardlab?.ready === true);

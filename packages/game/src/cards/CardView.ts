@@ -9,13 +9,14 @@
 //   ├─ shadow (Image, ink silhouette, offset down-right; grows as the card lifts)
 //   └─ inner  (Container: lift, flip scale, squash)
 //      ├─ back (Image)
-//      └─ face (Image)
+//      ├─ face (Image)
+//      └─ win  (Image, the G3 winning outline; shown by winPop until the card is parked)
 import Phaser from 'phaser';
 import type { Card } from '@railbird/core/src/cards';
 import { cardFeel } from './cardFeel.config';
 import { createMotion, motionAtRest, placeMotion, stepMotion, type CardMotion } from './cardMotion';
 import type { Spring } from './CardSpring';
-import { BACK_KEY, faceKey, SHADOW_KEY } from './textures';
+import { BACK_KEY, faceKey, FOLDED_BACK_KEY, foldedFaceKey, SHADOW_KEY, WIN_KEY } from './textures';
 import type { Point } from '../view/scaling';
 
 const DEG = Math.PI / 180;
@@ -47,6 +48,8 @@ export class CardView extends Phaser.GameObjects.Container {
   private readonly inner: Phaser.GameObjects.Container;
   private readonly back: Phaser.GameObjects.Image;
   private readonly face: Phaser.GameObjects.Image;
+  private readonly win: Phaser.GameObjects.Image;
+  private isFolded = false;
   /** Position springs and velocity tilt (pure; see cardMotion.ts). */
   private readonly motion: CardMotion;
   private get sx(): Spring {
@@ -85,7 +88,8 @@ export class CardView extends Phaser.GameObjects.Container {
     this.shadow = scene.add.image(cardFeel.shadow.x, cardFeel.shadow.y, SHADOW_KEY).setAlpha(cardFeel.shadow.alpha);
     this.back = scene.add.image(0, 0, BACK_KEY);
     this.face = scene.add.image(0, 0, faceKey(card)).setVisible(false);
-    this.inner = scene.add.container(0, 0, [this.back, this.face]);
+    this.win = scene.add.image(0, 0, WIN_KEY).setVisible(false);
+    this.inner = scene.add.container(0, 0, [this.back, this.face, this.win]);
     this.add([this.shadow, this.inner]);
     this.setVisible(false);
     scene.add.existing(this);
@@ -93,7 +97,14 @@ export class CardView extends Phaser.GameObjects.Container {
 
   setCard(card: Card): void {
     this.card = card;
-    this.face.setTexture(faceKey(card));
+    this.face.setTexture(this.isFolded ? foldedFaceKey(card) : faceKey(card));
+  }
+
+  /** Face and back in their folded (G3: darker, cooler) or normal art. */
+  private showFolded(folded: boolean): void {
+    this.isFolded = folded;
+    this.face.setTexture(folded ? foldedFaceKey(this.card) : faceKey(this.card));
+    this.back.setTexture(folded ? FOLDED_BACK_KEY : BACK_KEY);
   }
 
   private showFace(up: boolean): void {
@@ -113,6 +124,8 @@ export class CardView extends Phaser.GameObjects.Container {
     this.dealing = false;
     this.hoverTween = undefined;
     this.mode = 'hidden';
+    this.win.setVisible(false);
+    this.showFolded(false);
     this.showFace(false);
     this.setVisible(false);
     placeMotion(this.motion, at.x, at.y);
@@ -263,6 +276,9 @@ export class CardView extends Phaser.GameObjects.Container {
 
   winPop(delayMs: number, rng: () => number): void {
     const { scale, durationMs, rotDeg } = cardFeel.winPop;
+    this.scene.time.delayedCall(delayMs, () => {
+      if (this.mode !== 'hidden') this.win.setVisible(true);
+    });
     // Explicit `from` values: a yoyo returns to its start value, so a pop that starts mid-pop
     // must still end at pop 1 and popRot 0.
     this.scene.tweens.add({ targets: this.fx, pop: { from: 1, to: scale }, duration: durationMs, delay: delayMs, yoyo: true, ease: 'Quad.easeOut' });
@@ -276,13 +292,15 @@ export class CardView extends Phaser.GameObjects.Container {
     });
   }
 
-  /** Placeholder fold until dissolve.frag exists: float up and fade. */
+  /** Fold: the card turns to its G3 folded art (darker, cooler) and lifts a little; its shadow fades. */
   fold(): void {
+    this.win.setVisible(false);
+    this.showFolded(true);
     this.scene.tweens.add({ targets: this.fx, fold: 1, duration: cardFeel.fold.durationMs, ease: 'Quad.easeIn' });
   }
 
   get folded(): boolean {
-    return this.fx.fold > 0;
+    return this.isFolded;
   }
 
   busy(): boolean {
@@ -320,7 +338,6 @@ export class CardView extends Phaser.GameObjects.Container {
     const scaleY = squashY * grow * pop * Math.cos(ay) * (1 - (1 - h.squashY) * Math.abs(this.pointer.y) * hover);
     this.inner.setPosition(0, lift);
     this.inner.setScale(scaleX, scaleY);
-    this.inner.setAlpha(1 - fold);
 
     const shadowGrow = h.shadowPx * hover - flipLift;
     this.shadow.setPosition(

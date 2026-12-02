@@ -1,4 +1,35 @@
 {
   "$schema": "./manifest.schema.json",
-  "assets": {}
+  "assets": {
+    "packages/game/public/icons/icon-192.png": {
+      "source": "Drawn in code by packages/game/scripts/placeholder-icon.mjs (placeholder until G16)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": false,
+      "kind": "image",
+      "native": {
+        "w": 192,
+        "h": 192
+      }
+    },
+    "packages/game/public/icons/icon-512.png": {
+      "source": "Drawn in code by packages/game/scripts/placeholder-icon.mjs (placeholder until G16)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": false,
+      "kind": "image",
+      "native": {
+        "w": 512,
+        "h": 512
+      }
+    },
+    "packages/game/public/icons/apple-touch-icon.png": {
+      "source": "Drawn in code by packages/game/scripts/placeholder-icon.mjs (placeholder until G16)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": false,
+      "kind": "image",
+      "native": {
+        "w": 180,
+        "h": 180
+      }
+    }
+  }
 }

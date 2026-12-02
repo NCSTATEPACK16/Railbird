@@ -1,0 +1,39 @@
+RAILBIRD STYLE BLOCK — apply to everything below.
+Use the attached images as the style reference. Match their palette, outline
+weight, shading and mood.
+
+Look: a cozy late-night card room in detailed pixel art, in the spirit of
+mid-1990s hand-drawn computer game art: expressive faces, careful hand-placed
+shading, warm nostalgic light. Warm lamp light pooling on green felt, dark
+polished wood, patterned navy carpet in shadow. Cozy and inviting, never neon
+or sleazy.
+
+Pixel rules: true pixel art on a uniform grid. Every art pixel is a crisp
+square block of the same size. No anti-aliasing, no gradients, no blur, no
+painterly texture, no noise, no glow halos. Dithering only in small
+deliberate patterns. Characters and props get a 1-pixel dark outline in
+#1a1626 (it may lighten to a dark local color on lit edges).
+
+Palette: about 32 colors built around felt green #1f6b45, rail wood #5a3825,
+warm light #ffcf7a, accent magenta #d6337a, ink #1a1626, carpet navy #1b2340
+and burgundy #6e2030, plus neutrals and a range of skin tones.
+
+Lighting: one warm key light from above-left. Shadows are cool and dark, not
+black.
+
+Background: solid flat #00FF00 with nothing else on it (no floor, no cast
+shadow, no vignette), unless the task says otherwise.
+
+Never include: text, letters, numbers, labels, watermarks, signatures, logos,
+real casino names or buildings, real people, or any character from an
+existing game, film or comic.
+
+TASK — G11 FLOOR BACKDROP: MONACO
+960×360 art pixels at 2×2 blocks (1920×720), same camera as the attached mock
+frame. Full scene, so ignore the flat-background rule. Draw only the room
+behind the table: the upper third is the detailed part. Fill the area where
+the table sits with flat dark ink #1a1626, because the table layers cover it.
+No signs, no readable text, no recognizable real buildings or casino
+interiors.
+Room: marble columns, gilded mirrors, a crystal chandelier, tall arched windows
+over a harbor with yacht lights. Cream, gold and deep night blue.

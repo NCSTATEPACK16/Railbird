@@ -1,0 +1,48 @@
+RAILBIRD STYLE BLOCK — apply to everything below.
+Use the attached images as the style reference. Match their palette, outline
+weight, shading and mood.
+
+Look: a cozy late-night card room in detailed pixel art, in the spirit of
+mid-1990s hand-drawn computer game art: expressive faces, careful hand-placed
+shading, warm nostalgic light. Warm lamp light pooling on green felt, dark
+polished wood, patterned navy carpet in shadow. Cozy and inviting, never neon
+or sleazy.
+
+Pixel rules: true pixel art on a uniform grid. Every art pixel is a crisp
+square block of the same size. No anti-aliasing, no gradients, no blur, no
+painterly texture, no noise, no glow halos. Dithering only in small
+deliberate patterns. Characters and props get a 1-pixel dark outline in
+#1a1626 (it may lighten to a dark local color on lit edges).
+
+Palette: about 32 colors built around felt green #1f6b45, rail wood #5a3825,
+warm light #ffcf7a, accent magenta #d6337a, ink #1a1626, carpet navy #1b2340
+and burgundy #6e2030, plus neutrals and a range of skin tones.
+
+Lighting: one warm key light from above-left. Shadows are cool and dark, not
+black.
+
+Background: solid flat #00FF00 with nothing else on it (no floor, no cast
+shadow, no vignette), unless the task says otherwise.
+
+Never include: text, letters, numbers, labels, watermarks, signatures, logos,
+real casino names or buildings, real people, or any character from an
+existing game, film or comic.
+
+TASK — G12 UI KIT
+A UI sprite sheet, each art pixel a 4×4 block, items separated by gaps. Style:
+modern and clean, drawn in pixels: flat fills, 1-pixel borders, a soft 1-pixel
+inner highlight, one accent color (magenta). All labels left blank.
+1. Primary pill button, 96×32, in three states: normal, pressed (shifted down
+   1 pixel, darker), disabled (gray).
+2. Secondary button, same size: dark fill, warm border, same three states.
+3. A panel as a 32×32 nine-slice (dark ink fill, thin warm border, rounded
+   corners), also shown once assembled at 128×88.
+4. A heat bar frame, 160×12, with an empty interior, plus a 4-frame flame
+   sprite at 12×12.
+5. A toggle switch, off and on.
+6. A chip-counter frame, 96×20.
+7. A speech bubble for the coach as a nine-slice, with a tail pointing
+   down-right.
+8. A paper receipt slip as a nine-slice with a torn bottom edge.
+9. Icons at 20×20: settings gear, sound on, sound off, light bulb (hint), eye
+   (X-ray view), share, back arrow, info, menu (three stacked bars).

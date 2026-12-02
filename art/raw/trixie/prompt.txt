@@ -1,0 +1,43 @@
+RAILBIRD STYLE BLOCK — apply to everything below.
+Use the attached images as the style reference. Match their palette, outline
+weight, shading and mood.
+
+Look: a cozy late-night card room in detailed pixel art, in the spirit of
+mid-1990s hand-drawn computer game art: expressive faces, careful hand-placed
+shading, warm nostalgic light. Warm lamp light pooling on green felt, dark
+polished wood, patterned navy carpet in shadow. Cozy and inviting, never neon
+or sleazy.
+
+Pixel rules: true pixel art on a uniform grid. Every art pixel is a crisp
+square block of the same size. No anti-aliasing, no gradients, no blur, no
+painterly texture, no noise, no glow halos. Dithering only in small
+deliberate patterns. Characters and props get a 1-pixel dark outline in
+#1a1626 (it may lighten to a dark local color on lit edges).
+
+Palette: about 32 colors built around felt green #1f6b45, rail wood #5a3825,
+warm light #ffcf7a, accent magenta #d6337a, ink #1a1626, carpet navy #1b2340
+and burgundy #6e2030, plus neutrals and a range of skin tones.
+
+Lighting: one warm key light from above-left. Shadows are cool and dark, not
+black.
+
+Background: solid flat #00FF00 with nothing else on it (no floor, no cast
+shadow, no vignette), unless the task says otherwise.
+
+Never include: text, letters, numbers, labels, watermarks, signatures, logos,
+real casino names or buildings, real people, or any character from an
+existing game, film or comic.
+
+TASK — G9C TRIPS TRIXIE
+Trixie loves the side bet. Match the attached reference exactly: woman in her
+30s, big voluminous curly auburn hair, large gold hoop earrings, a
+leopard-print jacket over a dark red top. Playful, warm, theatrical.
+4 cells in a row, 96×96 art pixels each.
+Framing for every cell: head and torso, forearms resting on a rail edge that
+runs along the bottom of every cell. The head, the shoulders and the rail line
+sit in exactly the same position in every cell. Each art pixel is a 4×4 block.
+Cells are separated by flat #00FF00 gaps.
+(1) idle: chin resting on one hand, a sly playful smile. (2) action: tossing
+chips toward the table with both hands, delighted. (3) big hit: both hands up,
+laughing, eyes closed, a burst of sparkles made of solid pixels. (4) loss:
+dramatic pout, chewing a thumbnail, shoulders slumped.

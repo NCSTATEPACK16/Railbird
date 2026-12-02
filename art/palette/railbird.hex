@@ -1,0 +1,37 @@
+; Railbird game palette (P1 style lock, 2026-12-01). John chose the Warm Lamplight G0 probe.
+; Built with art:palette from art/style/style_sheet.png plus the Dolly, Frank, Trixie, Nora and
+; alternate-dealer sheets (each snapped to its pixel grid, chroma fringe keyed out), so the
+; characters' colours are in it. Hand edits: dropped 011a0d (JPEG chroma fringe); added
+; ffcf7a (lamp gold) and 5e8d59 (lamp-lit felt), which the characters had crowded out.
+; 31 colours. Edit by hand if a ramp has a gap; art:palette won't overwrite without --force.
+adb6c1
+cecdce
+ede9dd
+fefefe
+563226
+9a3926
+a25e4d
+ae8a81
+7a5945
+ad7e51
+ca795d
+e5a251
+e9d1ba
+f5ad7e
+fe8549
+ffcf7a
+5e8d59
+1e6e49
+197645
+124539
+416672
+6e9195
+2d3949
+356aaa
+191526
+322531
+42162a
+c62570
+3a1a1d
+564142
+692133

@@ -1,0 +1,49 @@
+RAILBIRD STYLE BLOCK — apply to everything below.
+Use the attached images as the style reference. Match their palette, outline
+weight, shading and mood.
+
+Look: a cozy late-night card room in detailed pixel art, in the spirit of
+mid-1990s hand-drawn computer game art: expressive faces, careful hand-placed
+shading, warm nostalgic light. Warm lamp light pooling on green felt, dark
+polished wood, patterned navy carpet in shadow. Cozy and inviting, never neon
+or sleazy.
+
+Pixel rules: true pixel art on a uniform grid. Every art pixel is a crisp
+square block of the same size. No anti-aliasing, no gradients, no blur, no
+painterly texture, no noise, no glow halos. Dithering only in small
+deliberate patterns. Characters and props get a 1-pixel dark outline in
+#1a1626 (it may lighten to a dark local color on lit edges).
+
+Palette: about 32 colors built around felt green #1f6b45, rail wood #5a3825,
+warm light #ffcf7a, accent magenta #d6337a, ink #1a1626, carpet navy #1b2340
+and burgundy #6e2030, plus neutrals and a range of skin tones.
+
+Lighting: one warm key light from above-left. Shadows are cool and dark, not
+black.
+
+Background: solid flat #00FF00 with nothing else on it (no floor, no cast
+shadow, no vignette), unless the task says otherwise.
+
+Never include: text, letters, numbers, labels, watermarks, signatures, logos,
+real casino names or buildings, real people, or any character from an
+existing game, film or comic.
+
+TASK — G7 ARTIE CHARACTER SHEET
+Artie is the game's coach: a retired card-room regular who sits at the rail
+and helps the player improve. Match the attached reference exactly: elderly,
+white hair, bushy white eyebrows, clean-shaven, olive-gray tweed flat cap,
+brown-and-tan plaid flannel shirt with rolled cuffs, olive knit sweater vest.
+A plain wooden cane hooks over the rail beside him. Warm, patient, wry.
+Sheet: 4 columns × 2 rows, each cell 96×96 art pixels.
+Framing for every cell: head and torso, forearms resting on a rail edge that
+runs along the bottom of every cell. The head, the shoulders and the rail line
+sit in exactly the same position in every cell. Each art pixel is a 4×4 block.
+Cells are separated by flat #00FF00 gaps.
+Row 1: (1) idle: both hands resting on the crook of his cane at rail height,
+eyes on the table, gentle smile. (2) idle: slow blink, shoulders one pixel
+lower. (3) advising: leaning in with a knowing grin, one finger raised.
+(4) advising: pointing down and to the right at the felt, grinning.
+Row 2: (5) approving nod, eyes closed, small smile. (6) thumbs up.
+(7) wincing: one hand pushing his cap up, rubbing his forehead, as if he just
+watched a hand misplayed — sympathetic, never angry. (8) shrug, wry
+half-smile.

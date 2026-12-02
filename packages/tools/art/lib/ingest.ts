@@ -237,6 +237,9 @@ function ingestAsset(asset: string, opts: IngestAllOptions, workDir: string): In
     const img = readImage(join(opts.rawDir, asset, file));
     const tolerance = opts.chromaTolerance !== undefined ? { chromaTolerance: opts.chromaTolerance } : {};
     const chroma = entry.chroma ?? DEFAULT_CHROMA;
+    if (entry.crop === 'rail' && opts.align) {
+      report.warnings.push(`${file}: --align ${opts.align} ignored: a rail sheet is always anchored on its rail`);
+    }
     const r: IngestResult = entry.crop === 'rail'
       ? { ...ingestRailSheet(img, { native: entry.native, chroma, palette: opts.palette, ...tolerance }), engine: 'rail' }
       : ingestImage(img, {

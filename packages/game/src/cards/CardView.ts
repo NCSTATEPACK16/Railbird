@@ -72,6 +72,8 @@ export class CardView extends Phaser.GameObjects.Container {
   private readonly sway: boolean;
   private age = 0;
   private hoverTween: Phaser.Tweens.Tween | undefined;
+  /** The pending winPop that shows the outline; park() and fold() cancel it so it can't land on a new deal. */
+  private winTimer: Phaser.Time.TimerEvent | undefined;
   /** Resolvers of deal/flip promises still in flight; park() settles them so no await hangs. */
   private readonly pending = new Set<() => void>();
 
@@ -124,7 +126,7 @@ export class CardView extends Phaser.GameObjects.Container {
     this.dealing = false;
     this.hoverTween = undefined;
     this.mode = 'hidden';
-    this.win.setVisible(false);
+    this.hideWin();
     this.showFolded(false);
     this.showFace(false);
     this.setVisible(false);
@@ -276,7 +278,9 @@ export class CardView extends Phaser.GameObjects.Container {
 
   winPop(delayMs: number, rng: () => number): void {
     const { scale, durationMs, rotDeg } = cardFeel.winPop;
-    this.scene.time.delayedCall(delayMs, () => {
+    this.winTimer?.remove();
+    this.winTimer = this.scene.time.delayedCall(delayMs, () => {
+      this.winTimer = undefined;
       if (this.mode !== 'hidden') this.win.setVisible(true);
     });
     // Explicit `from` values: a yoyo returns to its start value, so a pop that starts mid-pop
@@ -294,9 +298,15 @@ export class CardView extends Phaser.GameObjects.Container {
 
   /** Fold: the card turns to its G3 folded art (darker, cooler) and lifts a little; its shadow fades. */
   fold(): void {
-    this.win.setVisible(false);
+    this.hideWin();
     this.showFolded(true);
     this.scene.tweens.add({ targets: this.fx, fold: 1, duration: cardFeel.fold.durationMs, ease: 'Quad.easeIn' });
+  }
+
+  private hideWin(): void {
+    this.winTimer?.remove();
+    this.winTimer = undefined;
+    this.win.setVisible(false);
   }
 
   get folded(): boolean {

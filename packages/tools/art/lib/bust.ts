@@ -82,8 +82,8 @@ export function ownership(img: Image, cells: readonly RailCell[]): Int16Array {
 const median = (v: number[]): number => [...v].sort((a, b) => a - b)[Math.floor(v.length / 2)]!;
 
 /** Finds each felt panel along the bottom of a keyed sheet and the top of its rail, left to right. */
-export function findRailCells(img: Image, chroma: Chroma): RailCell[] {
-  const keyed = binarizeAlpha(keyChroma(img, chroma));
+export function findRailCells(img: Image, chroma: Chroma, chromaTolerance?: number): RailCell[] {
+  const keyed = binarizeAlpha(keyChroma(img, chroma, chromaTolerance));
   const { width: W, height: H } = keyed;
   const op = (x: number, y: number) => keyed.data[(y * W + x) * 4 + 3]! > 0;
   const fill = (y: number) => {
@@ -106,8 +106,9 @@ export function findRailCells(img: Image, chroma: Chroma): RailCell[] {
     if (o && s < 0) s = x;
     if (!o && s >= 0) { runs.push([s, x - 1]); s = -1; }
   }
-  const widest = Math.max(...runs.map(([a, b]) => b - a + 1));
+  const widest = Math.max(0, ...runs.map(([a, b]) => b - a + 1));
   const panels = runs.filter(([a, b]) => b - a + 1 >= Math.max(8, widest * 0.4));
+  if (panels.length === 0) throw new Error('no felt panel wide enough along the bottom of the sheet (is this a "rail" sheet?)');
 
   const gaps = panels.slice(1).map(([a], i) => a - panels[i]![1] - 1);
   const halfGap = gaps.length ? Math.floor(median(gaps) / 2) : 0;
@@ -167,7 +168,7 @@ export type RailSheetResult = { frames: Image[]; scale: number; cells: RailCell[
 export function ingestRailSheet(raw: Image, opts: RailSheetOptions): RailSheetResult {
   const { native } = opts;
   const warnings: string[] = [];
-  const cells = findRailCells(raw, opts.chroma);
+  const cells = findRailCells(raw, opts.chroma, opts.chromaTolerance);
   const keyed = defringe(binarizeAlpha(keyChroma(raw, opts.chroma, opts.chromaTolerance)), opts.chroma);
   const q = quantize(keyed, opts.palette);
   const W = q.width;

@@ -80,6 +80,22 @@ describe('findRailCells', () => {
     expect(cells[1]!.srcX0).toBe((cells[0]!.x1 + cells[1]!.x0 + 1) >> 1);
   });
 
+  it('keys with the chroma tolerance it is given (the same one the ingest samples with)', () => {
+    const sheet = render(railSheet([figure(20), figure(20), figure(20)]));
+    expect(findRailCells(sheet, '#00FF00', 100)).toHaveLength(3);
+    // A tolerance wide enough to key the felt too leaves nothing to stand on.
+    expect(() => findRailCells(sheet, '#00FF00', 450)).toThrow(/felt panel/);
+    expect(() => ingestRailSheet(sheet, { native: NATIVE, chroma: '#00FF00', palette, chromaTolerance: 450 })).toThrow(/felt panel/);
+  });
+
+  it('says so plainly when the felt band has no panel wide enough', () => {
+    const W = 120, H = 60;
+    const img = createImage(W, H, GREEN);
+    // A band of thin 3-px slivers: mostly opaque rows, but nothing panel-sized.
+    for (let y = 40; y < 56; y++) for (let x = 0; x < W; x++) if (x % 4 !== 3) setPx(img, x, y, FELT);
+    expect(() => findRailCells(img, '#00FF00')).toThrow(/no felt panel/);
+  });
+
   it('throws when there is no felt band to stand on', () => {
     const plain = upscale(figure(20), S, { background: GREEN, pad: 10 });
     expect(() => findRailCells(plain, '#00FF00')).toThrow(/felt panel/);
@@ -186,5 +202,23 @@ describe('art:ingest with "crop": "rail"', () => {
     figs.forEach((f, i) => expect(imagesEqual(readImage(join(cleanDir, 'dolly', `dolly_0${i + 1}.png`)), expected(f))).toBe(true));
     expect(report).toMatchObject({ asset: 'dolly', frames: 3, warnings: [] });
     expect(report!.details[0]).toMatchObject({ engine: 'rail', scale: S, frames: 3 });
+  });
+
+  it('warns that --align does nothing on a rail sheet (it is always anchored on the rail)', () => {
+    const root = tempDir();
+    const rawDir = join(root, 'raw'), cleanDir = join(root, 'clean');
+    mkdirSync(join(rawDir, 'dolly'), { recursive: true });
+    writePng(join(rawDir, 'dolly', 'dolly.png'), render(railSheet([figure(20)])));
+    const [report] = ingestAll({
+      rawDir, cleanDir, palette, align: 'center', engine: () => { throw new Error('no grid engine on a rail sheet'); },
+      manifest: {
+        assets: {
+          'packages/game/public/assets/dolly.png': {
+            source: 'test', license: 'LicenseRef-Railbird-ARR', ai_generated: true, native: NATIVE, frames: 1, crop: 'rail',
+          },
+        },
+      },
+    });
+    expect(report!.warnings.join('\n')).toMatch(/--align .*ignored/);
   });
 });

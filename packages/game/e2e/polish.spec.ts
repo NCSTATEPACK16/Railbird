@@ -6,7 +6,12 @@ import { CHOICE, coachState, expectTouchTargets, idle, labels, playByTheBook, ta
 
 const SHOTS = fileURLToPath(new URL('../../../docs/screenshots/polish/', import.meta.url));
 
-const onScene = (page: Page, scene: string) => page.waitForFunction((s) => window.__menu?.ready === true && window.__menu.scene === s, scene);
+/** Two frames: Phaser hit-tests a newly built button only from the next update, so a tap must not land in the same frame. */
+const frames = (page: Page) => page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
+const onScene = async (page: Page, scene: string) => {
+  await page.waitForFunction((s) => window.__menu?.ready === true && window.__menu.scene === s, scene);
+  await frames(page);
+};
 const onMode = (page: Page, mode: string) =>
   page.waitForFunction((m) => window.__coach?.ready === true && window.__coach.state().mode === m, mode);
 const menuState = (page: Page) => page.evaluate(() => window.__menu!.state());
@@ -96,6 +101,7 @@ test('settings persist across a reload; reset asks first', async ({ page }) => {
 
   await tap(page, 'RESET', '__menu');
   expect(await labels(page, '__menu')).toEqual(['ERASE', 'KEEP']);
+  await frames(page);
   await page.screenshot({ path: `${SHOTS}05-reset-confirm.png` });
   await tap(page, 'KEEP', '__menu');
   expect(await labels(page, '__menu')).toContain('RESET');
@@ -150,7 +156,9 @@ test('chips and the best streak survive a reload; END shows the Results; reset e
   await tap(page, 'SETTINGS', '__menu');
   await onScene(page, 'Settings');
   await tap(page, 'RESET', '__menu');
+  await frames(page);
   await tap(page, 'ERASE', '__menu');
+  await frames(page);
   await tap(page, 'BACK', '__menu');
   await onScene(page, 'Title');
   expect((await menuState(page)).lines).toContain('PRACTICE CHIPS 1000   BEST STREAK 0');

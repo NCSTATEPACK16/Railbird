@@ -1,0 +1,43 @@
+RAILBIRD STYLE BLOCK — apply to everything below.
+Use the attached images as the style reference. Match their palette, outline
+weight, shading and mood.
+
+Look: a cozy late-night card room in detailed pixel art, in the spirit of
+mid-1990s hand-drawn computer game art: expressive faces, careful hand-placed
+shading, warm nostalgic light. Warm lamp light pooling on green felt, dark
+polished wood, patterned navy carpet in shadow. Cozy and inviting, never neon
+or sleazy.
+
+Pixel rules: true pixel art on a uniform grid. Every art pixel is a crisp
+square block of the same size. No anti-aliasing, no gradients, no blur, no
+painterly texture, no noise, no glow halos. Dithering only in small
+deliberate patterns. Characters and props get a 1-pixel dark outline in
+#1a1626 (it may lighten to a dark local color on lit edges).
+
+Palette: about 32 colors built around felt green #1f6b45, rail wood #5a3825,
+warm light #ffcf7a, accent magenta #d6337a, ink #1a1626, carpet navy #1b2340
+and burgundy #6e2030, plus neutrals and a range of skin tones.
+
+Lighting: one warm key light from above-left. Shadows are cool and dark, not
+black.
+
+Background: solid flat #00FF00 with nothing else on it (no floor, no cast
+shadow, no vignette), unless the task says otherwise.
+
+Never include: text, letters, numbers, labels, watermarks, signatures, logos,
+real casino names or buildings, real people, or any character from an
+existing game, film or comic.
+
+TASK — G3 CARD FACE AND SUIT PIPS
+Each art pixel is a 4×4 block. Draw, with gaps between them:
+(a) One blank card face, 52×72: off-white, a faint paper texture made of a few
+scattered dithered pixels, rounded corners, a 1-pixel ink border and a
+1-pixel inner line 3 pixels in from the edge.
+(b) The same face in a "winning" state: a 1-pixel magenta outline plus a
+second 1-pixel outline in warm gold outside it.
+(c) The same face in a "folded" state: every color shifted darker and cooler,
+about 60% brightness.
+(d) The four suit symbols — spade, heart, diamond, club — each at 15×15 and
+again at 9×9 art pixels. Hearts and diamonds in a warm red, spades and clubs
+in ink. Chunky, readable silhouettes.
+No letters or numbers anywhere: ranks are added in code.

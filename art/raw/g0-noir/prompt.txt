@@ -1,0 +1,54 @@
+RAILBIRD STYLE BLOCK — apply to everything below.
+Use the attached images as the style reference. Match their palette, outline
+weight, shading and mood.
+
+Look: the same card room at 3 a.m., in detailed pixel art in the spirit of
+mid-1990s hand-drawn computer game art. Low-key lighting: one hard warm lamp
+over the felt, everything else falling into deep blue-black shadow. Strong
+contrast, crisp rim light on faces and the rail edge, long soft shadows. Quiet,
+moody and still friendly: a place you want to stay, never seedy, never neon.
+
+Pixel rules: true pixel art on a uniform grid. Every art pixel is a crisp
+square block of the same size. No anti-aliasing, no gradients, no blur, no
+painterly texture, no noise, no glow halos. Dithering only in small
+deliberate patterns. Characters and props get a 1-pixel dark outline in
+#1a1626 (it may lighten to a dark local color on lit edges).
+
+Palette: about 32 colors, darker overall, built around felt green #1f6b45,
+rail wood #5a3825, warm light #ffcf7a, accent magenta #d6337a, ink #1a1626,
+carpet navy #1b2340 and burgundy #6e2030. Most of the range sits in cool
+navies and shadow tones; the warm light is reserved for the lamp pool and
+faces. Plus a range of skin tones.
+
+Lighting: one warm key light from above-left. Shadows are cool and dark, not
+black.
+
+Background: solid flat #00FF00 with nothing else on it (no floor, no cast
+shadow, no vignette), unless the task says otherwise.
+
+Never include: text, letters, numbers, labels, watermarks, signatures, logos,
+real casino names or buildings, real people, or any character from an
+existing game, film or comic.
+
+TASK — G0 STYLE SHEET
+One style-reference sheet for my pixel-art card game. 16:9 landscape, drawn on
+a 480×270 art-pixel grid where each art pixel is a 4×4 block (1920×1080
+image). Items in a tidy grid with clear background gaps:
+1. Top row: the full palette as 32 square swatches, 6×6 art pixels each.
+2. A playing-card front, 52×72 art pixels: blank (no rank, no suit, no corner
+   marks), off-white, 1-pixel ink border, rounded corners.
+3. A card back, same size, with a simple original geometric pattern in felt
+   green and warm gold.
+4. Three poker chips seen from above (20×20 each: red, black, magenta) and one
+   stack of five chips seen from the side (20×5 per chip).
+5. A 128×52 slice of the table: green felt with a soft pool of warm lamp
+   light, meeting a dark wooden rail with a padded leather armrest and a
+   bright highlight along its top edge.
+6. A 96×96 head-and-shoulders portrait of Artie, matching the attached
+   reference exactly: elderly man, white hair and bushy white eyebrows,
+   olive-gray tweed flat cap, brown plaid flannel shirt under an olive
+   sweater vest. Warm, kind, a little wry. Three-quarter view facing left.
+7. A modern UI sample on the same grid: one rounded button (96×32) with a
+   magenta fill and a 1-pixel light border, and one dark panel corner with a
+   thin warm border.
+Everything evenly lit from the top-left.

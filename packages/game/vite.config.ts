@@ -12,9 +12,10 @@ export default defineConfig({
   },
   plugins: [
     // Install as a web app: a manifest plus a service worker that precaches the whole built game, so it
-    // plays offline. Production builds only (no service worker in dev).
+    // plays offline. Production builds only (no service worker in dev). 'prompt' (not 'autoUpdate'): a new
+    // version waits until every tab is closed, so an open game never loses its hashed EV worker mid-session.
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt',
       injectRegister: 'script',
       devOptions: { enabled: false },
       includeAssets: ['icons/apple-touch-icon.png'],

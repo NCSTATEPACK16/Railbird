@@ -349,6 +349,7 @@ export class CoachTableScene extends Phaser.Scene {
     right(this.hud.chips, this.chipsText(), a.top - 2);
     right(this.hud.hand, this.handText(), a.top + 9);
     right(this.hud.mode, this.modeTitle(), a.top + 20);
+    this.drawTourBox();
   }
 
   protected chipsText(): string {
@@ -600,15 +601,20 @@ export class CoachTableScene extends Phaser.Scene {
 
   protected showTourStep(step: number): void {
     this.tourStep = step;
-    const t = TOUR_STEPS[step]!;
+    this.say(TOUR_STEPS[step]!.text, 'advise');
+    this.refresh(); // refresh → layoutHud → drawTourBox
+  }
+
+  /** The highlight follows the HUD's safe-area anchors, so it is redrawn with every HUD layout. */
+  protected drawTourBox(): void {
+    if (this.tourStep === null) return;
+    const t = TOUR_STEPS[this.tourStep]!;
     const insets = (this.registry.get('insets') as Insets | undefined) ?? { left: 0, right: 0, top: 0, bottom: 0 };
     const r = tourRect(t.target, SPOTS, hudAnchors(safeRect(this.view(), insets), SPOTS));
     this.tourBox ??= this.add.graphics().setDepth(10);
     this.tourBox.clear().lineStyle(2, Phaser.Display.Color.HexStringToColor(PALETTE.warm).color, 1).strokeRect(r.x, r.y, r.w, r.h);
     this.tourGhost ??= new PixelText(this, 0, 0, 'coach-tour-ghost', 10).setDepth(10).setText('ASK ARTIE');
     this.tourGhost.setPosition(r.x + 3 + 18, r.y + 3 + 10).setVisible(t.target === 'ask');
-    this.say(t.text, 'advise');
-    this.refresh();
   }
 
   protected endTour(): void {

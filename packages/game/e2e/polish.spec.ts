@@ -12,8 +12,10 @@ const onScene = async (page: Page, scene: string) => {
   await page.waitForFunction((s) => window.__menu?.ready === true && window.__menu.scene === s, scene);
   await frames(page);
 };
-const onMode = (page: Page, mode: string) =>
-  page.waitForFunction((m) => window.__coach?.ready === true && window.__coach.state().mode === m, mode);
+const onMode = async (page: Page, mode: string) => {
+  await page.waitForFunction((m) => window.__coach?.ready === true && window.__coach.state().mode === m, mode);
+  await frames(page);
+};
 const menuState = (page: Page) => page.evaluate(() => window.__menu!.state());
 
 test.use({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 3, hasTouch: true, isMobile: true });
@@ -57,8 +59,10 @@ test('the Title is home: into every mode and back, with the tour once on the Coa
 
   await tap(page, 'HIGH-LIMIT CLIMB', '__menu');
   await page.waitForFunction(() => window.__shop?.ready === true);
+  await frames(page);
   await tap(page, 'MODES', '__shop');
   expect(await labels(page, '__shop')).toContain('TITLE');
+  await frames(page); // the shop column grew from 2 to 4 buttons: new ones take taps from the next frame
   await tap(page, 'TITLE', '__shop');
   await onScene(page, 'Title');
 

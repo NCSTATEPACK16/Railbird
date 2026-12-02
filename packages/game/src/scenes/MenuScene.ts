@@ -126,6 +126,10 @@ export abstract class MenuScene extends Phaser.Scene {
 
   // ---------------------------------------------------------------- buttons
 
+  /**
+   * Rebuilds the buttons. A brand-new button is hit-tested from the next frame on, so a tap in the same
+   * frame is dropped; screens that change labels often use relabel() instead.
+   */
   protected setButtons(defs: MenuDef[]): void {
     for (const b of this.buttons) b.destroy();
     this.defs = defs;

@@ -41,7 +41,8 @@ const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduc
 /** ?seed=N fixes the shoe; ?still (or reduced motion) turns idle sway off. Used by both scenes. */
 function labOptions(): LabOptions {
   const seed = Number.parseInt(query.get('seed') ?? '', 10);
-  return { seed: Number.isFinite(seed) ? seed : 20261130, still: prefersReducedMotion || query.has('still') };
+  // The tables take reduce motion from Settings (whose default follows the OS); CardLab keeps the OS flag.
+  return { seed: Number.isFinite(seed) ? seed : 20261130, still: query.has('still') };
 }
 
 const probe = document.createElement('div');
@@ -75,7 +76,7 @@ game.registry.set('insets', readInsets(probe));
 const options = labOptions();
 // The Coach Table is the game; ?scene=lab opens the S4 CardLab.
 if (query.get('scene') === 'lab') {
-  game.registry.set('labOptions', options);
+  game.registry.set('labOptions', { ...options, still: options.still || prefersReducedMotion });
   game.scene.add('CardLab', CardLabScene, true);
 } else {
   // Without ?seed each visit gets a fresh shoe.

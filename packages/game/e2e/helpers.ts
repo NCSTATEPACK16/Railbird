@@ -2,7 +2,7 @@
 import { expect, type Page } from '@playwright/test';
 import '../src/testHooks';
 
-export type Hook = '__coach' | '__shop';
+export type Hook = '__coach' | '__shop' | '__menu';
 
 export async function idle(page: Page) {
   await expect.poll(() => page.evaluate(() => window.__coach!.busy()), { timeout: 15000 }).toBe(false);
@@ -13,8 +13,12 @@ export const shopState = (page: Page) => page.evaluate(() => window.__shop!.stat
 export const labels = (page: Page, hook: Hook = '__coach') =>
   page.evaluate((h) => window[h]!.buttons().map((b) => b.label), hook);
 
-/** Taps the middle of an on-screen button. */
+/**
+ * Taps the middle of an on-screen button. It waits two frames first: a button built this frame (a column
+ * that grew or shrank) is hit-tested by Phaser only from the next update.
+ */
 export async function tap(page: Page, label: string, hook: Hook = '__coach', touch = true) {
+  await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
   const p = await page.evaluate(
     ([label, h]) => {
       const c = window[h as Hook]!;

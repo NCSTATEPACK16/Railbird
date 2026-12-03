@@ -1,6 +1,7 @@
 // Daily Heat Check (PLAN §9 S6, brief §6): the Coach Table's hand flow, dealt from today's 20-hand
 // shoe, with heat on correct decisions and a shareable result card at the end. No Ask Artie, no Trips.
 import Phaser from 'phaser';
+import { emitSfx } from '../audio/bus';
 import type { Settlement } from '@railbird/core';
 import { textWidth } from '../cards/glyphs';
 import { addPixelTexture } from '../cards/textures';
@@ -97,6 +98,7 @@ export class HeatCheckScene extends CoachTableScene {
   protected override onCall(call: CallResult): void {
     const { heat, change } = applyCall(this.heat, call.verdict);
     this.heat = heat;
+    emitSfx({ type: 'heat', change });
     const pose = call.close ? 'advise' : call.verdict === 'right' ? 'nod' : 'wince';
     this.say(heatLine(call, change, multiplier(heat)), pose);
   }
@@ -120,12 +122,14 @@ export class HeatCheckScene extends CoachTableScene {
       return [
         { label: 'SHARE', primary: true, act: () => this.share() },
         { label: 'COACH TABLE', primary: false, act: () => this.scene.start('CoachTable') },
+        { label: 'TITLE', primary: false, act: () => this.scene.start('Title') },
       ];
     }
     if (canStartHand(this.session)) {
       return [
         { label: this.session.handNo === 0 ? 'DEAL' : 'NEXT HAND', primary: true, act: () => void this.deal() },
         { label: 'COACH TABLE', primary: false, act: () => this.scene.start('CoachTable') },
+        { label: 'TITLE', primary: false, act: () => this.scene.start('Title') },
       ];
     }
     return [];

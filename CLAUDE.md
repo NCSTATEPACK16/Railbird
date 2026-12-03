@@ -16,6 +16,7 @@ It ships as a free web game (Phaser 4 + Vite), then as an iOS app (Capacitor 8).
 5. `packages/core` has no Phaser, DOM or Capacitor imports. Its tsconfig has no DOM lib.
 6. Clean-room originals only. No code from Balatro or its recreations, and no GPL/AGPL code.
    - Dependency licenses: MIT, BSD, Apache-2.0, ISC, Zlib, 0BSD. Fonts may also be OFL-1.1.
+   - Dev-only build tooling may also be BlueOak-1.0.0 or CC-BY-4.0. Nothing under those licenses may ship in the game bundle; `pnpm guardrails` checks production packages only.
    - Every shipped asset needs an entry in `art/manifest.json`.
 
 ## Layout

@@ -65,18 +65,21 @@ test.describe("Regulars' Pit (iPhone 13/14)", () => {
     await page.screenshot({ path: `${SHOTS}04-after-watch.png` });
   });
 
-  test('MODES switches between the Pit, the Coach Table and back', async ({ page }) => {
+  test('MODES switches between the Pit, the Title, the Coach Table and back', async ({ page }) => {
     await page.goto(PIT);
     await ready(page);
     await tap(page, 'MODES');
-    expect(await labels(page)).toEqual(['COACH TABLE', 'HEAT CHECK', 'CLIMB', 'BACK']);
+    expect(await labels(page)).toEqual(['TITLE', 'HEAT CHECK', 'CLIMB', 'BACK']);
     expect((await coachState(page)).menu).toBe(true);
     await expectTouchTargets(page);
     await page.screenshot({ path: `${SHOTS}05-modes.png` });
     await tap(page, 'BACK');
     expect(await labels(page)).toEqual(['DEAL', 'TRIPS: OFF', 'WATCH 25', 'MODES']);
+    // Away from the Coach Table, TITLE takes its slot; the Coach Table is one tap from the Title.
     await tap(page, 'MODES');
-    await tap(page, 'COACH TABLE');
+    await tap(page, 'TITLE');
+    await page.waitForFunction(() => window.__menu?.scene === 'Title');
+    await tap(page, 'COACH TABLE', '__menu');
     await ready(page, 'coach');
     await tap(page, 'MODES');
     expect(await labels(page)).toEqual(['HEAT CHECK', "REGULARS' PIT", 'CLIMB', 'BACK']);

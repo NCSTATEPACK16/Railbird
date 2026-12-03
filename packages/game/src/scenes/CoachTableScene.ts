@@ -49,6 +49,12 @@ import type { ButtonSlot } from '../view/buttons';
 import { bubbleRect, bustRect, coachButtons, hudAnchors } from '../view/coachLayout';
 import { safeRect, type Insets, type View } from '../view/scaling';
 import { cardRestPositions, shoePoint, SPOTS, type Point, type SpotName } from '../view/spots';
+import { emitSfx } from '../audio/bus';
+import { emptyLog, fillCost, logCall, logHand, summarize, type SessionLog } from '../coach/summary';
+import { TOUR_STEPS, tourLabels, tourRect } from '../coach/tour';
+import { loadProfile, saveProfile } from '../save/profile';
+import { motionSpeed } from '../save/settings';
+import { appSettings, appStore } from './app';
 
 export interface CoachOptions {
   seed: number;
@@ -118,6 +124,14 @@ export class CoachTableScene extends Phaser.Scene {
     mode: PixelText;
   };
   protected readonly rng = Math.random;
+  /** Every call and settled hand this session, for the Results screen. */
+  protected log: SessionLog = emptyLog();
+  /** Settings → deal speed and reduce motion: tweens, timers and card springs run this much faster. */
+  protected speed = 1;
+  /** The first-run tour step showing, or null. */
+  protected tourStep: number | null = null;
+  protected tourBox: Phaser.GameObjects.Graphics | null = null;
+  protected tourGhost: PixelText | null = null;
 
   constructor(key = 'CoachTable') {
     super(key);
@@ -163,7 +177,15 @@ export class CoachTableScene extends Phaser.Scene {
   }
 
   protected initialSession(): Session {
-    return newSession({ seed: this.opts.seed });
+    if (!this.keepsProgress()) return newSession({ seed: this.opts.seed });
+    // Save/resume: the practice chips and best streak from the last settled hand.
+    const p = loadProfile(appStore(this));
+    return { ...newSession({ seed: this.opts.seed, chips: p.chips }), best: p.bestStreak };
+  }
+
+  /** Only the Coach Table itself saves chips and streaks; the other modes are per run or per shoe. */
+  protected keepsProgress(): boolean {
+    return this.scene.key === 'CoachTable';
   }
 
   protected welcomeLine(): string {
@@ -211,6 +233,15 @@ export class CoachTableScene extends Phaser.Scene {
 
   create(): void {
     this.opts = this.options();
+    const settings = appSettings(this);
+    this.speed = motionSpeed(settings);
+    this.tweens.timeScale = this.speed;
+    this.time.timeScale = this.speed;
+    this.log = emptyLog();
+    // A restarted scene reuses this object; the old tour objects were destroyed with the old display list.
+    this.tourStep = null;
+    this.tourBox = null;
+    this.tourGhost = null;
     this.session = this.initialSession();
     this.trips = false;
     this.busyFlow = false;
@@ -224,6 +255,7 @@ export class CoachTableScene extends Phaser.Scene {
     this.ev = new EvClient((res) => {
       this.evAnswered = res.id;
       if (res.ev) this.session = setEv(this.session, res.id, res.ev);
+      if (res.ev) this.log = fillCost(this.log, res.id, res.ev);
       if (res.id === this.evWait) {
         this.evWait = null;
         this.busyFlow = false;
@@ -252,7 +284,7 @@ export class CoachTableScene extends Phaser.Scene {
 
     const rest = cardRestPositions(SPOTS);
     const homes = [rest.player[0]!, rest.dealer[0]!, rest.player[1]!, rest.dealer[1]!, ...rest.board];
-    this.cards = homes.map((p) => new CardView(this, 0, p, { sway: !this.opts.still, rng: this.rng }));
+    this.cards = homes.map((p) => new CardView(this, 0, p, { sway: !this.opts.still && !settings.reduceMotion, rng: this.rng }));
     const shoe = shoePoint(SPOTS);
     for (const c of this.cards) c.park(shoe);
 
@@ -274,6 +306,7 @@ export class CoachTableScene extends Phaser.Scene {
     this.say(this.welcomeLine(), 'idle');
     this.refresh();
     this.installHooks();
+    this.maybeStartTour();
   }
 
   protected installHooks(): void {
@@ -334,6 +367,7 @@ export class CoachTableScene extends Phaser.Scene {
     right(this.hud.chips, this.chipsText(), a.top - 2);
     right(this.hud.hand, this.handText(), a.top + 9);
     right(this.hud.mode, this.modeTitle(), a.top + 20);
+    this.drawTourBox();
   }
 
   protected chipsText(): string {
@@ -397,6 +431,7 @@ export class CoachTableScene extends Phaser.Scene {
   }
 
   protected buttonDefs(): ButtonDef[] {
+    if (this.tourStep !== null) return this.tourDefs(this.tourStep);
     if (this.menuOpen) return this.menuDefs();
     const s = this.session;
     const d = decision(s);
@@ -412,7 +447,9 @@ export class CoachTableScene extends Phaser.Scene {
       return [
         { label: s.handNo === 0 ? 'DEAL' : 'NEXT HAND', primary: true, act: () => void this.deal() },
         { label: this.trips ? 'TRIPS: ON' : 'TRIPS: OFF', primary: false, act: () => this.toggleTrips() },
-        { label: 'HEAT CHECK', primary: false, act: () => this.scene.start('HeatCheck') },
+        s.handNo === 0
+          ? { label: 'TITLE', primary: false, act: () => this.scene.start('Title') }
+          : { label: 'END', primary: false, act: () => this.endSession() },
         this.modesButton(),
       ];
     }
@@ -468,12 +505,14 @@ export class CoachTableScene extends Phaser.Scene {
     this.say(this.session.toppedUp ? MISC.topUp : MISC.dealing, this.session.toppedUp ? 'nod' : 'idle');
     this.setDealerPose('deal');
     this.showStacks();
+    emitSfx({ type: 'chips', count: this.trips ? 3 : 2 });
     this.refresh();
 
     const deal = this.session.hand!.deal;
     const order = [deal.player[0], deal.dealer[0], deal.player[1], deal.dealer[1], ...deal.board];
     const shoe = shoePoint(SPOTS);
     const { staggerMs } = cardFeel.deal;
+    emitSfx({ type: 'deal', count: this.cards.length, staggerMs: staggerMs / this.speed });
     await Promise.all(
       this.cards.map((c, i) => {
         c.setCard(order[i]!);
@@ -481,6 +520,7 @@ export class CoachTableScene extends Phaser.Scene {
         return c.deal(shoe, c.rest, i * staggerMs);
       }),
     );
+    this.flipSound(2);
     await Promise.all([this.cards[0]!.flip(0), this.cards[2]!.flip(cardFeel.winPop.staggerMs)]);
     this.setDealerPose('idle');
     this.toDecisionOrEnd();
@@ -497,7 +537,11 @@ export class CoachTableScene extends Phaser.Scene {
   protected async choose(choice: Choice): Promise<void> {
     if (this.busyFlow || !decision(this.session)) return;
     this.busyFlow = true;
+    const ev = this.session.ev;
     const call = this.applyChoice(choice);
+    this.log = logCall(this.log, call, ev, this.session.streak);
+    const chips = { bet4x: 4, bet2x: 2, bet1x: 1, check: 0, fold: 0 }[choice];
+    if (chips) emitSfx({ type: 'chips', count: chips });
     this.lastCall = call;
     this.onCall(call);
     if (choice === 'fold') for (const c of [this.cards[0]!, this.cards[2]!]) c.fold();
@@ -509,6 +553,7 @@ export class CoachTableScene extends Phaser.Scene {
       if (this.session.hand.phase === 'SHOWDOWN') {
         await this.wait(200);
         this.setDealerPose('flip');
+        this.flipSound(2);
         await Promise.all([this.cards[1]!.flip(0), this.cards[3]!.flip(cardFeel.winPop.staggerMs)]);
         this.setDealerPose('idle');
         await this.wait(250);
@@ -527,6 +572,7 @@ export class CoachTableScene extends Phaser.Scene {
     const toFlip = this.cards.slice(4, 4 + shown).filter((c) => !c.faceUp);
     if (!toFlip.length) return;
     this.setDealerPose('flip');
+    this.flipSound(toFlip.length);
     await Promise.all(toFlip.map((c, i) => c.flip(i * cardFeel.winPop.staggerMs)));
     this.setDealerPose('idle');
     await this.wait(200);
@@ -547,9 +593,75 @@ export class CoachTableScene extends Phaser.Scene {
       }
       this.ev.request({ id: d.id, street: d.street, hole: d.hole, board: d.board });
     } else if (hand?.phase === 'SETTLE') {
+      this.afterSettle(hand.settlement);
       this.onSettled(hand.settlement);
     }
     this.busyFlow = false;
+    this.refresh();
+  }
+
+  protected flipSound(count: number): void {
+    emitSfx({ type: 'flip', count, staggerMs: cardFeel.winPop.staggerMs / this.speed });
+  }
+
+  /** Every table: the result sting and the session log. The Coach Table also saves chips and the best streak. */
+  protected afterSettle(st: Settlement): void {
+    emitSfx({ type: 'result', outcome: st.outcome, category: st.playerCategory, net: st.net });
+    this.log = logHand(this.log, st.net);
+    if (!this.keepsProgress()) return;
+    const store = appStore(this);
+    const p = loadProfile(store);
+    saveProfile(store, { ...p, chips: this.session.bank, bestStreak: Math.max(p.bestStreak, this.session.best) });
+  }
+
+  /** END: the Results screen for this session. */
+  protected endSession(): void {
+    this.scene.start('Results', { summary: summarize(this.log), chips: this.session.bank });
+  }
+
+  // ---------------------------------------------------------------- first-run tour
+
+  protected maybeStartTour(): void {
+    if (!this.keepsProgress()) return;
+    const requested = this.registry.get('tourRequested') === true;
+    this.registry.set('tourRequested', false);
+    const allowed = this.registry.get('tourAllowed') !== false;
+    if (requested || (allowed && !loadProfile(appStore(this)).tourSeen)) this.showTourStep(0);
+  }
+
+  protected tourDefs(step: number): ButtonDef[] {
+    return tourLabels(step).map((label) => ({
+      label,
+      primary: label !== 'SKIP',
+      act: label === 'NEXT' ? () => this.showTourStep(step + 1) : () => this.endTour(),
+    }));
+  }
+
+  protected showTourStep(step: number): void {
+    this.tourStep = step;
+    this.say(TOUR_STEPS[step]!.text, 'advise');
+    this.refresh(); // refresh → layoutHud → drawTourBox
+  }
+
+  /** The highlight follows the HUD's safe-area anchors, so it is redrawn with every HUD layout. */
+  protected drawTourBox(): void {
+    if (this.tourStep === null) return;
+    const t = TOUR_STEPS[this.tourStep]!;
+    const insets = (this.registry.get('insets') as Insets | undefined) ?? { left: 0, right: 0, top: 0, bottom: 0 };
+    const r = tourRect(t.target, SPOTS, hudAnchors(safeRect(this.view(), insets), SPOTS));
+    this.tourBox ??= this.add.graphics().setDepth(10);
+    this.tourBox.clear().lineStyle(2, Phaser.Display.Color.HexStringToColor(PALETTE.warm).color, 1).strokeRect(r.x, r.y, r.w, r.h);
+    this.tourGhost ??= new PixelText(this, 0, 0, 'coach-tour-ghost', 10).setDepth(10).setText('ASK ARTIE');
+    this.tourGhost.setPosition(r.x + 3 + 18, r.y + 3 + 10).setVisible(t.target === 'ask');
+  }
+
+  protected endTour(): void {
+    this.tourStep = null;
+    this.tourBox?.clear();
+    this.tourGhost?.setVisible(false);
+    const store = appStore(this);
+    saveProfile(store, { ...loadProfile(store), tourSeen: true });
+    this.say(this.welcomeLine(), 'idle');
     this.refresh();
   }
 
@@ -631,6 +743,7 @@ export class CoachTableScene extends Phaser.Scene {
     return {
       mode: 'coach',
       menu: this.menuOpen,
+      tour: this.tourStep,
       phase: s.hand?.phase ?? null,
       handNo: s.handNo,
       chips: s.bank,
@@ -649,6 +762,6 @@ export class CoachTableScene extends Phaser.Scene {
   }
 
   update(_time: number, delta: number): void {
-    for (const c of this.cards) c.step(delta);
+    for (const c of this.cards) c.step(delta * this.speed);
   }
 }

@@ -3,6 +3,7 @@ import Phaser from 'phaser';
 import { addPixelTexture } from '../cards/textures';
 import { drawButton, type ButtonState } from './buttonArt';
 import type { ButtonSlot } from '../view/buttons';
+import { emitSfx } from '../audio/bus';
 
 export class PixelButton extends Phaser.GameObjects.Container {
   private readonly image: Phaser.GameObjects.Image;
@@ -35,7 +36,9 @@ export class PixelButton extends Phaser.GameObjects.Container {
       const fire = this.pressed;
       this.pressed = false;
       this.show('hover');
-      if (fire) onClick();
+      if (!fire) return;
+      emitSfx({ type: 'tap' });
+      onClick();
     });
     scene.add.existing(this);
   }

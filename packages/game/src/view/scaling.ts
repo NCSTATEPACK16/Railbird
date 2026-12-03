@@ -2,15 +2,18 @@
 //
 //   k      = largest integer with 640·k ≤ screenW and 360·k ≤ screenH   (device pixels)
 //   gameW  = min(960, floor(screenW / k));  gameH = 360
-//   canvas = gameW·k × 360·k, centred; letterbox the rest in ink #1a1626
+//   canvas = gameW·k × 360·k, centred; letterbox the rest in ink (the palette's #191526)
 //
 // World coordinates are the 960×360 table canvas of art/blender/spots.json. The camera shows
 // world x in [offX, offX + gameW), so the 640-wide core (x 160..800) is always visible.
 
+import { PALETTE } from '../art/palette';
+
 export const CORE_W = 640;
 export const CORE_H = 360;
 export const MAX_W = 960;
-export const INK = '#1a1626';
+/** The palette's ink (#191526), which PLAN §3's ink (1a1626) rounds to; see src/art/palette.ts. */
+export const INK = PALETTE.ink;
 
 export interface Point {
   x: number;

@@ -1,7 +1,7 @@
 // Phaser adapter: copy a pure PixelImage into a canvas texture (nearest-filtered via pixelArt).
 import type Phaser from 'phaser';
 import type { Card } from '@railbird/core/src/cards';
-import { CARD_H, CARD_W, drawBack, drawFace } from './cardArt';
+import { CARD_H, CARD_W, drawBack, drawFace, drawFoldedBack, drawFoldedFace, drawWinOutline } from './cardArt';
 import { createImage, fillRect, PALETTE, setPixel, type PixelImage } from './pixels';
 
 export function addPixelTexture(scene: Phaser.Scene, key: string, img: PixelImage): string {
@@ -19,9 +19,12 @@ export function addPixelTexture(scene: Phaser.Scene, key: string, img: PixelImag
 export const BACK_KEY = 'card-back';
 export const SHADOW_KEY = 'card-shadow';
 export const faceKey = (card: Card) => `card-${card}`;
+export const FOLDED_BACK_KEY = 'card-back-folded';
+export const WIN_KEY = 'card-win-outline';
+export const foldedFaceKey = (card: Card) => `card-${card}-folded`;
 
 /** The card silhouette in ink, used as the drop shadow (alpha set on the Image). */
-function drawShadow(): PixelImage {
+export function drawShadow(): PixelImage {
   const img = createImage(CARD_W, CARD_H);
   fillRect(img, 2, 0, CARD_W - 4, CARD_H, PALETTE.ink);
   fillRect(img, 0, 2, CARD_W, CARD_H - 4, PALETTE.ink);
@@ -32,5 +35,10 @@ function drawShadow(): PixelImage {
 export function ensureCardTextures(scene: Phaser.Scene, cards: readonly Card[]): void {
   addPixelTexture(scene, BACK_KEY, drawBack());
   addPixelTexture(scene, SHADOW_KEY, drawShadow());
-  for (const c of cards) addPixelTexture(scene, faceKey(c), drawFace(c));
+  addPixelTexture(scene, FOLDED_BACK_KEY, drawFoldedBack());
+  addPixelTexture(scene, WIN_KEY, drawWinOutline());
+  for (const c of cards) {
+    addPixelTexture(scene, faceKey(c), drawFace(c));
+    addPixelTexture(scene, foldedFaceKey(c), drawFoldedFace(c));
+  }
 }

@@ -3,6 +3,7 @@
 // only animates the session and draws it.
 import Phaser from 'phaser';
 import { CATEGORY_NAMES, FULL_DECK, visibleBoard, type Settlement } from '@railbird/core';
+import { bustAtlas, bustFrame, dealerPoseFor, type DealerPose, type SpriteBust } from '../art/busts';
 import { CardView } from '../cards/CardView';
 import { cardFeel } from '../cards/cardFeel.config';
 import { textWidth } from '../cards/glyphs';
@@ -30,6 +31,7 @@ import { drawTable } from '../table/tableArt';
 import {
   drawBubble,
   drawBust,
+  drawNameTag,
   drawChipStack,
   drawFeltPrint,
   drawHeatBar,
@@ -92,6 +94,8 @@ export class CoachTableScene extends Phaser.Scene {
   protected defs: ButtonDef[] = [];
   protected slots: ButtonSlot[] = [];
   protected artie!: Phaser.GameObjects.Image;
+  protected dealer!: Phaser.GameObjects.Image;
+  protected dealerPose: DealerPose = 'idle';
   protected pose: Pose = 'idle';
   protected bubble!: Phaser.GameObjects.Image;
   protected bubbleText: string[] = [];
@@ -193,6 +197,18 @@ export class CoachTableScene extends Phaser.Scene {
 
   // ---------------------------------------------------------------- scene
 
+  /** The character sheets this scene shows (packed atlases in public/assets). */
+  protected spriteBusts(): SpriteBust[] {
+    return ['dolly'];
+  }
+
+  preload(): void {
+    for (const who of this.spriteBusts()) {
+      const a = bustAtlas(who);
+      if (!this.textures.exists(a.key)) this.load.atlas(a.key, a.png, a.json);
+    }
+  }
+
   create(): void {
     this.opts = this.options();
     this.session = this.initialSession();
@@ -221,7 +237,9 @@ export class CoachTableScene extends Phaser.Scene {
     this.add.image(0, 0, addPixelTexture(this, `table-${this.scene.key}-${this.feltKey()}`, table)).setOrigin(0, 0);
 
     const dolly = bustRect(SPOTS.anchors.dealerBust, SPOTS);
-    this.add.image(dolly.x, dolly.y, addPixelTexture(this, 'bust-dolly-idle', drawBust('dolly'))).setOrigin(0, 0);
+    this.dealerPose = 'idle';
+    this.dealer = this.add.image(dolly.x, dolly.y, bustAtlas('dolly').key, bustFrame('dolly', 'idle')).setOrigin(0, 0);
+    this.addNameTag('DOLLY', dolly, PALETTE.accent);
     const artie = bustRect(SPOTS.anchors.artieBust, SPOTS);
     for (const p of ['idle', 'nod', 'wince', 'advise'] as const) addPixelTexture(this, `bust-artie-${p}`, drawBust('artie', p));
     this.artie = this.add.image(artie.x, artie.y, 'bust-artie-idle').setOrigin(0, 0);
@@ -352,6 +370,20 @@ export class CoachTableScene extends Phaser.Scene {
     this.artie.setTexture(`bust-artie-${pose}`);
   }
 
+  // ---------------------------------------------------------------- busts
+
+  /** Dolly's sheet: dealing, flipping, then a clap or pushing the chips in at the settle. */
+  protected setDealerPose(pose: DealerPose): void {
+    this.dealerPose = pose;
+    this.dealer.setFrame(bustFrame('dolly', pose));
+  }
+
+  /** A name tag over the bottom of a 96-wide bust, where the drawn placeholders wore theirs. */
+  protected addNameTag(name: string, bust: { x: number; y: number }, fill: Colour = PALETTE.cream): Phaser.GameObjects.Image {
+    const tag = drawNameTag(name, fill);
+    return this.add.image(bust.x + Math.floor((96 - tag.w) / 2), bust.y + 85, addPixelTexture(this, `tag-${name}-${fill}`, tag)).setOrigin(0, 0);
+  }
+
   // ---------------------------------------------------------------- buttons
 
   protected refresh(): void {
@@ -434,6 +466,7 @@ export class CoachTableScene extends Phaser.Scene {
     this.lastCall = null;
     this.clearLabels();
     this.say(this.session.toppedUp ? MISC.topUp : MISC.dealing, this.session.toppedUp ? 'nod' : 'idle');
+    this.setDealerPose('deal');
     this.showStacks();
     this.refresh();
 
@@ -449,6 +482,7 @@ export class CoachTableScene extends Phaser.Scene {
       }),
     );
     await Promise.all([this.cards[0]!.flip(0), this.cards[2]!.flip(cardFeel.winPop.staggerMs)]);
+    this.setDealerPose('idle');
     this.toDecisionOrEnd();
   }
 
@@ -474,7 +508,9 @@ export class CoachTableScene extends Phaser.Scene {
     while (!decision(this.session) && this.session.hand && this.session.hand.phase !== 'SETTLE') {
       if (this.session.hand.phase === 'SHOWDOWN') {
         await this.wait(200);
+        this.setDealerPose('flip');
         await Promise.all([this.cards[1]!.flip(0), this.cards[3]!.flip(cardFeel.winPop.staggerMs)]);
+        this.setDealerPose('idle');
         await this.wait(250);
       }
       this.advanceHand();
@@ -490,7 +526,9 @@ export class CoachTableScene extends Phaser.Scene {
     const shown = visibleBoard(hand).length;
     const toFlip = this.cards.slice(4, 4 + shown).filter((c) => !c.faceUp);
     if (!toFlip.length) return;
+    this.setDealerPose('flip');
     await Promise.all(toFlip.map((c, i) => c.flip(i * cardFeel.winPop.staggerMs)));
+    this.setDealerPose('idle');
     await this.wait(200);
   }
 
@@ -526,6 +564,7 @@ export class CoachTableScene extends Phaser.Scene {
     this.addLabel(dealerLines, [PALETTE.warm, PALETTE.mute], () => this.dealerLabelPos());
     this.addLabel([playerLine, `${netText} CHIPS`], [PALETTE.warm, netColour], (w) => ({ x: PLAYER_LABEL_RIGHT - w, y: PLAYER_LABEL_Y }));
     this.payStacks(st);
+    this.setDealerPose(dealerPoseFor(net));
     if (st.outcome === 'win') {
       [this.cards[0]!, this.cards[2]!].forEach((c, i) => c.winPop(i * cardFeel.winPop.staggerMs, this.rng));
     }
@@ -601,6 +640,7 @@ export class CoachTableScene extends Phaser.Scene {
       evReady: !d || s.ev !== null || this.evAnswered === d.id,
       bubble: [...this.bubbleText],
       pose: this.pose,
+      dealerPose: this.dealerPose,
       decision: d ? { street: d.street, ruleId: d.advice.ruleId, action: d.advice.action, choices: [...d.choices] } : null,
       lastCall: this.lastCall ? { verdict: this.lastCall.verdict, close: this.lastCall.close, asked: this.lastCall.asked } : null,
       labels: [...this.labelText],

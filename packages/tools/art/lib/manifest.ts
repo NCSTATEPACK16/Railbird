@@ -17,6 +17,8 @@ export type AssetEntry = {
   native?: { w: number; h: number };
   frames?: number;
   chroma?: Chroma;
+  /** "rail": sheet cells stand behind a felt panel; ingest crops each at the top of its rail (lib/bust.ts). */
+  crop?: 'rail';
 };
 
 export type Manifest = { $schema?: string; assets: Record<string, AssetEntry> };

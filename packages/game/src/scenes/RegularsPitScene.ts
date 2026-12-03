@@ -3,6 +3,7 @@
 // their busts and seat panels and drives WATCH 25.
 import Phaser from 'phaser';
 import { cardToString, type Settlement } from '@railbird/core';
+import { bustFrame, hasSpriteBust, regularPose, type SpriteBust } from '../art/busts';
 import { addPixelTexture } from '../cards/textures';
 import type { PixelImage } from '../cards/pixels';
 import { MISC } from '../coach/lines';
@@ -21,6 +22,8 @@ import type { ModeKey } from './modes';
 export class RegularsPitScene extends CoachTableScene {
   private pit!: Pit;
   private panels: Phaser.GameObjects.Image[] = [];
+  /** Each regular's bust: a sprite (Frank, Trixie) or Nora's drawn placeholder. */
+  private busts: Phaser.GameObjects.Image[] = [];
   /** The texture each panel shows now; the previous one is freed when it changes, so long sessions don't pile them up. */
   private panelKeys: string[] = [];
 
@@ -29,6 +32,10 @@ export class RegularsPitScene extends CoachTableScene {
   }
 
   // ---------------------------------------------------------------- mode hooks
+
+  protected override spriteBusts(): SpriteBust[] {
+    return [...super.spriteBusts(), ...REGULARS.flatMap((r) => (hasSpriteBust(r.id) ? [r.id] : []))];
+  }
 
   protected override options(): CoachOptions {
     return this.registry.get('pitOptions') as CoachOptions;
@@ -58,10 +65,17 @@ export class RegularsPitScene extends CoachTableScene {
   protected override createExtras(): void {
     this.panels = [];
     this.panelKeys = [];
+    this.busts = [];
     const rects = seatRects();
     REGULARS.forEach((r, i) => {
       const { bust, panel } = rects[i]!;
-      this.add.image(bust.x, bust.y, addPixelTexture(this, `bust-${r.id}-idle`, drawBust(r.id))).setOrigin(0, 0);
+      const id = r.id;
+      if (hasSpriteBust(id)) {
+        this.busts.push(this.add.image(bust.x, bust.y, `bust-${id}`, bustFrame(id, 'idle')).setOrigin(0, 0));
+        this.addNameTag(r.name, bust);
+      } else {
+        this.busts.push(this.add.image(bust.x, bust.y, addPixelTexture(this, `bust-${id}-idle`, drawBust(id))).setOrigin(0, 0));
+      }
       this.panels.push(this.add.image(panel.x, panel.y, '__DEFAULT').setOrigin(0, 0));
     });
   }
@@ -135,6 +149,8 @@ export class RegularsPitScene extends CoachTableScene {
     if (!this.pit || this.panels.length === 0) return;
     const phase = this.session.hand?.phase ?? 'BET';
     this.pit.seats.forEach((seat, i) => {
+      const id = seat.id;
+      if (hasSpriteBust(id)) this.busts[i]?.setFrame(bustFrame(id, regularPose(seat, phase)));
       const view = {
         hole: seat.hole,
         faceUp: this.faceUp(),
@@ -162,6 +178,7 @@ export class RegularsPitScene extends CoachTableScene {
     const shoe = shoePoint(SPOTS);
     for (const c of this.cards) c.park(shoe);
     for (const img of Object.values(this.stacks)) img.setVisible(false);
+    this.setDealerPose('idle');
     this.say(this.pit.watched ? watchLine(this.pit.watched) : MISC.dealing, 'advise');
     this.refresh();
   }
@@ -175,6 +192,7 @@ export class RegularsPitScene extends CoachTableScene {
       pit: {
         seats: this.pit.seats.map((s) => ({
           id: s.id,
+          pose: regularPose(s, phase),
           bank: s.bank,
           tag: seatTag(s, phase),
           faceUp: this.faceUp(),

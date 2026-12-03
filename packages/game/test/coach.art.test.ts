@@ -59,7 +59,7 @@ describe('placeholders', () => {
     const poses = (['idle', 'nod', 'wince', 'advise'] as const).map((p) => drawBust('artie', p));
     for (const p of poses) expect([p.w, p.h]).toEqual([96, 96]);
     for (let i = 0; i < poses.length; i++) for (let j = i + 1; j < poses.length; j++) expect(same(poses[i]!, poses[j]!)).toBe(false);
-    expect(same(drawBust('artie'), drawBust('dolly'))).toBe(false);
+    expect(same(drawBust('artie'), drawBust('nora'))).toBe(false);
   });
 
   it('the bubble is cream with a tail on the right', () => {

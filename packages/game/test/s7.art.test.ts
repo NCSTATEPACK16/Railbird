@@ -12,19 +12,17 @@ const same = (a: { data: Uint8ClampedArray }, b: { data: Uint8ClampedArray }) =>
   a.data.length === b.data.length && a.data.every((v, i) => v === b.data[i]);
 const differs = (a: { data: Uint8ClampedArray }, b: { data: Uint8ClampedArray }) => !same(a, b);
 
-describe('regulars busts', () => {
-  it('Frank, Nora and Trixie are 96×96, look different from each other and from Artie and Dolly', () => {
-    const who = ['frank', 'nora', 'trixie', 'artie', 'dolly'] as const;
-    const imgs = who.map((w) => drawBust(w));
+describe('drawn placeholder busts', () => {
+  it('Artie and Nora (no sprite sheets yet) are 96×96 and look different', () => {
+    const imgs = (['artie', 'nora'] as const).map((w) => drawBust(w));
     for (const i of imgs) expect([i.w, i.h]).toEqual([96, 96]);
-    for (let i = 0; i < imgs.length; i++) for (let j = i + 1; j < imgs.length; j++) expect(differs(imgs[i]!, imgs[j]!)).toBe(true);
+    expect(differs(imgs[0]!, imgs[1]!)).toBe(true);
   });
 
-  it('Artie and Dolly are drawn exactly as before (no extras)', () => {
-    // A pixel from each S5 bust's body and name tag keeps its colour.
+  it('keep their body colours and name tags', () => {
     expect(hex(getPixel(drawBust('artie'), 48, 90))).not.toBe(PALETTE.burgundy); // tag text area
     expect(hex(getPixel(drawBust('artie'), 20, 92))).toBe(PALETTE.burgundy);
-    expect(hex(getPixel(drawBust('dolly'), 20, 92))).toBe(PALETTE.navy);
+    expect(hex(getPixel(drawBust('nora'), 20, 92))).toBe(PALETTE.teal);
   });
 });
 

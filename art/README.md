@@ -105,6 +105,13 @@ so it needs its own entry too (`"kind": "data"`).
 - **Options:**
   - `--align bottom` sits busts on the rail line; the default is `center`.
   - `--chroma-tolerance` (default 100, RGB distance) widens or narrows the key.
+- **Character sheets on a felt panel** (`"crop": "rail"` in the manifest entry): Gemini draws each cell behind a
+  wooden rail with felt below it. Ingest finds each panel and the top of its rail, drops the rail and felt (the game
+  draws its own table), and samples the raw image straight to `native` with one scale and one anchor for the whole
+  sheet: the bust's bottom row is the rail line and its centre is the panel's centre. The scale fits the first
+  (idle) cell's whole figure; later poses are clipped, not shrunk. Each connected blob belongs to the panel nearest its
+  middle, so a raised arm stays with its own figure. The outline ink wins ties so 1-px outlines survive. The grid
+  engine isn't used. Code: `packages/tools/art/lib/bust.ts`.
 - **Warnings worth reading:**
   - "no pixel grid detected" means it isn't on a grid.
   - "larger than native … resampled" means the grid is off, or the drawing is bigger than its cell.

@@ -8,32 +8,8 @@ export interface PixelImage {
   data: Uint8ClampedArray;
 }
 
-/** Brief §7 palette plus the card colours from the approved Coach Table prototype. */
-export const PALETTE = {
-  ink: '#1a1626',
-  felt: '#1f6b45',
-  feltDark: '#18543a',
-  feltLight: '#25784d',
-  wood: '#5a3825',
-  woodDark: '#3b2418',
-  woodLight: '#8a5a36',
-  warm: '#ffcf7a',
-  accent: '#d6337a',
-  accentDark: '#a3245c',
-  accentLight: '#f06a9e',
-  cream: '#f4ecd8',
-  creamShade: '#d9ccb0',
-  red: '#c8323c',
-  gold: '#e3b65a',
-  goldDark: '#b08a3a',
-  goldPale: '#f0d890',
-  burgundy: '#6e2030',
-  burgundyDark: '#4a1420',
-  navy: '#1b2340',
-  panel: '#2a2238',
-  panelHi: '#3a3050',
-  mute: '#8d84a0',
-} as const;
+/** The named palette roles; every one is a line of art/palette/railbird.hex (see src/art/palette.ts). */
+export { PALETTE } from '../art/palette';
 
 export type Colour = string;
 

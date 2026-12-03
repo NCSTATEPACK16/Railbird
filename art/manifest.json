@@ -1,6 +1,96 @@
 {
   "$schema": "./manifest.schema.json",
   "assets": {
+    "packages/game/public/assets/dealer_alt.json": {
+      "source": "Gemini (Nano Banana Pro) character sheet; cropped, fitted and palette-locked by art:ingest (crop: rail); hand edit pending",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "prompt": "art/raw/dealer_alt/prompt.txt",
+      "kind": "data"
+    },
+    "packages/game/public/assets/dealer_alt.png": {
+      "source": "Gemini (Nano Banana Pro) character sheet; cropped, fitted and palette-locked by art:ingest (crop: rail); hand edit pending",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "prompt": "art/raw/dealer_alt/prompt.txt",
+      "kind": "image",
+      "native": {
+        "w": 96,
+        "h": 96
+      },
+      "frames": 5,
+      "crop": "rail"
+    },
+    "packages/game/public/assets/dolly.json": {
+      "source": "Gemini (Nano Banana Pro) character sheet; cropped, fitted and palette-locked by art:ingest (crop: rail); hand edit pending",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "prompt": "art/raw/dolly/prompt.txt",
+      "kind": "data"
+    },
+    "packages/game/public/assets/dolly.png": {
+      "source": "Gemini (Nano Banana Pro) character sheet; cropped, fitted and palette-locked by art:ingest (crop: rail); hand edit pending",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "prompt": "art/raw/dolly/prompt.txt",
+      "kind": "image",
+      "native": {
+        "w": 96,
+        "h": 96
+      },
+      "frames": 5,
+      "crop": "rail"
+    },
+    "packages/game/public/assets/frank.json": {
+      "source": "Gemini (Nano Banana Pro) character sheet; cropped, fitted and palette-locked by art:ingest (crop: rail); hand edit pending",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "prompt": "art/raw/frank/prompt.txt",
+      "kind": "data"
+    },
+    "packages/game/public/assets/frank.png": {
+      "source": "Gemini (Nano Banana Pro) character sheet; cropped, fitted and palette-locked by art:ingest (crop: rail); hand edit pending",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "prompt": "art/raw/frank/prompt.txt",
+      "kind": "image",
+      "native": {
+        "w": 96,
+        "h": 96
+      },
+      "frames": 4,
+      "crop": "rail"
+    },
+    "packages/game/public/assets/trixie.json": {
+      "source": "Gemini (Nano Banana Pro) character sheet; cropped, fitted and palette-locked by art:ingest (crop: rail); hand edit pending",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "prompt": "art/raw/trixie/prompt.txt",
+      "kind": "data"
+    },
+    "packages/game/public/assets/trixie.png": {
+      "source": "Gemini (Nano Banana Pro) character sheet; cropped, fitted and palette-locked by art:ingest (crop: rail); hand edit pending",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "prompt": "art/raw/trixie/prompt.txt",
+      "kind": "image",
+      "native": {
+        "w": 96,
+        "h": 96
+      },
+      "frames": 4,
+      "crop": "rail"
+    },
+    "packages/game/public/icons/apple-touch-icon.png": {
+      "source": "Drawn in code by packages/game/scripts/placeholder-icon.mjs (placeholder until G16)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": false,
+      "kind": "image",
+      "native": {
+        "w": 180,
+        "h": 180
+      }
+    },
     "packages/game/public/icons/icon-192.png": {
       "source": "Drawn in code by packages/game/scripts/placeholder-icon.mjs (placeholder until G16)",
       "license": "LicenseRef-Railbird-ARR",
@@ -19,16 +109,6 @@
       "native": {
         "w": 512,
         "h": 512
-      }
-    },
-    "packages/game/public/icons/apple-touch-icon.png": {
-      "source": "Drawn in code by packages/game/scripts/placeholder-icon.mjs (placeholder until G16)",
-      "license": "LicenseRef-Railbird-ARR",
-      "ai_generated": false,
-      "kind": "image",
-      "native": {
-        "w": 180,
-        "h": 180
       }
     }
   }

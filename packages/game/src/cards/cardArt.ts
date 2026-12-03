@@ -1,9 +1,11 @@
-// Placeholder card art drawn in code at native size (52×72) until the G2–G6 art lands.
-// Look follows John's approved Coach Table prototype: cream face, 1-px ink outline with
-// clipped corners, a 2× 5×7 rank + 9×9 pip index, and a green-and-gold lattice back.
+// Card art drawn in code at native size (52×72). The face follows the G3 reference
+// (art/raw/card_face/card_face.jpg): cream paper with a few dithered flecks, a 1-px ink outline with
+// clipped corners, a faint inner line 3 px in, a 2× 5×7 rank + 9×9 pip index; the winning outline
+// (magenta inside the ink, warm gold outside it) and the folded state (darker and cooler) come from it too.
 import { isCard, rankOf, suitOf, type Card } from '@railbird/core/src/cards';
 import { drawText, PIP15, PIP9, textWidth } from './glyphs';
-import { blit, blitMask, createImage, fillRect, PALETTE, setPixel, type PixelImage } from './pixels';
+import { foldColour } from '../art/palette';
+import { blit, blitMask, createImage, fillRect, getPixel, hex, PALETTE, setPixel, type PixelImage } from './pixels';
 
 export const CARD_W = 52;
 export const CARD_H = 72;
@@ -24,6 +26,24 @@ function outline(img: PixelImage, fill: string): void {
   fillRect(img, 1, 2, CARD_W - 2, CARD_H - 4, fill);
   fillRect(img, 2, 1, CARD_W - 4, 1, fill);
   fillRect(img, 2, CARD_H - 2, CARD_W - 4, 1, fill);
+}
+
+/** True inside the card silhouette inset by `i` px (corners clipped one step per px). */
+function inShape(x: number, y: number, w: number, h: number, i: number): boolean {
+  const dx = Math.min(x - i, w - 1 - i - x);
+  const dy = Math.min(y - i, h - 1 - i - y);
+  return dx >= 0 && dy >= 0 && dx + dy >= 2;
+}
+
+/** The G3 face: a faint inner line 3 px in and a few scattered paper flecks. */
+function paper(img: PixelImage): void {
+  for (let y = 3; y < CARD_H - 3; y++) {
+    for (let x = 3; x < CARD_W - 3; x++) {
+      const line = inShape(x, y, CARD_W, CARD_H, 3) && !inShape(x, y, CARD_W, CARD_H, 4);
+      const fleck = (x * 37 + y * 91 + ((x * y) % 7)) % 89 === 0;
+      if (line || fleck) setPixel(img, x, y, PALETTE.creamShade);
+    }
+  }
 }
 
 function suitColour(suit: number): string {
@@ -50,8 +70,12 @@ export function drawFace(card: Card): PixelImage {
   outline(img, PALETTE.cream);
   fillRect(img, CARD_W - 2, 2, 1, CARD_H - 4, PALETTE.creamShade);
   fillRect(img, 2, CARD_H - 2, CARD_W - 4, 1, PALETTE.creamShade);
+  paper(img);
 
+  // The inner line breaks around the two corner indexes, which sit in the margin it frames.
   const index = cornerIndex(rank, suit);
+  fillRect(img, 3, 3, index.w + 2, index.h + 1, PALETTE.cream);
+  fillRect(img, CARD_W - 5 - index.w, CARD_H - 4 - index.h, index.w + 2, index.h + 1, PALETTE.cream);
   blit(img, index, 4, 4);
   blit(img, index, CARD_W - 4 - index.w, CARD_H - 4 - index.h, true);
 
@@ -90,6 +114,41 @@ export function drawBack(): PixelImage {
       if (d <= 3) c = PALETTE.warm;
       if (d <= 1) c = PALETTE.accent;
       setPixel(img, x, y, c);
+    }
+  }
+  return img;
+}
+
+/** Every colour shifted darker and cooler (G3 "folded"), via the palette's fold map. */
+export function foldImage(src: PixelImage): PixelImage {
+  const img = createImage(src.w, src.h);
+  for (let y = 0; y < src.h; y++) {
+    for (let x = 0; x < src.w; x++) {
+      const p = getPixel(src, x, y);
+      if (p[3] !== 0) setPixel(img, x, y, foldColour(hex(p)));
+    }
+  }
+  return img;
+}
+
+export const drawFoldedFace = (card: Card): PixelImage => foldImage(drawFace(card));
+export const drawFoldedBack = (): PixelImage => foldImage(drawBack());
+
+/** Margin of the winning outline around the card on each side. */
+export const WIN_PAD = 2;
+
+/**
+ * The winning outline (G3), drawn over the card and 2 px beyond it: warm gold outside, an ink line, the
+ * card's own ink edge, then a magenta line just inside it. Transparent in the middle.
+ */
+export function drawWinOutline(): PixelImage {
+  const w = CARD_W + 2 * WIN_PAD;
+  const h = CARD_H + 2 * WIN_PAD;
+  const img = createImage(w, h);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (inShape(x, y, w, h, 0) && !inShape(x, y, w, h, 2)) setPixel(img, x, y, inShape(x, y, w, h, 1) ? PALETTE.ink : PALETTE.warm);
+      else if (inShape(x, y, w, h, 3) && !inShape(x, y, w, h, 4)) setPixel(img, x, y, PALETTE.accent);
     }
   }
   return img;

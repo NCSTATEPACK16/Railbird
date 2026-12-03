@@ -105,6 +105,8 @@ test.describe('a coached hand (iPhone 13/14)', () => {
     // Chips: 1000 - Ante - Blind - Play, plus everything the settlement paid back.
     const net = Number(s.labels.find((l) => l.endsWith(' CHIPS'))!.replace(' CHIPS', ''));
     expect(s.chips).toBe(1000 + net);
+    // Dolly's sprite: a clap when you come out ahead, pushing the chips in when the house wins.
+    expect(s.dealerPose).toBe(net > 0 ? 'clap' : net < 0 ? 'push' : 'idle');
     await page.screenshot({ path: `${SHOTS}06-showdown.png` });
 
     // Next hand: the hand number moves on and the labels clear; the streak carries over.

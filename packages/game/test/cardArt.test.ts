@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { FULL_DECK, makeCard, parseCard } from '@railbird/core/src/cards';
-import { CARD_H, CARD_W, drawBack, drawFace } from '../src/cards/cardArt';
+import { CARD_H, CARD_W, drawBack, drawFace, drawFoldedBack, drawFoldedFace, drawWinOutline, WIN_PAD } from '../src/cards/cardArt';
 import { FONT5, PIP9, PIP15, textWidth } from '../src/cards/glyphs';
 import { PALETTE, getPixel, hex } from '../src/cards/pixels';
 
@@ -92,5 +92,44 @@ describe('card back', () => {
 
   it('reads the same upside down', () => {
     for (let y = 0; y < 72; y++) for (let x = 0; x < 52; x++) expect(rgba(img, x, y)).toEqual(rgba(img, 51 - x, 71 - y));
+  });
+});
+
+describe('G3 card states', () => {
+  it('the face has a faint inner line 3 px in, broken around the indexes', () => {
+    const img = drawFace(parseCard('7s'));
+    expect(hex(getPixel(img, 3, 40))).toBe(PALETTE.creamShade);
+    expect(hex(getPixel(img, 26, 3))).toBe(PALETTE.creamShade);
+    expect(hex(getPixel(img, 3, 10))).toBe(PALETTE.cream); // beside the top-left index
+  });
+
+  it('the winning outline is gold outside, ink, then magenta just inside the card edge', () => {
+    const w = drawWinOutline();
+    expect([w.w, w.h]).toEqual([CARD_W + 2 * WIN_PAD, CARD_H + 2 * WIN_PAD]);
+    expect(hex(getPixel(w, 0, 30))).toBe(PALETTE.warm);
+    expect(hex(getPixel(w, 1, 30))).toBe(PALETTE.ink);
+    expect(hex(getPixel(w, 2, 30))).toBe('transparent'); // the card's own ink edge shows through
+    expect(hex(getPixel(w, 3, 30))).toBe(PALETTE.accent);
+    expect(hex(getPixel(w, 28, 38))).toBe('transparent');
+    expect(hex(getPixel(w, 0, 0))).toBe('transparent'); // clipped corner
+  });
+
+  it('a folded card keeps its shape and ink but every lit colour goes darker and cooler', () => {
+    const card = parseCard('Qh');
+    const face = drawFace(card);
+    const folded = drawFoldedFace(card);
+    const lum = (p: readonly number[]) => 0.2126 * p[0]! + 0.7152 * p[1]! + 0.0722 * p[2]!;
+    let darker = 0;
+    for (let y = 0; y < CARD_H; y++) {
+      for (let x = 0; x < CARD_W; x++) {
+        const a = getPixel(face, x, y), b = getPixel(folded, x, y);
+        expect(b[3]).toBe(a[3]);
+        if (a[3] === 0) continue;
+        if (hex(a) === PALETTE.ink) expect(hex(b)).toBe(PALETTE.ink);
+        else if (lum(b) < lum(a)) darker++;
+      }
+    }
+    expect(darker).toBeGreaterThan(CARD_W * CARD_H * 0.8);
+    expect(hex(getPixel(drawFoldedBack(), 26, 10))).not.toBe(hex(getPixel(drawBack(), 26, 10)));
   });
 });

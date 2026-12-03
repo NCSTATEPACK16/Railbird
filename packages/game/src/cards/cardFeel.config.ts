@@ -19,8 +19,8 @@ export const cardFeel = {
   /** arcPx is CardLab's own number: how high the deal arc rises above the straight line. */
   deal: { durationMs: 220, staggerMs: 40, arcPx: 24, landSquashY: 0.92, landMs: 90 },
   flip: { inMs: 70, outMs: 90, pop: 1.06, squashY: 0.96, liftPx: 3 },
-  /** Placeholder until dissolve.frag: float up and fade. */
-  fold: { durationMs: 350, floatPx: -12 },
+  /** The card swaps to its folded art, lifts floatPx and loses its shadow. */
+  fold: { durationMs: 350, floatPx: -4 },
   winPop: { scale: 1.15, durationMs: 100, rotDeg: 3, staggerMs: 80 },
   /** Resting shadow: ink at this alpha, offset down-right. */
   shadow: { alpha: 0.38, x: 2, y: 3 },

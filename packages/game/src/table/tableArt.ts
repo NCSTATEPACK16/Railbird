@@ -42,7 +42,7 @@ export function drawTable(s: Spots): PixelImage {
       } else if (y < feltEdgeY(x)) {
         const d = Math.hypot((x - CX) / 380, (y - 215) / 160);
         const level = d + ((x + y) & 1 ? 0.06 : -0.06);
-        c = level < 0.55 ? PALETTE.feltLight : level < 1.05 ? PALETTE.felt : PALETTE.feltDark;
+        c = level < 0.3 ? PALETTE.feltLit : level < 0.55 ? PALETTE.feltLight : level < 1.05 ? PALETTE.felt : PALETTE.feltDark;
         if (onRing(s, x, y)) c = PALETTE.gold;
       } else if (y < railEdgeY(x)) {
         const t = (y - feltEdgeY(x)) / Math.max(1, railEdgeY(x) - feltEdgeY(x));

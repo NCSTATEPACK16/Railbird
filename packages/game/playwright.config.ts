@@ -2,7 +2,8 @@ import { defineConfig } from '@playwright/test';
 
 // WebKit at the PLAN §3 device sizes. Screenshots land in docs/screenshots/cardlab/.
 // The suite runs against the production build (vite preview), which is what Netlify serves.
-const PORT = 4173;
+// E2E_PORT lets parallel worktrees run the suite side by side.
+const PORT = Number(process.env.E2E_PORT ?? 4173);
 
 export default defineConfig({
   testDir: 'e2e',

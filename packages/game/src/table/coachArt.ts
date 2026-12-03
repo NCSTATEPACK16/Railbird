@@ -2,7 +2,7 @@
 // tags, Artie's speech bubble, chip stacks, the streak heat bar and label panels. Pure PixelImages.
 import { BLIND_PAY_TABLE, CATEGORY_NAMES, HandCategory, TRIPS_PAY_TABLE, type PayTable } from '@railbird/core';
 import { drawText, textWidth } from '../cards/glyphs';
-import { createImage, fillRect, getPixel, PALETTE, setPixel, type Colour, type PixelImage } from '../cards/pixels';
+import { blit, createImage, fillRect, PALETTE, setPixel, type Colour, type PixelImage } from '../cards/pixels';
 import { BUBBLE_PAD_X, BUBBLE_W, LINE_H } from '../coach/bubble';
 import type { Spots } from '../view/spots';
 
@@ -80,7 +80,9 @@ export function drawPitFeltPrint(img: PixelImage, s: Spots): void {
 // ---------------------------------------------------------------- busts
 
 export type Pose = 'idle' | 'nod' | 'wince' | 'advise';
-export type Character = 'artie' | 'dolly' | 'frank' | 'nora' | 'trixie';
+/** Characters still drawn in code: Artie (his sheet hasn't landed) and Nora (her sheet needs a redo). Dolly,
+ * Frank and Trixie are sprite sheets now (src/art/busts.ts). */
+export type Character = 'artie' | 'nora';
 
 interface Look {
   name: string;
@@ -94,59 +96,19 @@ interface Look {
   extra?: (img: PixelImage) => void;
 }
 
-const dots = (img: PixelImage, colours: readonly Colour[], step: number) => {
-  for (let y = 72; y < 96; y += step) {
-    for (let x = 12 + ((y / step) % 2) * (step / 2); x < 86; x += step) {
-      if (getPixel(img, x, y)[3] === 0) continue;
-      fillRect(img, x, y, 2, 2, colours[(x + y) % colours.length]!);
-    }
-  }
-};
-
-// Placeholder colours follow the G9 prompts (PLAN §7): Frank's blue hibiscus shirt over a white tee,
-// Nora's silver bob and pearls, Trixie's auburn curls, gold hoops and leopard jacket.
+// Placeholder silhouettes in the game palette: Artie in burgundy and gold, Nora's silver bob and pearls.
 const LOOKS: Record<Character, Look> = {
-  artie: { name: 'ARTIE', body: PALETTE.burgundy, trim: PALETTE.gold, hair: PALETTE.mute, skin: '#d9a27a' },
-  dolly: { name: 'DOLLY', body: PALETTE.navy, trim: PALETTE.accent, hair: PALETTE.woodDark, skin: '#e0b088' },
-  frank: {
-    name: 'FRANK',
-    body: '#2f6aa8',
-    trim: PALETTE.cream,
-    hair: '#2a1a14',
-    skin: '#c98c63',
-    extra: (img) => {
-      dots(img, ['#f08a3a', PALETTE.accentLight], 8);
-      fillRect(img, 36, 24, 24, 3, PALETTE.ink); // sunglasses pushed up
-      fillRect(img, 42, 50, 12, 2, '#2a1a14'); // mustache
-    },
-  },
+  artie: { name: 'ARTIE', body: PALETTE.burgundy, trim: PALETTE.gold, hair: PALETTE.mute, skin: PALETTE.skin },
   nora: {
     name: 'NORA',
-    body: '#7c6f9a',
+    body: PALETTE.teal,
     trim: PALETTE.cream,
-    hair: '#c9c6d4',
-    skin: '#e6b892',
+    hair: PALETTE.silver,
+    skin: PALETTE.skin,
     hairBack: { rx: 22, ry: 20, dy: -2 },
     extra: (img) => {
       fillRect(img, 28, 48, 3, 3, PALETTE.cream); // pearls
       fillRect(img, 65, 48, 3, 3, PALETTE.cream);
-    },
-  },
-  trixie: {
-    name: 'TRIXIE',
-    body: '#c8902a',
-    trim: '#8a1a2a',
-    hair: '#a0402a',
-    skin: '#e0a882',
-    hairBack: { rx: 28, ry: 26, dy: 2 },
-    extra: (img) => {
-      dots(img, [PALETTE.woodDark], 6);
-      for (const ex of [27, 66]) {
-        fillRect(img, ex, 48, 4, 1, PALETTE.gold); // gold hoops
-        fillRect(img, ex, 53, 4, 1, PALETTE.gold);
-        fillRect(img, ex - 1, 49, 1, 4, PALETTE.gold);
-        fillRect(img, ex + 4, 49, 1, 4, PALETTE.gold);
-      }
     },
   },
 };
@@ -203,12 +165,17 @@ export function drawBust(who: Character, pose: Pose = 'idle'): PixelImage {
   // gesture mark beside the head
   const mark = pose === 'nod' ? '!' : pose === 'wince' ? '?' : pose === 'advise' ? ':' : '';
   if (mark) drawText(img, mark, 74, 18, PALETTE.warm, 2);
-  // name tag
-  const tw = textWidth(look.name) + 8;
-  const tx = Math.floor((96 - tw) / 2);
-  fillRect(img, tx, 84, tw, 11, PALETTE.ink);
-  fillRect(img, tx + 1, 85, tw - 2, 9, look.trim);
-  drawText(img, look.name, tx + 4, 86, PALETTE.ink);
+  blit(img, drawNameTag(look.name, look.trim), Math.floor((96 - textWidth(look.name) - 8) / 2), 84);
+  return img;
+}
+
+/** An 11-px name tag: ink rim, a fill, the name in ink. Busts from sprite sheets wear it under the rail. */
+export function drawNameTag(name: string, fill: Colour = PALETTE.cream): PixelImage {
+  const tw = textWidth(name) + 8;
+  const img = createImage(tw, 11);
+  fillRect(img, 0, 0, tw, 11, PALETTE.ink);
+  fillRect(img, 1, 1, tw - 2, 9, fill);
+  drawText(img, name, 4, 2, PALETTE.ink);
   return img;
 }
 

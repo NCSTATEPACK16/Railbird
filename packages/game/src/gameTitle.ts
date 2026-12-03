@@ -11,6 +11,6 @@ export function displayTitle(title: string = GAME_TITLE): string {
 export const TITLE_LINES = {
   subtitle: "HOLD'EM COACH",
   footer: 'PRACTICE CHIPS ONLY. NOTHING IS SOLD.',
-  resetAsk: 'ERASE YOUR PRACTICE CHIPS, BEST STREAK AND CLIMB PROGRESS?',
+  resetAsk: 'ERASE YOUR PRACTICE CHIPS, BEST STREAK, DRILL SCORES AND CLIMB PROGRESS?',
   resetDone: 'PROGRESS ERASED. FRESH 1000 PRACTICE CHIPS.',
 } as const;

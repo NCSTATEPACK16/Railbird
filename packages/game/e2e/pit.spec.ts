@@ -82,7 +82,8 @@ test.describe("Regulars' Pit (iPhone 13/14)", () => {
     await tap(page, 'COACH TABLE', '__menu');
     await ready(page, 'coach');
     await tap(page, 'MODES');
-    expect(await labels(page)).toEqual(['HEAT CHECK', "REGULARS' PIT", 'CLIMB', 'BACK']);
+    // On the Coach Table, DRILLS takes the CLIMB slot (the Climb is one tap from the Title).
+    expect(await labels(page)).toEqual(['DRILLS', 'HEAT CHECK', "REGULARS' PIT", 'BACK']);
     await tap(page, "REGULARS' PIT");
     await ready(page, 'pit');
   });

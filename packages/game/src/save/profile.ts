@@ -2,6 +2,7 @@
 // first-run tour has been seen. Pure; saved through a KeyValueStore.
 import { EMPTY_META, saveMeta } from '../climb/meta';
 import { START_CHIPS } from '../coach/session';
+import { DEFAULT_DRILLS, saveDrills } from './drills';
 import { fields, readJson, writeJson, type KeyValueStore } from './store';
 
 export const PROFILE_KEY = 'railbird.profile.v1';
@@ -34,9 +35,10 @@ export function saveProfile(store: KeyValueStore, p: Profile): void {
   writeJson(store, PROFILE_KEY, p);
 }
 
-/** Settings → RESET PROGRESS: chips, best streak and the Climb meta go back to new. Settings and the tour flag stay. */
+/** Settings → RESET PROGRESS: chips, best streak, drill stats and the Climb meta go back to new. Settings and the tour flag stay. */
 export function resetProgress(store: KeyValueStore): void {
   const { tourSeen } = loadProfile(store);
   saveProfile(store, { ...DEFAULT_PROFILE, tourSeen });
   saveMeta(store, EMPTY_META);
+  saveDrills(store, DEFAULT_DRILLS);
 }

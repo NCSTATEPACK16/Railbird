@@ -42,13 +42,13 @@ describe('store helpers', () => {
 
 describe('settings', () => {
   it('defaults: sound on, volume 8 of 10, normal deal, full motion unless the OS asks for less', () => {
-    expect(DEFAULT_SETTINGS).toEqual({ sound: true, volume: 8, dealSpeed: 'normal', reduceMotion: false });
+    expect(DEFAULT_SETTINGS).toEqual({ sound: true, volume: 8, dealSpeed: 'normal', reduceMotion: false, xray: false, autoHint: false });
     expect(defaultSettings(true).reduceMotion).toBe(true);
     expect(VOLUME_MAX).toBe(10);
   });
 
   it('parses a good save as is', () => {
-    const good = { sound: false, volume: 3, dealSpeed: 'fast', reduceMotion: true };
+    const good = { sound: false, volume: 3, dealSpeed: 'fast', reduceMotion: true, xray: true, autoHint: true };
     expect(parseSettings(good, DEFAULT_SETTINGS)).toEqual(good);
   });
 

@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { MODIFIER_IDS, parseCards } from '@railbird/core';
+import { EMPTY_META, FLOORS, MODIFIER_IDS, MODIFIERS, parseCards, recordRun } from '@railbird/core';
+import { bubbleLines } from '../src/coach/bubble';
+import { textWidth } from '../src/cards/glyphs';
 import { getPixel, hex, PALETTE } from '../src/cards/pixels';
-import { drawShopBackdrop, drawShopCard } from '../src/climb/climbArt';
+import { drawMetaCard, drawShopBackdrop, drawShopCard, EFFECT_TOP, EFFECT_W, LINE_H } from '../src/climb/climbArt';
+import { applyFloorLook, drawFloorSign, FLOOR_LOOKS, feltOf, lookColours, SIGN } from '../src/climb/floorLook';
+import { inPalette } from '../src/art/palette';
 import { drawBust, drawFeltPrint, drawPitFeltPrint } from '../src/table/coachArt';
 import { drawTable } from '../src/table/tableArt';
 import { drawMiniCard, drawSeatPanel, drawSparkline, MINI_H, MINI_W, PANEL_H, PANEL_W, SPARK_H, SPARK_W } from '../src/pit/pitArt';
@@ -93,7 +97,7 @@ describe('shop art', () => {
     expect([b.w, b.h]).toEqual([960, 360]);
   });
 
-  it('item cards are 164×136 and change with the state', () => {
+  it('item cards are 160×84 and change with the state', () => {
     for (const id of MODIFIER_IDS) {
       const buy = drawShopCard(id, 8, 'buy');
       expect([buy.w, buy.h]).toEqual([SHOP_CARD_W, SHOP_CARD_H]);
@@ -101,5 +105,68 @@ describe('shop art', () => {
       expect(differs(buy, drawShopCard(id, 8, 'short'))).toBe(true);
     }
     expect(differs(drawShopCard('hotTrips', 12, 'buy'), drawShopCard('insurance4x', 12, 'buy'))).toBe(true);
+    expect(differs(drawShopCard('peek', 2, 'buy'), drawShopCard('whisper', 2, 'buy'))).toBe(true);
+  });
+
+  it("every item's name, price and effect fit inside its card", () => {
+    for (const id of MODIFIER_IDS) {
+      expect(44 + textWidth(MODIFIERS[id].name)).toBeLessThanOrEqual(SHOP_CARD_W - 4);
+      expect(44 + textWidth('88 COMPS', 2)).toBeLessThanOrEqual(SHOP_CARD_W - 4);
+      const lines = bubbleLines(MODIFIERS[id].effect, EFFECT_W);
+      for (const l of lines) expect(textWidth(l)).toBeLessThanOrEqual(EFFECT_W);
+      expect(EFFECT_TOP + lines.length * LINE_H).toBeLessThanOrEqual(SHOP_CARD_H - 2);
+    }
+  });
+
+  it('the YOUR CLIMB card shows the meta', () => {
+    const empty = drawMetaCard(EMPTY_META);
+    expect([empty.w, empty.h]).toEqual([SHOP_CARD_W, SHOP_CARD_H]);
+    expect(differs(empty, drawMetaCard(recordRun(EMPTY_META, { phase: 'failed', floorsCleared: 1, floor: 1 })))).toBe(true);
+    for (const row of [...FLOORS.map((f) => `FURTHEST: ${f.name}`), 'MOST CLEARED: 4 OF 4', 'RUNS 999  RUNS CLEARED 999']) {
+      expect(6 + textWidth(row), row).toBeLessThanOrEqual(SHOP_CARD_W - 4);
+    }
+  });
+});
+
+describe('floor looks (palette-only until G11)', () => {
+  const base = () => drawTable(SPOTS);
+
+  it('every look uses palette lines only', () => {
+    for (const look of Object.values(FLOOR_LOOKS)) for (const c of lookColours(look)) expect(inPalette(c), c).toBe(true);
+  });
+
+  it('Tunica keeps the S7 table; the other three floors each look different', () => {
+    const t = base();
+    applyFloorLook(t, 'tunica');
+    expect(same(t, base())).toBe(true);
+    const imgs = FLOORS.map((f) => {
+      const img = base();
+      applyFloorLook(img, f.id);
+      return img;
+    });
+    for (let i = 0; i < imgs.length; i++) for (let j = i + 1; j < imgs.length; j++) expect(differs(imgs[i]!, imgs[j]!)).toBe(true);
+    expect(new Set(FLOORS.map((f) => feltOf(f.id))).size).toBe(4);
+  });
+
+  it('recolours the felt and the wall, and leaves the rings, rail and shoe alone', () => {
+    const img = base();
+    applyFloorLook(img, 'monaco');
+    const ref = base();
+    const at = (i: typeof img, x: number, y: number) => hex(getPixel(i, x, y));
+    expect(at(img, 480, 200)).not.toBe(at(ref, 480, 200)); // felt
+    expect(at(img, 10, 20)).not.toBe(at(ref, 10, 20)); // wall
+    expect(at(img, 10, 70)).toBe(at(ref, 10, 70)); // wooden panel
+    const ring = SPOTS.spots.ante;
+    expect(at(img, Math.round(ring.cx), Math.round(ring.cy - ring.ry + 0.5))).toBe(at(ref, Math.round(ring.cx), Math.round(ring.cy - ring.ry + 0.5)));
+  });
+
+  it('hangs a name sign right of Dolly, clear of the right HUD, inside the core', () => {
+    expect(SIGN.x).toBeGreaterThanOrEqual(530);
+    expect(SIGN.x + SIGN.w).toBeLessThanOrEqual(690);
+    const a = base();
+    const b = base();
+    drawFloorSign(a, FLOORS[1]!, 1);
+    drawFloorSign(b, FLOORS[2]!, 2);
+    expect(differs(a, b)).toBe(true);
   });
 });

@@ -41,11 +41,12 @@ describe("Regulars' Pit layout", () => {
 
 describe('Comp Shop layout', () => {
   const cardsR = shopCards();
-  const buys = buySlots(['BUY A', 'BUY B', 'BUY C']);
+  const buys = buySlots(['BUY A', 'BUY B', 'BUY C', 'BUY D', 'BUY E']);
   const column = coachButtons(['TO THE FLOOR', 'MODES'], SPOTS);
+  const hudLeft: Rect = { x: 160, y: 0, w: 200, h: 32 };
 
-  it('three item cards and three BUY buttons with 44 px hit areas, inside the core', () => {
-    expect(cardsR).toHaveLength(3);
+  it('six cards (five items and YOUR CLIMB) and five BUY buttons with 44 px hit areas, inside the core', () => {
+    expect(cardsR).toHaveLength(6);
     for (const b of buys) {
       expect(b.hit.h).toBeGreaterThanOrEqual(MIN_HIT);
       expect(b.hit.w).toBeGreaterThanOrEqual(MIN_HIT);
@@ -54,18 +55,26 @@ describe('Comp Shop layout', () => {
     for (const r of [...cardsR, ...buys.map((b) => b.hit), ...column.map((b) => b.hit)]) expect(inside(r, SPOTS.core)).toBe(true);
   });
 
-  it('nothing overlaps: cards, BUY buttons, the column, Artie and his tallest bubble', () => {
-    const rects = [...cardsR, ...buys.map((b) => b.hit), ...column.map((b) => b.hit), artie, bubbleRect(BUBBLE_LINES)];
+  it('nothing overlaps: cards, BUY buttons, the column, the HUD, Artie and his tallest bubble', () => {
+    const rects = [...cardsR, ...buys.map((b) => b.hit), ...column.map((b) => b.hit), artie, bubbleRect(BUBBLE_LINES), hudLeft, hudRight];
     for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) expect(overlaps(rects[i]!, rects[j]!), `${i} ${j}`).toBe(false);
   });
 
-  it('needs exactly one label per card', () => {
-    expect(() => buySlots(['A'])).toThrow();
+  it('each BUY button sits under its own card', () => {
+    buys.forEach((b, i) => {
+      const c = cardsR[i]!;
+      expect(b.visible.y).toBeGreaterThan(c.y + c.h);
+      expect(b.visible.x + b.visible.w / 2).toBe(c.x + c.w / 2);
+    });
+  });
+
+  it('has no BUY button for the YOUR CLIMB card', () => {
+    expect(() => buySlots(['A', 'B', 'C', 'D', 'E', 'F'])).toThrow();
   });
 });
 
 describe('labels fit their buttons', () => {
-  it.each(["REGULARS' PIT", 'HEAT CHECK', 'COACH TABLE', 'CLIMB', 'MODES', 'BACK', 'WATCH 25', 'TO THE FLOOR', 'NEW RUN', 'BUY STUMBLES', 'BUY INSURANCE', 'BUY HOT TRIPS', 'OWNED'])(
+  it.each(["REGULARS' PIT", 'HEAT CHECK', 'COACH TABLE', 'CLIMB', 'MODES', 'BACK', 'WATCH 25', 'TO THE FLOOR', 'NEW RUN', 'BUY STUMBLES', 'BUY INSURANCE', 'BUY HOT TRIPS', 'BUY PEEK', 'BUY WHISPER', 'COMP SHOP', 'OWNED'])(
     '%s',
     (label) => expect(textWidth(label)).toBeLessThanOrEqual(BUTTON_W - 8),
   );

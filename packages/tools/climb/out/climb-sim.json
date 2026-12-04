@@ -1,0 +1,105 @@
+{
+ "schema": 1,
+ "quick": false,
+ "calibrated": [
+  {
+   "floor": "TUNICA",
+   "hands": 12,
+   "quota": 450,
+   "target": 0.64
+  },
+  {
+   "floor": "ATLANTIC CITY",
+   "hands": 14,
+   "quota": 550,
+   "target": 0.55
+  },
+  {
+   "floor": "VEGAS",
+   "hands": 16,
+   "quota": 710,
+   "target": 0.45
+  },
+  {
+   "floor": "MONACO",
+   "hands": 18,
+   "quota": 940,
+   "target": 0.35
+  }
+ ],
+ "rates": [
+  {
+   "floor": "TUNICA",
+   "hands": 12,
+   "quota": 450,
+   "target": 0.64,
+   "measured": 0.634,
+   "reached": 200000
+  },
+  {
+   "floor": "ATLANTIC CITY",
+   "hands": 14,
+   "quota": 550,
+   "target": 0.55,
+   "measured": 0.542,
+   "reached": 126835
+  },
+  {
+   "floor": "VEGAS",
+   "hands": 16,
+   "quota": 710,
+   "target": 0.45,
+   "measured": 0.457,
+   "reached": 68711
+  },
+  {
+   "floor": "MONACO",
+   "hands": 18,
+   "quota": 940,
+   "target": 0.35,
+   "measured": 0.354,
+   "reached": 31418
+  }
+ ],
+ "wholeRunCleared": 0.056,
+ "decisionsPerHand": 2.033,
+ "valuesPer12HandFloor": {
+  "dealerStumbles": {
+   "mean": 1.7154833333333332,
+   "se": 0.004948456998099968,
+   "n": 60000
+  },
+  "insurance4x": {
+   "mean": 1.6929666666666667,
+   "se": 0.0029433461651899025,
+   "n": 60000
+  },
+  "hotTrips": {
+   "mean": 1.8338666666666668,
+   "se": 0.005102613244792922,
+   "n": 60000
+  },
+  "peek": {
+   "mean": 0.5038307509881444,
+   "se": 0.006301703766692827,
+   "n": 5000,
+   "perPeek": {
+    "mean": 0.16801078797790733,
+    "se": 0.0020772314265238468,
+    "n": 14994
+   },
+   "floorsUsingAllPeeks": 0.999
+  },
+  "whisper": {
+   "mean": 0.0030067371214457243,
+   "se": 0.0003674186696463149,
+   "n": 2500,
+   "perDecision": {
+    "mean": 0.0006013474242891448,
+    "se": 0.00007269516353256475,
+    "n": 12500
+   }
+  }
+ },
+ "seconds": 1049
+}

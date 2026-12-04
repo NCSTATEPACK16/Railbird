@@ -6,5 +6,5 @@
     "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true
   },
-  "include": ["src", "art", "solver", "test", "vitest.config.ts", "../core/src/phe.d.ts"]
+  "include": ["src", "art", "solver", "climb", "test", "vitest.config.ts", "../core/src/phe.d.ts"]
 }

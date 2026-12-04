@@ -115,7 +115,7 @@ describe('profile (save/resume)', () => {
   it('reset progress erases chips, best streak and the Climb meta; keeps settings and the tour flag', () => {
     const s = new MemoryStore();
     saveProfile(s, { chips: 55, bestStreak: 9, tourSeen: true });
-    saveMeta(s, { bestFloor: 1, runs: 3, clears: 1, unlocks: ['atlanticCity'] });
+    saveMeta(s, { bestFloor: 1, bestReached: 2, runs: 3, clears: 1, unlocks: ['atlanticCity'] });
     const settings = { ...DEFAULT_SETTINGS, volume: 1 };
     saveSettings(s, settings);
     resetProgress(s);

@@ -3,12 +3,13 @@
 import HEX from '../../../art/palette/railbird.hex?raw';
 import INDEX_HTML from '../index.html?raw';
 import { describe, expect, it } from 'vitest';
-import { MODIFIER_IDS, parseCards } from '@railbird/core';
+import { EMPTY_META, FLOORS as CLIMB_FLOORS, MODIFIER_IDS, parseCards } from '@railbird/core';
 import { foldColour, GAME_PALETTE, inPalette, PALETTE, parseHexPalette, pal } from '../src/art/palette';
 import { PALETTE as PIXELS_PALETTE, type PixelImage } from '../src/cards/pixels';
 import { drawBack, drawFace, drawFoldedBack, drawFoldedFace, drawWinOutline } from '../src/cards/cardArt';
 import { drawShadow } from '../src/cards/textures';
-import { drawShopBackdrop, drawShopCard } from '../src/climb/climbArt';
+import { drawMetaCard, drawShopBackdrop, drawShopCard } from '../src/climb/climbArt';
+import { applyFloorLook, drawFloorSign } from '../src/climb/floorLook';
 import { drawShareCard } from '../src/heat/shareCard';
 import { drawMiniCard, drawSeatPanel, drawSparkline } from '../src/pit/pitArt';
 import { drawBubble, drawBust, drawChipStack, drawFeltPrint, drawHeatBar, drawNameTag, drawPanel, drawPitFeltPrint } from '../src/table/coachArt';
@@ -101,6 +102,16 @@ describe('every texture drawn in code is palette-only with binary alpha', () => 
     ['seat panel', () => drawSeatPanel({ hole: cards.slice(0, 2), faceUp: true, trips: true, tag: '-40', bank: 960, history: [1000, 960], start: 1000 })],
     ['shop backdrop', () => drawShopBackdrop()],
     ...MODIFIER_IDS.map((id): [string, () => PixelImage] => [`shop card ${id}`, () => drawShopCard(id, 40, 'short')]),
+    ['meta card', () => drawMetaCard(EMPTY_META)],
+    ...CLIMB_FLOORS.map((f, i): [string, () => PixelImage] => [
+      `floor look ${f.id}`,
+      () => {
+        const img = drawTable(SPOTS);
+        applyFloorLook(img, f.id);
+        drawFloorSign(img, f, i);
+        return img;
+      },
+    ]),
     ['share card', () => drawShareCard({ day: '2026-12-01', score: 6200, chips: 1240, multiplier: 5, topMultiplier: 5, correct: 22, decisions: 24, bestStreak: 14, hands: Array(20).fill('clean') })],
     ...(['up', 'hover', 'down'] as const).flatMap((s): [string, () => PixelImage][] => [
       [`primary button ${s}`, () => drawButton(96, 32, 'BET 4X', true, s)],

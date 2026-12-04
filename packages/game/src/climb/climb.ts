@@ -1,54 +1,43 @@
-// High-Limit Climb (brief §6, PLAN §9 S7): floors of N hands with a chip quota, and the Comp Shop before
-// each floor. Pure (no Phaser, no DOM). Hands are the Coach Table session's, dealt from the run seed exactly
-// as they would be with nothing bought; only the settlement goes through core's settleModified, which
-// changes payouts and never the cards (guardrail 4).
+// High-Limit Climb (brief §6; S7 and docs/specs/2026-12-02-climb-floors.md): four floors of N hands with a
+// chip quota, and the Comp Shop before each. Pure (no Phaser, no DOM). The floor rules, prices and power-ups
+// are core's; this file runs them on the Coach Table session. Hands are dealt from the run seed exactly as
+// they would be with nothing bought; only the settlement goes through core's settleModified, which changes
+// payouts and never the cards, and Peek and the Whisper only show what is already there (guardrail 4).
 import {
+  CLEAR_BONUS,
+  CLIMB_START_CHIPS,
+  COMPS_PER_CALL,
   evaluate7,
+  FLOORS,
   floorEffects,
+  floorStatus,
+  FULL_HAND_CHIPS,
+  nextFloorIndex,
   NO_EFFECTS,
+  PRICES,
   settleModified,
+  takePeek,
+  takeWhisper,
+  WELCOME_COMPS,
   type Card,
+  type FloorDef,
   type FloorEffects,
   type ModifiedSettlement,
   type ModifierId,
 } from '@railbird/core';
-import { advance, decide, newSession, startHand, UNIT, type CallResult, type Choice, type Session } from '../coach/session';
+import { advance, decide, decision, newSession, startHand, UNIT, type CallResult, type Choice, type Session } from '../coach/session';
 
-export type FloorId = 'tunica' | 'atlanticCity' | 'vegas' | 'monaco';
-
-export interface FloorDef {
-  readonly id: FloorId;
-  readonly name: string;
-  readonly hands: number;
-  /** Chips needed at the end of the floor. */
-  readonly quota: number;
-  /** Built in this version. */
-  readonly playable: boolean;
-}
-
-// Provisional balance (docs/specs/2026-12-01-s7-full-loop.md). Floors 2-4 are placeholders, not tuned.
-export const FLOORS: readonly FloorDef[] = Object.freeze([
-  { id: 'tunica', name: 'TUNICA', hands: 12, quota: 450, playable: true },
-  { id: 'atlanticCity', name: 'ATLANTIC CITY', hands: 12, quota: 500, playable: false },
-  { id: 'vegas', name: 'VEGAS', hands: 15, quota: 550, playable: false },
-  { id: 'monaco', name: 'MONACO', hands: 15, quota: 600, playable: false },
-]);
-
-export const RUN_START_CHIPS = 500;
-export const WELCOME_COMPS = 12;
-export const COMPS_PER_CALL = 1;
-export const CLEAR_BONUS = 5;
-// Each power-up is worth about 1.7–1.8 Antes a 12-hand floor (S7 spec). Hot Trips costs less because it only
-// pays with Trips on, and Trips' swing lowers the chance of making the quota.
-export const PRICES: Readonly<Record<ModifierId, number>> = Object.freeze({ dealerStumbles: 8, insurance4x: 8, hotTrips: 6 });
+export { CLEAR_BONUS, FLOORS, PRICES, WELCOME_COMPS, type FloorDef };
+export type { FloorId } from '@railbird/core';
+export const RUN_START_CHIPS = CLIMB_START_CHIPS;
 /** Ante + Blind + a 4x Play bet: below this the floor ends. */
-export const FULL_HAND = 6 * UNIT;
+export const FULL_HAND = FULL_HAND_CHIPS;
 
 export type ClimbPhase = 'shop' | 'floor' | 'cleared' | 'failed';
 
 export interface ClimbRun {
   readonly phase: ClimbPhase;
-  /** Index into FLOORS of the floor being shopped for or played. */
+  /** Index into FLOORS of the floor being shopped for or played (the last one played once the run is over). */
   readonly floor: number;
   readonly floorsCleared: number;
   readonly session: Session;
@@ -62,6 +51,10 @@ export interface ClimbRun {
   readonly trips: boolean;
   /** The last hand's settlement with the floor's modifiers applied. */
   readonly lastSettlement: ModifiedSettlement | null;
+  /** Peek: the dealer's hole card shown on this hand, from the flop on; null when not peeking. */
+  readonly peek: Card | null;
+  /** The chips at the end of the last floor played (the result panel quotes them against its quota). */
+  readonly lastFloorBank: number | null;
 }
 
 export interface RunOptions {
@@ -86,6 +79,8 @@ export function newRun(opts: RunOptions): ClimbRun {
     handsPlayed: 0,
     trips: false,
     lastSettlement: null,
+    peek: null,
+    lastFloorBank: null,
   };
 }
 
@@ -114,7 +109,7 @@ export function buy(run: ClimbRun, id: ModifierId): ClimbRun {
 /** Leaves the shop: the bought power-ups are live for this floor. */
 export function enterFloor(run: ClimbRun): ClimbRun {
   if (run.phase !== 'shop') throw new Error(`Not in the shop (${run.phase})`);
-  return { ...run, phase: 'floor', effects: floorEffects(run.bought), handsPlayed: 0, compsEarned: 0, lastSettlement: null };
+  return { ...run, phase: 'floor', effects: floorEffects(run.bought), handsPlayed: 0, compsEarned: 0, lastSettlement: null, peek: null };
 }
 
 export function canDeal(run: ClimbRun): boolean {
@@ -126,14 +121,32 @@ export function climbDeal(run: ClimbRun): ClimbRun {
   if (!canDeal(run)) throw new Error(`Can't deal now (${run.phase})`);
   // There's no top-up on a floor: Trips sits out a hand the bank can't cover with a 4x Play bet as well.
   const trips = run.trips && run.session.bank >= FULL_HAND + UNIT;
-  return { ...run, session: startHand(run.session, { trips }), lastSettlement: null };
+  return { ...run, session: startHand(run.session, { trips }), lastSettlement: null, peek: null };
 }
 
-/** A call earns comps when it's right (graded as at the Coach Table), never for winning. */
-export function climbDecide(run: ClimbRun, choice: Choice): { run: ClimbRun; call: CallResult } {
+/** True while Coach's Whisper should show the exact EV of this decision. */
+export function whispering(run: ClimbRun): boolean {
+  return run.phase === 'floor' && run.effects.whispersLeft > 0 && decision(run.session) !== null;
+}
+
+/**
+ * A call earns comps when it's right (graded as at the Coach Table, with the decision's EV in the session),
+ * never for winning. A check before the flop spends a Peek if one is left: the dealer's first hole card shows
+ * from the flop on. A decision Coach's Whisper spoke for spends one (`whispered`: the scene says whether it
+ * did; pure callers default to yes).
+ */
+export function climbDecide(run: ClimbRun, choice: Choice, opts: { whispered?: boolean } = {}): { run: ClimbRun; call: CallResult } {
+  const street = decision(run.session)?.street;
   const { session, call } = decide(run.session, choice);
   const earned = call.verdict === 'right' ? COMPS_PER_CALL : 0;
-  return { run: { ...run, session, comps: run.comps + earned, compsEarned: run.compsEarned + earned }, call };
+  let effects = opts.whispered === false ? run.effects : takeWhisper(run.effects).effects;
+  let peek = run.peek;
+  if (street === 'preflop' && choice === 'check') {
+    const p = takePeek(effects);
+    effects = p.effects;
+    if (p.peek) peek = run.session.hand!.deal.dealer[0];
+  }
+  return { run: { ...run, session, effects, peek, comps: run.comps + earned, compsEarned: run.compsEarned + earned }, call };
 }
 
 /** One CONTINUE; at settlement the floor's modifiers are applied and the floor may end. */
@@ -163,17 +176,18 @@ export function climbAdvance(run: ClimbRun): ClimbRun {
 }
 
 function endOfHand(run: ClimbRun): ClimbRun {
-  const floor = floorOf(run);
-  const broke = run.session.bank < FULL_HAND;
-  if (run.handsPlayed < floor.hands && !broke) return run;
-  if (run.session.bank < floor.quota) return { ...run, phase: 'failed' };
+  const status = floorStatus(floorOf(run), run.handsPlayed, run.session.bank);
+  if (status === 'playing') return run;
+  const ended = { ...run, lastFloorBank: run.session.bank };
+  if (status === 'failed') return { ...ended, phase: 'failed' };
   const cleared = {
-    ...run,
+    ...ended,
     floorsCleared: run.floorsCleared + 1,
     comps: run.comps + CLEAR_BONUS,
     compsEarned: run.compsEarned + CLEAR_BONUS,
   };
-  const next = FLOORS[run.floor + 1];
-  if (!next?.playable) return { ...cleared, phase: 'cleared' };
-  return { ...cleared, phase: 'shop', floor: run.floor + 1, bought: [], effects: NO_EFFECTS };
+  const next = nextFloorIndex(run.floor);
+  if (next === null) return { ...cleared, phase: 'cleared' };
+  // The power-ups were this floor's only; the next floor's shop starts empty-handed.
+  return { ...cleared, phase: 'shop', floor: next, bought: [], effects: NO_EFFECTS };
 }

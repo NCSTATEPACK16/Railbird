@@ -6,7 +6,8 @@ import { MODIFIER_IDS, type ModifierId } from '@railbird/core';
 import { textWidth } from '../cards/glyphs';
 import { addPixelTexture } from '../cards/textures';
 import { buy, canBuy, enterFloor, floorOf, nextRun, PRICES, type ClimbRun } from '../climb/climb';
-import { drawShopBackdrop, drawShopCard, type ShopCardState } from '../climb/climbArt';
+import { drawMetaCard, drawShopBackdrop, drawShopCard, type ShopCardState } from '../climb/climbArt';
+import { loadMeta, type ClimbMeta } from '../climb/meta';
 import { CLIMB_MISC, VALUE_LINES } from '../climb/climbLines';
 import { bubbleLines } from '../coach/bubble';
 import { formatChips } from '../heat/shareCard';
@@ -22,10 +23,17 @@ import { SPOTS } from '../view/spots';
 import type { ClimbOptions } from './ClimbScene';
 import { modeMenu, type MenuDef } from './modes';
 
-const BUY_LABEL: Record<ModifierId, string> = { dealerStumbles: 'BUY STUMBLES', insurance4x: 'BUY INSURANCE', hotTrips: 'BUY HOT TRIPS' };
+const BUY_LABEL: Record<ModifierId, string> = {
+  dealerStumbles: 'BUY STUMBLES',
+  insurance4x: 'BUY INSURANCE',
+  hotTrips: 'BUY HOT TRIPS',
+  peek: 'BUY PEEK',
+  whisper: 'BUY WHISPER',
+};
 
 export class CompShopScene extends Phaser.Scene {
   private run!: ClimbRun;
+  private meta!: ClimbMeta;
   private cardImages: Phaser.GameObjects.Image[] = [];
   private buyButtons: PixelButton[] = [];
   private column: PixelButton[] = [];
@@ -45,12 +53,18 @@ export class CompShopScene extends Phaser.Scene {
     // A run in the shop carries on; anything else (none yet, a finished run) starts a new one.
     this.run = nextRun(saved, opts.seed);
     this.registry.set('climbRun', this.run);
+    this.meta = loadMeta(opts.store);
     this.menuOpen = false;
     this.column = [];
     this.buyButtons = [];
 
     this.add.image(0, 0, addPixelTexture(this, 'shop-backdrop', drawShopBackdrop())).setOrigin(0, 0);
-    this.cardImages = shopCards().map((r) => this.add.image(r.x, r.y, '__DEFAULT').setOrigin(0, 0));
+    const cards = shopCards();
+    this.cardImages = MODIFIER_IDS.map((_, i) => this.add.image(cards[i]!.x, cards[i]!.y, '__DEFAULT').setOrigin(0, 0));
+    const metaSlot = cards[MODIFIER_IDS.length]!;
+    const m = this.meta;
+    const metaKey = `shop-meta-${m.bestFloor}-${m.bestReached}-${m.runs}-${m.clears}`;
+    this.add.image(metaSlot.x, metaSlot.y, addPixelTexture(this, metaKey, drawMetaCard(m))).setOrigin(0, 0);
     const artie = bustRect(SPOTS.anchors.artieBust, SPOTS);
     this.add.image(artie.x, artie.y, addPixelTexture(this, 'bust-artie-advise', drawBust('artie', 'advise'))).setOrigin(0, 0);
     this.bubble = this.add.image(0, 0, '__DEFAULT').setOrigin(0, 0);
@@ -194,6 +208,8 @@ export class CompShopScene extends Phaser.Scene {
         chips: this.run.session.bank,
         floor: floorOf(this.run).name,
         items: MODIFIER_IDS.map((id) => ({ id, price: PRICES[id], state: this.itemState(id) })),
+        floorIndex: this.run.floor,
+        meta: { ...this.meta, unlocks: [...this.meta.unlocks] },
         bubble: [...this.bubbleText],
         labels: this.slots().map((s) => s.label),
       }),

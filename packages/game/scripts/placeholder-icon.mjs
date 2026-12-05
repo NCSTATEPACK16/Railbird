@@ -5,8 +5,8 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 
 const OUT = new URL('../public/icons/', import.meta.url);
-// Palette: src/cards/pixels.ts (ink, felt, feltLight, cream, creamShade, accent, wood).
-const C = { ink: '#1a1626', felt: '#1f6b45', lit: '#25784d', cream: '#f4ecd8', shade: '#d9ccb0', accent: '#d6337a', wood: '#5a3825' };
+// Every colour is a line of the locked palette, art/palette/railbird.hex (pnpm art:check scans these PNGs).
+const C = { ink: '#191526', felt: '#1e6e49', lit: '#197645', cream: '#ede9dd', shade: '#e9d1ba', accent: '#c62570', wood: '#563226' };
 const R = ['####.', '#...#', '#...#', '####.', '#.#..', '#..#.', '#...#'];
 
 function design(pad) {

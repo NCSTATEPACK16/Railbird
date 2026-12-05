@@ -22,7 +22,7 @@ export const VALUE_LINES: Readonly<Record<ModifierId, string>> = {
   insurance4x: 'Half back on your first lost 4X bet. Worth about 1.7 Antes a floor.',
   hotTrips: 'Every Trips line pays one more, but only with Trips on. Then it is worth about 1.8 Antes a floor.',
   peek: "Check before the flop and you'll see one of Dolly's cards, 3 times. Used well, about 0.5 Antes a floor.",
-  whisper: 'The exact EVs, 5 times. By the book it adds almost nothing in chips; it shows you why each call is right.',
+  whisper: 'The exact EVs, 5 times. By the book it adds almost nothing in chips. It shows you why each call is right.',
 };
 
 const CHANGED: Readonly<Record<PayoutModifierId, (st: ModifiedSettlement) => string>> = {

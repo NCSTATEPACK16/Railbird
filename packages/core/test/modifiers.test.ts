@@ -7,8 +7,14 @@ import {
   MODIFIERS,
   MODIFIER_IDS,
   NO_EFFECTS,
+  PAYOUT_MODIFIERS,
+  INFO_MODIFIERS,
+  PEEK_HANDS,
+  WHISPER_DECISIONS,
   floorEffects,
   settleModified,
+  takePeek,
+  takeWhisper,
   type FloorEffects,
   type ModifierId,
   type ModifiedInput,
@@ -46,8 +52,9 @@ const SUBSETS: ModifierId[][] = Array.from({ length: 1 << MODIFIER_IDS.length },
 );
 
 describe('modifier data', () => {
-  it('has the three Comp Shop power-ups, each with a name and an effect line', () => {
-    expect(MODIFIER_IDS).toEqual(['dealerStumbles', 'insurance4x', 'hotTrips']);
+  it('has the five Comp Shop power-ups, each with a name and an effect line', () => {
+    expect(MODIFIER_IDS).toEqual(['dealerStumbles', 'insurance4x', 'hotTrips', 'peek', 'whisper']);
+    expect([...PAYOUT_MODIFIERS, ...INFO_MODIFIERS]).toEqual([...MODIFIER_IDS]);
     for (const id of MODIFIER_IDS) {
       expect(MODIFIERS[id].name.length).toBeGreaterThan(0);
       expect(MODIFIERS[id].effect.length).toBeGreaterThan(0);
@@ -70,12 +77,50 @@ describe('modifier data', () => {
     expect(Object.isFrozen(HOT_TRIPS_PAY_TABLE)).toBe(true);
   });
 
-  it('floorEffects keeps one of each, in shop order, with insurance unused', () => {
+  it('floorEffects keeps one of each, in shop order, with nothing used', () => {
     expect(floorEffects(['hotTrips', 'dealerStumbles', 'hotTrips'])).toEqual({
       active: ['dealerStumbles', 'hotTrips'],
       insuranceUsed: false,
+      peeksLeft: 0,
+      whispersLeft: 0,
     });
-    expect(NO_EFFECTS).toEqual({ active: [], insuranceUsed: false });
+    expect(floorEffects(['whisper', 'peek'])).toEqual({ active: ['peek', 'whisper'], insuranceUsed: false, peeksLeft: 3, whispersLeft: 5 });
+    expect(NO_EFFECTS).toEqual({ active: [], insuranceUsed: false, peeksLeft: 0, whispersLeft: 0 });
+    expect([PEEK_HANDS, WHISPER_DECISIONS]).toEqual([3, 5]);
+  });
+});
+
+describe('information power-ups', () => {
+  it('Peek spends one per peeked hand, three a floor, then says no', () => {
+    let fx = floorEffects(['peek']);
+    for (let left = 2; left >= 0; left--) {
+      const r = takePeek(fx);
+      expect(r.peek).toBe(true);
+      expect(r.effects.peeksLeft).toBe(left);
+      fx = r.effects;
+    }
+    expect(takePeek(fx)).toEqual({ effects: fx, peek: false });
+    expect(takePeek(NO_EFFECTS)).toEqual({ effects: NO_EFFECTS, peek: false });
+  });
+
+  it("Coach's Whisper covers the next five decisions, then says no", () => {
+    let fx = floorEffects(['whisper']);
+    for (let i = 0; i < 5; i++) {
+      const r = takeWhisper(fx);
+      expect(r.whisper).toBe(true);
+      fx = r.effects;
+    }
+    expect(fx.whispersLeft).toBe(0);
+    expect(takeWhisper(fx)).toEqual({ effects: fx, whisper: false });
+  });
+
+  it('Peek and Whisper never change a payout', () => {
+    const fx = floorEffects(['peek', 'whisper']);
+    for (const inp of [input(H.pairQ, H.pairK), input(H.aceHigh, s('Kd Jc 8h 5s 3c')), input(H.trips, H.pairK, 1, 10)]) {
+      const r = settleModified(inp, fx);
+      expect(r.settlement).toEqual({ ...settle(inp), refund: 0, changedBy: [] });
+      expect(r.effects).toBe(fx);
+    }
   });
 });
 
@@ -128,7 +173,7 @@ describe('settleModified', () => {
     expect(first.settlement.refund).toBe(20);
     expect(first.settlement.net).toBe(settle(input(H.pairQ, H.pairK)).net + 20);
     expect(first.settlement.changedBy).toEqual(['insurance4x']);
-    expect(first.effects).toEqual({ active: ['insurance4x'], insuranceUsed: true });
+    expect(first.effects).toEqual({ active: ['insurance4x'], insuranceUsed: true, peeksLeft: 0, whispersLeft: 0 });
     const second = settleModified(input(H.pairQ, H.pairK), first.effects);
     expect(second.settlement.refund).toBe(0);
     expect(second.settlement.play.net).toBe(-40);
@@ -171,6 +216,19 @@ describe('modifiers never touch the deck, the shuffle or the RNG', () => {
     expect(text).not.toMatch(/Math\.random|shuffle|mulberry|FULL_DECK|deckWithout|createHand/);
   });
 
+  it('the peek EV and the floor rules have no randomness or shuffling either', () => {
+    const more = import.meta.glob<string>(['../src/ev/peek.ts', '../src/climb.ts', '../src/climbMeta.ts'], {
+      query: '?raw',
+      import: 'default',
+      eager: true,
+    });
+    expect(Object.keys(more)).toHaveLength(3);
+    for (const [file, src] of Object.entries(more)) {
+      expect(src, file).not.toMatch(/from '\.\.?\/rng'|from '\.\.?\/handMachine'/);
+      expect(src, file).not.toMatch(/Math\.random|shuffle|mulberry|createHand/);
+    }
+  });
+
   /** A Climb-like floor: 12 hands from one seeded stream, each settled with the floor's modifiers. */
   function floor(seed: number, active: readonly ModifierId[]): { cards: Card[][]; next: number; net: number } {
     const rng = mulberry32(seed);
@@ -185,6 +243,7 @@ describe('modifiers never touch the deck, the shuffle or the RNG', () => {
       const d = hand.deal;
       const player = evaluate7(d.player[0], d.player[1], ...d.board);
       const dealer = evaluate7(d.dealer[0], d.dealer[1], ...d.board);
+      fx = takeWhisper(takePeek(fx).effects).effects; // the information power-ups are spent as on a floor
       const r = settleModified({ ante: 10, trips: 10, play: 4, player, dealer }, fx);
       fx = r.effects;
       net += r.settlement.net;
@@ -221,6 +280,8 @@ describe('modifiers never touch the deck, the shuffle or the RNG', () => {
       for (const subset of SUBSETS) {
         settleModified(input(H.pairQ, H.pairK, 4, 10), floorEffects(subset));
         settleModified(input(H.trips, H.pair3, 1, 10), floorEffects(subset));
+        takePeek(floorEffects(subset));
+        takeWhisper(floorEffects(subset));
       }
       expect(spy).not.toHaveBeenCalled();
     } finally {

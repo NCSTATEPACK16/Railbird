@@ -8,7 +8,8 @@
     "test": "vitest run",
     "solve": "node --import ./solver/ts-resolve.mjs solver/solve.ts",
     "bench:flop": "node --import ./solver/ts-resolve.mjs solver/bench-flop.ts",
-    "montecarlo": "node --import ./solver/ts-resolve.mjs solver/montecarlo.ts"
+    "montecarlo": "node --import ./solver/ts-resolve.mjs solver/montecarlo.ts",
+    "climb:sim": "node --import ./solver/ts-resolve.mjs climb/sim.ts"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

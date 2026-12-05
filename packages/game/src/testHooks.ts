@@ -60,9 +60,20 @@ export interface PitSnapshot {
   watched: { hands: number; you: number; seats: number[] } | null;
 }
 
+export interface ClimbMetaSnapshot {
+  bestFloor: number;
+  bestReached: number;
+  runs: number;
+  clears: number;
+  unlocks: string[];
+}
+
 export interface ClimbSnapshot {
   phase: 'shop' | 'floor' | 'cleared' | 'failed';
   floor: string;
+  /** Index into the floors of the floor on the table (the one just played while phase is shop). */
+  floorIndex: number;
+  floorsCleared: number;
   handsPlayed: number;
   hands: number;
   quota: number;
@@ -71,7 +82,14 @@ export interface ClimbSnapshot {
   insuranceUsed: boolean;
   trips: boolean;
   lastChange: string[];
-  meta: { bestFloor: number; runs: number; clears: number; unlocks: string[] };
+  peeksLeft: number;
+  whispersLeft: number;
+  /** The dealer card Peek is showing on this hand (face up from the flop), or null. */
+  peek: number | null;
+  peekShown: boolean;
+  /** The floor-end panel's lines, once a floor is over. */
+  endPanel: string[];
+  meta: ClimbMetaSnapshot;
 }
 
 export interface CoachSnapshot {
@@ -110,6 +128,8 @@ export interface ShopSnapshot {
   chips: number;
   floor: string;
   items: { id: string; price: number; state: 'buy' | 'short' | 'owned' }[];
+  floorIndex: number;
+  meta: ClimbMetaSnapshot;
   bubble: string[];
   labels: string[];
 }

@@ -8,6 +8,9 @@ import { RegularsPitScene } from './scenes/RegularsPitScene';
 import { TitleScene } from './scenes/TitleScene';
 import { SettingsScene } from './scenes/SettingsScene';
 import { ResultsScene } from './scenes/ResultsScene';
+import { DrillsScene } from './scenes/DrillsScene';
+import { FlashcardsScene } from './scenes/FlashcardsScene';
+import { RiverDrillScene } from './scenes/RiverDrillScene';
 import { installAudio } from './audio/player';
 import { masterGain } from './audio/sfx';
 import { displayTitle } from './gameTitle';
@@ -88,9 +91,10 @@ if (query.get('scene') === 'lab') {
   game.registry.set('pitOptions', { ...options, seed });
   // Climb meta-unlocks persist through the same store (loadMeta and saveMeta swallow a refusing one).
   game.registry.set('climbOptions', { ...options, seed, store } satisfies ClimbOptions);
-  // The Title is home. ?mode=coach | heat | pit | climb deep-links into a mode (the Climb starts in the
+  // The Title is home. ?mode=coach | heat | pit | climb | drills deep-links into a mode (the Climb starts in the
   // Comp Shop); a deep link never starts the first-run tour, which is for players who came in the front door.
-  const first = { coach: 'CoachTable', heat: 'HeatCheck', pit: 'RegularsPit', climb: 'CompShop' }[query.get('mode') ?? ''] ?? 'Title';
+  const first =
+    { coach: 'CoachTable', heat: 'HeatCheck', pit: 'RegularsPit', climb: 'CompShop', drills: 'Drills' }[query.get('mode') ?? ''] ?? 'Title';
   game.registry.set('tourAllowed', !query.has('mode'));
   game.scene.add('Title', TitleScene, first === 'Title');
   game.scene.add('Settings', SettingsScene, false);
@@ -100,6 +104,9 @@ if (query.get('scene') === 'lab') {
   game.scene.add('RegularsPit', RegularsPitScene, first === 'RegularsPit');
   game.scene.add('Climb', ClimbScene, false);
   game.scene.add('CompShop', CompShopScene, first === 'CompShop');
+  game.scene.add('Drills', DrillsScene, first === 'Drills');
+  game.scene.add('Flashcards', FlashcardsScene, false);
+  game.scene.add('RiverDrill', RiverDrillScene, false);
 }
 
 let pending = 0;

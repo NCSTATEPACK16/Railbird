@@ -1,6 +1,7 @@
 // The Coach Table session log behind the Results screen. Pure. The Session clears its calls every hand,
 // so the scene logs each call (with its exact-EV cost, when known) and each settled hand's net here.
 import type { RuleId, Street } from '@railbird/core';
+import { bubbleLines } from './bubble';
 import { RULE_LINES } from './lines';
 import type { CallResult, Choice, DecisionEv, Verdict } from './session';
 
@@ -79,6 +80,8 @@ export function logHand(log: SessionLog, net: number): SessionLog {
   return { ...log, hands: log.hands + 1, net: log.net + net };
 }
 
+const withTake = (c: LoggedCall): Mistake => ({ ...c, take: RULE_LINES[c.ruleId].wrong });
+
 /** The session in numbers, with the `top` costliest wrong calls (known costs first, highest first). */
 export function summarize(log: SessionLog, top = 3): Summary {
   const right = log.calls.filter((c) => c.verdict === 'right').length;
@@ -91,7 +94,7 @@ export function summarize(log: SessionLog, top = 3): Summary {
     rate: log.calls.length ? Math.round((right / log.calls.length) * 100) : null,
     bestStreak: log.bestStreak,
     net: log.net,
-    mistakes: ranked.slice(0, top).map((c) => ({ ...c, take: RULE_LINES[c.ruleId].wrong })),
+    mistakes: ranked.slice(0, top).map(withTake),
   };
 }
 
@@ -103,10 +106,41 @@ const CALL_NAMES: Readonly<Record<Choice, string>> = {
   fold: 'FOLD',
 };
 
-/** Two pixel-font lines: what happened, and what it cost. */
+/** Two pixel-font lines: what happened, and what it cost ("THAT CHECK COST 0.34 ANTES", brief §5b). */
 export function mistakeLines(m: LoggedCall): [string, string] {
   return [
     `${m.street.toUpperCase()}: ${CALL_NAMES[m.choice]}, BOOK SAYS ${CALL_NAMES[m.advised]}`,
-    m.cost === null ? 'COST N/A' : `COST ${m.cost.toFixed(2)} ANTES`,
+    m.cost === null ? 'COST N/A' : `THAT ${CALL_NAMES[m.choice]} COST ${m.cost.toFixed(2)} ANTES`,
   ];
+}
+
+/** The mistake receipt: hand `handNo`'s wrong calls, in the order they were made (preflop, flop, river). */
+export function handReceipt(log: SessionLog, handNo: number): Mistake[] {
+  const prefix = `${handNo}:`;
+  return log.calls.filter((c) => c.verdict === 'wrong' && c.id.startsWith(prefix)).map(withTake);
+}
+
+/** The receipt panel's outer width in world px (text is 10 px narrower). */
+export const RECEIPT_W = 252;
+
+export type ReceiptKind = 'title' | 'what' | 'cost' | 'take' | 'total';
+
+export interface ReceiptLine {
+  readonly text: string;
+  readonly kind: ReceiptKind;
+}
+
+/** The receipt's lines, built from the Results screen's own formatting (mistakeLines and the rule's line). */
+export function receiptLines(mistakes: readonly Mistake[]): ReceiptLine[] {
+  const out: ReceiptLine[] = [{ text: 'MISTAKE RECEIPT. TAP TO CLOSE.', kind: 'title' }];
+  for (const m of mistakes) {
+    const [what, cost] = mistakeLines(m);
+    out.push({ text: what, kind: 'what' }, { text: cost, kind: 'cost' });
+    for (const l of bubbleLines(m.take, RECEIPT_W - 10)) out.push({ text: l, kind: 'take' });
+  }
+  if (mistakes.length > 1 && mistakes.every((m) => m.cost !== null)) {
+    const total = mistakes.reduce((sum, m) => sum + m.cost!, 0);
+    out.push({ text: `THIS HAND: ${total.toFixed(2)} ANTES`, kind: 'total' });
+  }
+  return out;
 }

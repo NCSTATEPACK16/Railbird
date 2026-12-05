@@ -72,7 +72,7 @@ describe('session summary (Results screen)', () => {
     let log = logCall(emptyLog(), call('1:flop', 'FL_HIDDEN_PAIR', 'check', 'bet2x', 'wrong', 'flop'), ev({ check: 0.344 }), 0);
     log = logCall(log, call('2:river', 'RV_FOLD', 'bet1x', 'fold', 'wrong', 'river'), null, 0);
     const [a, b] = summarize(log).mistakes;
-    expect(mistakeLines(a!)).toEqual(['FLOP: CHECK, BOOK SAYS BET 2X', 'COST 0.34 ANTES']);
+    expect(mistakeLines(a!)).toEqual(['FLOP: CHECK, BOOK SAYS BET 2X', 'THAT CHECK COST 0.34 ANTES']);
     expect(mistakeLines(b!)).toEqual(['RIVER: BET 1X, BOOK SAYS FOLD', 'COST N/A']);
   });
 });
@@ -191,15 +191,16 @@ describe('menu screens layout', () => {
       for (let j = i + 1; j < slots.length; j++) expect(overlaps(slots[i]!.hit, slots[j]!.hit), `${slots[i]!.label}/${slots[j]!.label}`).toBe(false);
   };
 
-  it('title: five buttons in a centred column', () => {
-    expect(TITLE_MENU.map((m) => m.label)).toEqual(['COACH TABLE', 'DAILY HEAT CHECK', "REGULARS' PIT", 'HIGH-LIMIT CLIMB', 'SETTINGS']);
+  it('title: six buttons in a 2×3 grid centred on the core (training.test.ts checks the grid)', () => {
     const slots = titleSlots(TITLE_MENU.map((m) => m.label));
     check(slots);
-    for (const s of slots) expect(s.visible.x + s.visible.w / 2).toBe(480);
+    const left = Math.min(...slots.map((s) => s.visible.x));
+    const right = Math.max(...slots.map((s) => s.visible.x + s.visible.w));
+    expect((left + right) / 2).toBe(480);
   });
 
   it('settings, the reset confirm and results keep 44×44 targets inside the core', () => {
-    check(settingsSlots(['SOUND: ON', '-', '+', 'DEAL: NORMAL', 'MOTION: FULL', 'REPLAY TOUR', 'RESET', 'BACK']));
+    check(settingsSlots(['SOUND: ON', '-', '+', 'DEAL: NORMAL', 'MOTION: FULL', 'X-RAY: OFF', 'HINT: OFF', 'REPLAY TOUR', 'RESET', 'BACK']));
     check(confirmSlots(['ERASE', 'KEEP']));
     check(resultsSlots(['PLAY ON', 'TITLE']));
   });
@@ -219,8 +220,8 @@ describe('menu screens layout', () => {
 import { modeMenuLabels } from '../src/scenes/modes';
 
 describe('MODES menu', () => {
-  it('lists the other modes and BACK on the Coach Table; elsewhere TITLE takes the Coach Table slot', () => {
-    expect(modeMenuLabels('CoachTable')).toEqual(['HeatCheck', 'RegularsPit', 'Climb', 'BACK']);
+  it('lists DRILLS, two other modes and BACK on the Coach Table; elsewhere TITLE takes the Coach Table slot', () => {
+    expect(modeMenuLabels('CoachTable')).toEqual(['Drills', 'HeatCheck', 'RegularsPit', 'BACK']);
     expect(modeMenuLabels('RegularsPit')).toEqual(['Title', 'HeatCheck', 'Climb', 'BACK']);
     expect(modeMenuLabels('Climb')).toEqual(['Title', 'HeatCheck', 'RegularsPit', 'BACK']);
     for (const k of ['CoachTable', 'HeatCheck', 'RegularsPit', 'Climb'] as const) expect(modeMenuLabels(k).length).toBeLessThanOrEqual(4);

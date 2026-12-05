@@ -27,10 +27,12 @@ export function sceneFor(key: ModeKey, run: ClimbRun | undefined): string {
 /**
  * The menu's labels, four at most (the column's limit). Away from the Coach Table, TITLE takes the
  * COACH TABLE slot: the Title is the hub, and the Coach Table is one tap from it (its own way out is END).
+ * On the Coach Table, DRILLS (its free training) takes the CLIMB slot; the Climb is one tap from the Title.
  */
-export function modeMenuLabels(current: ModeKey): (ModeKey | 'Title' | 'BACK')[] {
-  const others = MODES.map((m) => m.key).filter((k) => k !== current && (current === 'CoachTable' || k !== 'CoachTable'));
-  return [...(current === 'CoachTable' ? [] : (['Title'] as const)), ...others, 'BACK'];
+export function modeMenuLabels(current: ModeKey): (ModeKey | 'Title' | 'Drills' | 'BACK')[] {
+  if (current === 'CoachTable') return ['Drills', 'HeatCheck', 'RegularsPit', 'BACK'];
+  const others = MODES.map((m) => m.key).filter((k) => k !== current && k !== 'CoachTable');
+  return ['Title', ...others, 'BACK'];
 }
 
 export function modeMenu(scene: Phaser.Scene, current: ModeKey, back: () => void): MenuDef[] {
@@ -38,6 +40,7 @@ export function modeMenu(scene: Phaser.Scene, current: ModeKey, back: () => void
   return modeMenuLabels(current).map((k) => {
     if (k === 'BACK') return { label: 'BACK', primary: true, act: back };
     if (k === 'Title') return { label: 'TITLE', primary: false, act: () => scene.scene.start('Title') };
+    if (k === 'Drills') return { label: 'DRILLS', primary: false, act: () => scene.scene.start('Drills', { from: current }) };
     return { label: MODES.find((m) => m.key === k)!.label, primary: false, act: () => go(k) };
   });
 }

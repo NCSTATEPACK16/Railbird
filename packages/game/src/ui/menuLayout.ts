@@ -1,4 +1,4 @@
-// Layouts for the menu screens (Title, Settings, Results), in world px inside the 640 core (160–800).
+// Layouts for the menu screens (Title, Settings, Results; the drills are in drillLayout.ts), in world px inside the 640 core (160–800).
 // Visible pills are 32 tall; every hit area is at least 44×44 (PLAN §3).
 import { BUTTON_H, MIN_HIT, type ButtonSlot } from '../view/buttons';
 
@@ -13,10 +13,12 @@ export function slot(label: string, x: number, vy: number, w: number): ButtonSlo
   return { label, visible: { x, y: vy, w, h: BUTTON_H }, hit: { x: x - (hw - w) / 2, y: vy - pad, w: hw, h: MIN_HIT } };
 }
 
-export type TitleTarget = 'CoachTable' | 'HeatCheck' | 'RegularsPit' | 'Climb' | 'Settings';
+export type TitleTarget = 'CoachTable' | 'Drills' | 'HeatCheck' | 'RegularsPit' | 'Climb' | 'Settings';
 
+/** Row-major in a 2×3 grid: the trainer and its drills on top, then the other modes, then Settings. */
 export const TITLE_MENU: readonly { label: string; target: TitleTarget }[] = [
   { label: 'COACH TABLE', target: 'CoachTable' },
+  { label: 'DRILLS', target: 'Drills' },
   { label: 'DAILY HEAT CHECK', target: 'HeatCheck' },
   { label: "REGULARS' PIT", target: 'RegularsPit' },
   { label: 'HIGH-LIMIT CLIMB', target: 'Climb' },
@@ -24,39 +26,54 @@ export const TITLE_MENU: readonly { label: string; target: TitleTarget }[] = [
 ];
 
 const TITLE_W = 160;
-export const TITLE_FIRST_Y = 112;
+const TITLE_GAP = 16;
+export const TITLE_FIRST_Y = 116;
 
+/** Two columns of 160-wide pills, centred on the core, one 44-px row each. */
 export function titleSlots(labels: readonly string[]): ButtonSlot[] {
-  return labels.map((l, i) => slot(l, CENTRE_X - TITLE_W / 2, TITLE_FIRST_Y + i * MIN_HIT, TITLE_W));
+  const left = CENTRE_X - TITLE_W - TITLE_GAP / 2;
+  return labels.map((l, i) => slot(l, left + (i % 2) * (TITLE_W + TITLE_GAP), TITLE_FIRST_Y + Math.floor(i / 2) * MIN_HIT, TITLE_W));
 }
 
-// Settings: a label column on the left, controls on the right, one 44-tall row each.
-export const SETTINGS_LABEL_X = 208;
-export const SETTINGS_CTRL_X = 456;
-export const SETTINGS_CTRL_W = 136;
-export const SETTINGS_FIRST_Y = 56;
+// Settings: two columns of four rows (a label, then its control), BACK centred underneath.
+const SETTINGS_LABEL_W = 80;
+export const SETTINGS_CTRL_W = 128;
+const SETTINGS_COL_W = SETTINGS_LABEL_W + 16 + SETTINGS_CTRL_W;
+const SETTINGS_COL_GAP = 32;
+const SETTINGS_LEFT = CENTRE_X - SETTINGS_COL_W - SETTINGS_COL_GAP / 2;
+export const SETTINGS_FIRST_Y = 60;
+export const SETTINGS_ROWS = 4;
 const SMALL_W = 44;
 
-/** The row's top (visible pill) y. */
-export const settingsRowY = (row: number) => SETTINGS_FIRST_Y + row * MIN_HIT;
+/** Where row `row` (0–7) sits: column row ÷ 4, its label x, its control x and its top (visible pill) y. */
+export function settingsRow(row: number): { labelX: number; ctrlX: number; y: number } {
+  const col = Math.floor(row / SETTINGS_ROWS);
+  const labelX = SETTINGS_LEFT + col * (SETTINGS_COL_W + SETTINGS_COL_GAP);
+  return { labelX, ctrlX: labelX + SETTINGS_LABEL_W + 16, y: SETTINGS_FIRST_Y + (row % SETTINGS_ROWS) * MIN_HIT };
+}
 
 /**
- * Labels in order: sound, volume −, volume +, deal speed, motion, replay tour, reset, back.
- * Volume − and + share row 1, with the number shown between them.
+ * Labels in order: sound, volume −, volume +, deal speed, motion (left column); X-Ray, auto hint, replay
+ * tour, reset (right column); back. Volume − and + share row 1, with the number shown between them.
  */
 export function settingsSlots(labels: readonly string[]): ButtonSlot[] {
-  if (labels.length !== 8) throw new Error(`Settings has 8 controls, got ${labels.length}`);
-  const [sound, minus, plus, deal, motion, tour, reset, back] = labels as [string, string, string, string, string, string, string, string];
-  const wide = (l: string, row: number) => slot(l, SETTINGS_CTRL_X, settingsRowY(row), SETTINGS_CTRL_W);
+  if (labels.length !== 10) throw new Error(`Settings has 10 controls, got ${labels.length}`);
+  const [sound, minus, plus, deal, motion, xray, hint, tour, reset, back] = labels as [
+    string, string, string, string, string, string, string, string, string, string,
+  ];
+  const wide = (l: string, row: number) => slot(l, settingsRow(row).ctrlX, settingsRow(row).y, SETTINGS_CTRL_W);
+  const vol = settingsRow(1);
   return [
     wide(sound, 0),
-    slot(minus, SETTINGS_CTRL_X, settingsRowY(1), SMALL_W),
-    slot(plus, SETTINGS_CTRL_X + SETTINGS_CTRL_W - SMALL_W, settingsRowY(1), SMALL_W),
+    slot(minus, vol.ctrlX, vol.y, SMALL_W),
+    slot(plus, vol.ctrlX + SETTINGS_CTRL_W - SMALL_W, vol.y, SMALL_W),
     wide(deal, 2),
     wide(motion, 3),
-    wide(tour, 4),
-    wide(reset, 5),
-    slot(back, CENTRE_X - 48, settingsRowY(6), 96),
+    wide(xray, 4),
+    wide(hint, 5),
+    wide(tour, 6),
+    wide(reset, 7),
+    slot(back, CENTRE_X - 48, SETTINGS_FIRST_Y + SETTINGS_ROWS * MIN_HIT + 16, 96),
   ];
 }
 

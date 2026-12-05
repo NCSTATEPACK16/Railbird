@@ -44,7 +44,10 @@ describe('riverEvPeek', () => {
   });
 });
 
-describe('flopEvPeek', () => {
+// The averaging test solves the flop once per card the dealer could show: 45 × ~45k evaluations. About 1 s
+// here with coverage, but over 5 s on a 2-core CI runner testing every package at once, so a longer timeout
+// (as the solver's golden tests do).
+describe('flopEvPeek', { timeout: 60_000 }, () => {
   const hole = parseCards('Qs 8d');
   const flop = parseCards('Qc 5h 2s');
 

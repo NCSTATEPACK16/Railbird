@@ -39,7 +39,8 @@ describe('climb sim', () => {
     for (let i = 0; i < 100; i++) expect([1, 2, 3]).toContain(playBasic(deal9(rng)).decisions);
   });
 
-  it('a peek is never worth less than nothing, and when the book bets 2x its EV averages to the blind one', () => {
+  // Six flop solves with a peek, plus one per card the dealer could show: ~0.5 s here, slower on a busy CI runner.
+  it('a peek is never worth less than nothing, and when the book bets 2x its EV averages to the blind one', { timeout: 60_000 }, () => {
     const rng = mulberry32(5);
     for (let i = 0; i < 6; i++) {
       const c = deal9(rng);

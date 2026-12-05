@@ -98,6 +98,8 @@ export const MISC = {
   welcome: "I'm Artie. Play your hand, and ask me if you're stuck.",
   dealing: 'Here they come.',
   topUp: "You're low. Here's another 1,000 practice chips.",
+  /** The top-up notice when it shares the bubble with the auto hint. */
+  topUpShort: '+1,000 practice chips.',
   tripsOn: 'Trips is a side bet on your own hand. Fun, but it costs you over time.',
   tripsOff: 'No Trips. Just Ante and Blind.',
 } as const;
@@ -114,6 +116,12 @@ export function hintLine(advice: Advice, outs: number | null): string {
     return `${count} ${advice.hint}`;
   }
   return advice.hint;
+}
+
+/** Settings → AUTO HINT: the hint as each decision comes up, keeping the top-up notice on a topped-up hand. */
+export function autoHintLine(advice: Advice, outs: number | null, toppedUp: boolean, street: keyof typeof PROMPTS): string {
+  const hint = hintLine(advice, outs);
+  return toppedUp && street === 'preflop' ? `${MISC.topUpShort} ${hint}` : hint;
 }
 
 export function reactionLine(call: CallResult): string {

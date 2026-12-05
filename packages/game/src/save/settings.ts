@@ -1,4 +1,4 @@
-// Player settings: sound, volume, deal speed, reduce motion. Pure; saved through a KeyValueStore.
+// Player settings: sound, volume, deal speed, reduce motion, and the Coach Table's X-Ray Felt and auto hint. Pure; saved through a KeyValueStore.
 import { fields, readJson, writeJson, type KeyValueStore } from './store';
 
 export const SETTINGS_KEY = 'railbird.settings.v1';
@@ -13,9 +13,20 @@ export interface Settings {
   readonly dealSpeed: DealSpeed;
   /** Shorter card motion and no idle sway (brief §7b). */
   readonly reduceMotion: boolean;
+  /** Coach Table: tint the betting spots by exact EV at each decision (brief §5b). */
+  readonly xray: boolean;
+  /** Coach Table: Artie says the hint as each decision comes up (brief §6). */
+  readonly autoHint: boolean;
 }
 
-export const DEFAULT_SETTINGS: Settings = Object.freeze({ sound: true, volume: 8, dealSpeed: 'normal', reduceMotion: false });
+export const DEFAULT_SETTINGS: Settings = Object.freeze({
+  sound: true,
+  volume: 8,
+  dealSpeed: 'normal',
+  reduceMotion: false,
+  xray: false,
+  autoHint: false,
+});
 
 /** The defaults, with reduce motion following the OS setting (prefers-reduced-motion). */
 export function defaultSettings(prefersReducedMotion: boolean): Settings {
@@ -36,6 +47,8 @@ export function parseSettings(raw: unknown, defaults: Settings): Settings {
     volume,
     dealSpeed: f.dealSpeed === 'normal' || f.dealSpeed === 'fast' ? f.dealSpeed : defaults.dealSpeed,
     reduceMotion: bool(f.reduceMotion, defaults.reduceMotion),
+    xray: bool(f.xray, defaults.xray),
+    autoHint: bool(f.autoHint, defaults.autoHint),
   };
 }
 

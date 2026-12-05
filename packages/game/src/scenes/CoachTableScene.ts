@@ -11,7 +11,7 @@ import { PALETTE, type Colour } from '../cards/pixels';
 import { addPixelTexture, ensureCardTextures } from '../cards/textures';
 import { bubbleLines } from '../coach/bubble';
 import { EvClient } from '../coach/evClient';
-import { hintLine, MISC, promptLine, reactionLine, resultLine } from '../coach/lines';
+import { autoHintLine, hintLine, MISC, promptLine, reactionLine, resultLine } from '../coach/lines';
 import {
   advance,
   ask,
@@ -45,15 +45,17 @@ import type { PixelImage } from '../cards/pixels';
 import { modeMenu, type ModeKey } from './modes';
 import { PixelButton } from '../ui/PixelButton';
 import { PixelText } from '../ui/PixelText';
-import type { ButtonSlot } from '../view/buttons';
+import { MIN_HIT, type ButtonSlot } from '../view/buttons';
 import { bubbleRect, bustRect, coachButtons, hudAnchors } from '../view/coachLayout';
 import { safeRect, type Insets, type View } from '../view/scaling';
 import { cardRestPositions, shoePoint, SPOTS, type Point, type SpotName } from '../view/spots';
 import { emitSfx } from '../audio/bus';
-import { emptyLog, fillCost, logCall, logHand, summarize, type SessionLog } from '../coach/summary';
+import { emptyLog, fillCost, handReceipt, logCall, logHand, receiptLines, summarize, type ReceiptKind, type SessionLog } from '../coach/summary';
+import { xray, xrayLines, type XRay } from '../coach/xray';
+import { drawXrayTint, xrayBox } from '../coach/xrayArt';
 import { TOUR_STEPS, tourLabels, tourRect } from '../coach/tour';
 import { loadProfile, saveProfile } from '../save/profile';
-import { motionSpeed } from '../save/settings';
+import { motionSpeed, type Settings } from '../save/settings';
 import { appSettings, appStore } from './app';
 
 export interface CoachOptions {
@@ -88,6 +90,19 @@ const DEALER_LABEL_X = 541;
 const DEALER_LABEL_Y = 148;
 const PLAYER_LABEL_RIGHT = 306;
 const PLAYER_LABEL_Y = 282;
+// X-Ray's EV panel, right of the Play spot and under Artie's bubble; the mistake receipt, top left over the felt print.
+const XRAY_PANEL_X = 514;
+const XRAY_PANEL_BOTTOM = 352;
+const RECEIPT_X = 168;
+/** Under the streak HUD (its last row ends at y 43), above the board's top edge (y 182). */
+const RECEIPT_Y = 46;
+const RECEIPT_COLOURS: Record<ReceiptKind, Colour> = {
+  title: PALETTE.warm,
+  what: PALETTE.cream,
+  cost: PALETTE.accentLight,
+  take: PALETTE.mute,
+  total: PALETTE.warm,
+};
 
 export class CoachTableScene extends Phaser.Scene {
   protected opts!: CoachOptions;
@@ -132,6 +147,14 @@ export class CoachTableScene extends Phaser.Scene {
   protected tourStep: number | null = null;
   protected tourBox: Phaser.GameObjects.Graphics | null = null;
   protected tourGhost: PixelText | null = null;
+  /** X-Ray Felt: the spot tint and the EV panel (Coach Table only, Settings → X-RAY). */
+  protected xrayTint!: Phaser.GameObjects.Image;
+  protected xrayPanel!: Phaser.GameObjects.Image;
+  protected xrayShown: XRay | null = null;
+  /** The mistake receipt after a hand with a wrong call; one tap on it dismisses it. */
+  protected receipt!: Phaser.GameObjects.Image;
+  protected receiptHand: number | null = null;
+  protected receiptText: string[] = [];
 
   constructor(key = 'CoachTable') {
     super(key);
@@ -186,6 +209,17 @@ export class CoachTableScene extends Phaser.Scene {
   /** Only the Coach Table itself saves chips and streaks; the other modes are per run or per shoe. */
   protected keepsProgress(): boolean {
     return this.scene.key === 'CoachTable';
+  }
+
+  /** X-Ray Felt, the auto hint and the mistake receipt are Coach Table training aids, off in the other modes. */
+  protected trainingAids(): boolean {
+    return this.scene.key === 'CoachTable';
+  }
+
+  /** The settings, with the training aids forced off away from the Coach Table. */
+  protected aids(): Pick<Settings, 'xray' | 'autoHint'> {
+    const s = appSettings(this);
+    return this.trainingAids() ? { xray: s.xray, autoHint: s.autoHint } : { xray: false, autoHint: false };
   }
 
   protected welcomeLine(): string {
@@ -256,6 +290,9 @@ export class CoachTableScene extends Phaser.Scene {
       this.evAnswered = res.id;
       if (res.ev) this.session = setEv(this.session, res.id, res.ev);
       if (res.ev) this.log = fillCost(this.log, res.id, res.ev);
+      this.drawXray();
+      // A flop cost that arrives after the hand settled fills in the receipt.
+      if (res.ev && this.receiptHand !== null && res.id.startsWith(`${this.receiptHand}:`)) this.showReceipt(this.receiptHand);
       if (res.id === this.evWait) {
         this.evWait = null;
         this.busyFlow = false;
@@ -267,6 +304,10 @@ export class CoachTableScene extends Phaser.Scene {
     const table = drawTable(SPOTS);
     this.drawFelt(table);
     this.add.image(0, 0, addPixelTexture(this, `table-${this.scene.key}-${this.feltKey()}`, table)).setOrigin(0, 0);
+    // On the felt, under the chip stacks and the cards (both are added later).
+    const box = xrayBox(SPOTS);
+    this.xrayTint = this.add.image(box.x, box.y, '__DEFAULT').setOrigin(0, 0).setVisible(false);
+    this.xrayShown = null;
 
     const dolly = bustRect(SPOTS.anchors.dealerBust, SPOTS);
     this.dealerPose = 'idle';
@@ -289,6 +330,11 @@ export class CoachTableScene extends Phaser.Scene {
     for (const c of this.cards) c.park(shoe);
 
     this.bubble = this.add.image(0, 0, '__DEFAULT').setOrigin(0, 0).setVisible(false);
+    this.xrayPanel = this.add.image(XRAY_PANEL_X, 0, '__DEFAULT').setOrigin(0, 0).setVisible(false);
+    this.receipt = this.add.image(RECEIPT_X, RECEIPT_Y, '__DEFAULT').setOrigin(0, 0).setVisible(false).setDepth(5);
+    this.receipt.setInteractive().on('pointerup', () => this.hideReceipt());
+    this.receiptHand = null;
+    this.receiptText = [];
 
     this.createHud();
 
@@ -423,6 +469,7 @@ export class CoachTableScene extends Phaser.Scene {
   protected refresh(): void {
     this.refreshHud();
     this.setButtons(this.busyFlow ? [] : this.buttonDefs());
+    this.drawXray();
   }
 
   /** Varies the table texture key when the felt print depends on state (the Climb's power-ups). */
@@ -462,6 +509,7 @@ export class CoachTableScene extends Phaser.Scene {
 
   protected openMenu(open: boolean): void {
     this.menuOpen = open;
+    if (open) this.hideReceipt();
     this.refresh();
   }
 
@@ -502,6 +550,7 @@ export class CoachTableScene extends Phaser.Scene {
     this.session = this.startNextHand();
     this.lastCall = null;
     this.clearLabels();
+    this.hideReceipt();
     this.say(this.session.toppedUp ? MISC.topUp : MISC.dealing, this.session.toppedUp ? 'nod' : 'idle');
     this.setDealerPose('deal');
     this.showStacks();
@@ -582,8 +631,12 @@ export class CoachTableScene extends Phaser.Scene {
     const d = decision(this.session);
     const hand = this.session.hand;
     if (d) {
+      const aids = this.aids();
+      // X-Ray and the auto hint show the answer, so the call counts as asked: a right one keeps the streak.
+      if (aids.xray || aids.autoHint) this.session = ask(this.session);
+      if (aids.autoHint) this.say(autoHintLine(d.advice, d.outs, this.session.toppedUp, d.street), 'advise');
       // After a call, Artie's reaction stays up until the next action; otherwise he prompts.
-      if (!this.lastCall) this.say(promptLine(d.street, this.session.toppedUp), this.session.toppedUp ? 'nod' : 'idle');
+      else if (!this.lastCall) this.say(promptLine(d.street, this.session.toppedUp), this.session.toppedUp ? 'nod' : 'idle');
       if (this.waitForEv()) {
         // Stay busy; the EV answer (a microtask, or the flop worker) releases the buttons.
         this.evWait = d.id;
@@ -595,6 +648,7 @@ export class CoachTableScene extends Phaser.Scene {
     } else if (hand?.phase === 'SETTLE') {
       this.afterSettle(hand.settlement);
       this.onSettled(hand.settlement);
+      if (this.trainingAids()) this.showReceipt(this.session.handNo);
     }
     this.busyFlow = false;
     this.refresh();
@@ -617,6 +671,75 @@ export class CoachTableScene extends Phaser.Scene {
   /** END: the Results screen for this session. */
   protected endSession(): void {
     this.scene.start('Results', { summary: summarize(this.log), chips: this.session.bank });
+  }
+
+  // ---------------------------------------------------------------- X-Ray Felt
+
+  /** Shows the EV tint and panel for the current decision while X-Ray is on; hides them otherwise. */
+  protected drawXray(): void {
+    if (!this.xrayTint || !this.xrayPanel) return;
+    const d = decision(this.session);
+    // Not while the cards are moving: the decision is only offered (and its EV asked for) once they settle.
+    const show = d && !this.busyFlow && this.aids().xray && !this.menuOpen && this.tourStep === null;
+    if (!d || !show) {
+      this.xrayShown = null;
+      this.xrayTint.setVisible(false);
+      this.xrayPanel.setVisible(false);
+      return;
+    }
+    const x = xray(d, this.session.ev);
+    this.xrayShown = x;
+    if (x.state === 'ready') {
+      const key = `xray-tint-${x.bet.tone}-${x.other.tone}`;
+      this.xrayTint.setTexture(addPixelTexture(this, key, drawXrayTint(x, SPOTS))).setVisible(true);
+    } else {
+      this.xrayTint.setVisible(false);
+    }
+    const lines = xrayLines(x);
+    // The tint carries the tones; the panel's text stays high-contrast (gold for the best line, cream otherwise).
+    const lineColour = (best: boolean) => (best ? PALETTE.warm : PALETTE.cream);
+    const colours = x.state === 'ready' ? [PALETTE.mute, lineColour(x.bet.best), lineColour(x.other.best)] : [PALETTE.mute];
+    const key = `xray-panel:${lines.join('|')}:${colours.join(',')}`;
+    this.setOwnTexture(this.xrayPanel, key, () => drawPanel(lines, colours));
+    this.xrayPanel.setPosition(XRAY_PANEL_X, XRAY_PANEL_BOTTOM - this.xrayPanel.height).setVisible(true);
+  }
+
+  // ---------------------------------------------------------------- mistake receipt
+
+  /** The receipt for hand `handNo`, if it had a wrong call. Redraws in place when a late cost arrives. */
+  protected showReceipt(handNo: number): void {
+    const mistakes = handReceipt(this.log, handNo);
+    if (!mistakes.length) {
+      this.hideReceipt();
+      return;
+    }
+    const lines = receiptLines(mistakes);
+    const texts = lines.map((l) => l.text);
+    const colours = lines.map((l) => RECEIPT_COLOURS[l.kind]);
+    const key = `receipt:${texts.join('|')}`;
+    this.setOwnTexture(this.receipt, key, () => drawPanel(texts, colours));
+    this.receipt.setVisible(true);
+    // The hit area follows the new texture's size, and is never under the 44-px touch minimum.
+    this.receipt.input?.hitArea.setTo(0, 0, this.receipt.width, Math.max(MIN_HIT, this.receipt.height));
+    this.receiptHand = handNo;
+    this.receiptText = texts;
+  }
+
+  /**
+   * Gives `img` the texture `key`, drawing it if new, and frees the texture it showed before. The X-Ray panel and
+   * the receipt carry EV numbers in their keys, so without this every decision would leave a canvas behind.
+   */
+  protected setOwnTexture(img: Phaser.GameObjects.Image, key: string, draw: () => PixelImage): void {
+    const prev = img.texture.key;
+    if (prev === key) return;
+    img.setTexture(addPixelTexture(this, key, draw()));
+    if (prev !== '__DEFAULT' && this.textures.exists(prev)) this.textures.remove(prev);
+  }
+
+  protected hideReceipt(): void {
+    this.receipt?.setVisible(false);
+    this.receiptHand = null;
+    this.receiptText = [];
   }
 
   // ---------------------------------------------------------------- first-run tour
@@ -757,6 +880,16 @@ export class CoachTableScene extends Phaser.Scene {
       decision: d ? { street: d.street, ruleId: d.advice.ruleId, action: d.advice.action, choices: [...d.choices] } : null,
       lastCall: this.lastCall ? { verdict: this.lastCall.verdict, close: this.lastCall.close, asked: this.lastCall.asked } : null,
       labels: [...this.labelText],
+      xray: this.xrayShown
+        ? {
+            state: this.xrayShown.state,
+            lines: xrayLines(this.xrayShown),
+            tones: this.xrayShown.state === 'ready' ? [this.xrayShown.bet.tone, this.xrayShown.other.tone] : [],
+          }
+        : null,
+      receipt: this.receipt?.visible
+        ? { lines: [...this.receiptText], rect: { x: this.receipt.x, y: this.receipt.y, w: this.receipt.width, h: Math.max(MIN_HIT, this.receipt.height) } }
+        : null,
       ...this.snapshotExtra(),
     };
   }

@@ -24,7 +24,7 @@ test('the Title is home: into every mode and back, with the tour once on the Coa
   test.setTimeout(90_000);
   await page.goto('/?still');
   await onScene(page, 'Title');
-  expect(await labels(page, '__menu')).toEqual(['COACH TABLE', 'DAILY HEAT CHECK', "REGULARS' PIT", 'HIGH-LIMIT CLIMB', 'SETTINGS']);
+  expect(await labels(page, '__menu')).toEqual(['COACH TABLE', 'DRILLS', 'DAILY HEAT CHECK', "REGULARS' PIT", 'HIGH-LIMIT CLIMB', 'SETTINGS']);
   expect((await menuState(page)).lines).toEqual(expect.arrayContaining(['RAILBIRD', 'PRACTICE CHIPS 1000   BEST STREAK 0']));
   await expectTouchTargets(page, '__menu');
   expect(await page.title()).toBe('Railbird');
@@ -84,16 +84,16 @@ test('settings persist across a reload; reset asks first', async ({ page }) => {
   await onScene(page, 'Title');
   await tap(page, 'SETTINGS', '__menu');
   await onScene(page, 'Settings');
-  expect((await menuState(page)).settings).toEqual({ sound: true, volume: 8, dealSpeed: 'normal', reduceMotion: false });
+  expect((await menuState(page)).settings).toEqual({ sound: true, volume: 8, dealSpeed: 'normal', reduceMotion: false, xray: false, autoHint: false });
   await expectTouchTargets(page, '__menu');
   await tap(page, 'SOUND: ON', '__menu');
   await tap(page, '-', '__menu');
   await tap(page, '-', '__menu');
   await tap(page, 'DEAL: NORMAL', '__menu');
   await tap(page, 'MOTION: FULL', '__menu');
-  const changed = { sound: false, volume: 6, dealSpeed: 'fast', reduceMotion: true };
+  const changed = { sound: false, volume: 6, dealSpeed: 'fast', reduceMotion: true, xray: false, autoHint: false };
   expect((await menuState(page)).settings).toEqual(changed);
-  expect(await labels(page, '__menu')).toEqual(['SOUND: OFF', '-', '+', 'DEAL: FAST', 'MOTION: REDUCED', 'REPLAY TOUR', 'RESET', 'BACK']);
+  expect(await labels(page, '__menu')).toEqual(['SOUND: OFF', '-', '+', 'DEAL: FAST', 'MOTION: REDUCED', 'X-RAY: OFF', 'HINT: OFF', 'REPLAY TOUR', 'RESET', 'BACK']);
   await page.screenshot({ path: `${SHOTS}04-settings.png` });
 
   await page.reload();

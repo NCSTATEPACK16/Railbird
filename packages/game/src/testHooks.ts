@@ -114,6 +114,10 @@ export interface CoachSnapshot {
   decision: { street: string; ruleId: string; action: string; choices: string[] } | null;
   lastCall: { verdict: string; close: boolean; asked: boolean } | null;
   labels: string[];
+  /** X-Ray Felt for the current decision, or null when it is off or there is no decision. */
+  xray: { state: 'pending' | 'ready'; lines: string[]; tones: string[] } | null;
+  /** The mistake receipt on screen, with its tap (hit) area in world px, or null. */
+  receipt: { lines: string[]; rect: { x: number; y: number; w: number; h: number } } | null;
   heat?: HeatSnapshot;
   pit?: PitSnapshot;
   climb?: ClimbSnapshot;
@@ -158,6 +162,8 @@ export interface SettingsSnapshot {
   volume: number;
   dealSpeed: 'normal' | 'fast';
   reduceMotion: boolean;
+  xray: boolean;
+  autoHint: boolean;
 }
 
 export interface SummarySnapshot {
@@ -170,7 +176,29 @@ export interface SummarySnapshot {
   mistakes: readonly { ruleId: string; street: string; choice: string; advised: string; cost: number | null; take: string }[];
 }
 
-/** Title, Settings and Results. */
+/** The drill screens (structural copies of src/save/drills.ts and the drill modules' state). */
+export interface DrillSnapshot {
+  kind: 'hub' | 'flash' | 'river';
+  stats: { flashSeen: number; flashRight: number; flashBestRun: number; riverBest: number; riverRounds: number };
+  /** Your two cards and (on the river) the board, as 'As', 'Td', … */
+  hole?: string[];
+  board?: string[];
+  /** The rule's call for the cards showing. */
+  advised?: string;
+  /** The solver's call and whether it is a close call (river). */
+  solver?: string;
+  close?: boolean;
+  outs?: number;
+  answered?: boolean;
+  bracket?: number | null;
+  result?: { right: boolean; line: string; gapLine?: string; outsLine?: string; points?: number } | null;
+  run?: { seen: number; right: number; run: number; bestRun: number };
+  round?: { boards: number; right: number; score: number; done: boolean };
+  /** The speed round's end screen is showing. */
+  over?: boolean;
+}
+
+/** Title, Settings, Results and the drill screens. */
 export interface MenuSnapshot {
   scene: string;
   labels: string[];
@@ -178,6 +206,7 @@ export interface MenuSnapshot {
   lines: string[];
   settings?: SettingsSnapshot;
   summary?: SummarySnapshot;
+  drill?: DrillSnapshot;
 }
 
 export interface MenuHooks {

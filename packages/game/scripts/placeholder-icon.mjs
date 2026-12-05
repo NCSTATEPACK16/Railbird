@@ -5,7 +5,8 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 
 const OUT = new URL('../public/icons/', import.meta.url);
-// Every colour is a line of the locked palette, art/palette/railbird.hex (pnpm art:check scans these PNGs).
+// Palette: art/palette/railbird.hex, by the roles in src/art/palette.ts (ink, felt, feltLight, cream, creamShade,
+// accent, wood). `pnpm art:check` fails on any colour outside the palette.
 const C = { ink: '#191526', felt: '#1e6e49', lit: '#197645', cream: '#ede9dd', shade: '#e9d1ba', accent: '#c62570', wood: '#563226' };
 const R = ['####.', '#...#', '#...#', '####.', '#.#..', '#..#.', '#...#'];
 

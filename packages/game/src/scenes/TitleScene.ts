@@ -30,6 +30,7 @@ export class TitleScene extends MenuScene {
 
   private go(target: TitleTarget): void {
     if (target === 'Climb') this.scene.start(sceneFor('Climb', this.registry.get('climbRun') as ClimbRun | undefined));
+    else if (target === 'Drills') this.scene.start('Drills', { from: 'Title' });
     else this.scene.start(target);
   }
 }

@@ -155,5 +155,23 @@ this.anims.createFromAseprite('artie');   // one animation per Aseprite tag
 ```
 
 `createFromAseprite` looks frames up by index (`"0"`, `"1"`…) and reads `meta.frameTags`. That's why `art:pack`
-exports with `--filename-format {frame} --list-tags`. Tag names become **global** animation keys, so prefix them
-with the character: `artie_idle`, not `idle`.
+exports with `--filename-format {frame} --list-tags`. Called with no `target`, tag names become **global** animation
+keys. The busts avoid that: `packages/game/src/art/bustSprite.ts` passes the sprite as `target`, so each bust's
+tags are its own animations and are named after the poses in `busts.ts` (`idle`, `deal`…), with no prefix.
+
+### Animated busts (Dolly pilot)
+A bust becomes animated when it has a master `src/<who>.aseprite` with one tag per pose and the game lists it in
+`ANIMATED_BUSTS` (`packages/game/src/art/busts.ts`). A tag of several frames loops; under reduce motion the bust
+rests on the tag's first frame. Frame durations come from the master.
+
+Dolly's master is built by script from her cleaned key poses, so it can be rebuilt after a re-ingest:
+```bash
+export PATH="/Applications/Aseprite.app/Contents/MacOS:$PATH"
+aseprite -b --script-param root="$PWD" --script packages/tools/art/aseprite/dolly-master.lua
+pnpm art:pack dolly
+```
+The script checks every pixel against `palette/railbird.hex`, fixes the frame-4 mouth, and adds the in-betweens as
+pixel edits of the key poses: a 1 px breathing bob (the bottom row stays on the rail line), a two-frame blink, and a
+clap bounce. Hand edits made in the Aseprite app are lost if the script runs again, so once a master is hand-edited,
+edit the master, not the script. To look at the frames at 4×:
+`aseprite -b art/src/dolly.aseprite --scale 4 --save-as docs/screenshots/art-pilot/dolly-{tag}-{tagframe}.png`.

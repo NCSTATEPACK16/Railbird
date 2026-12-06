@@ -111,6 +111,8 @@ export interface CoachSnapshot {
   pose: string;
   /** Dolly's sprite pose: idle, deal, flip, push or clap. */
   dealerPose: string;
+  /** Dolly's pose loop is playing (off under reduce motion and with ?still). */
+  dealerAnimating: boolean;
   decision: { street: string; ruleId: string; action: string; choices: string[] } | null;
   lastCall: { verdict: string; close: boolean; asked: boolean } | null;
   labels: string[];

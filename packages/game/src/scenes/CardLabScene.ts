@@ -6,6 +6,7 @@ import { CardView } from '../cards/CardView';
 import { addPixelTexture, ensureCardTextures } from '../cards/textures';
 import { cardFeel } from '../cards/cardFeel.config';
 import { drawTable } from '../table/tableArt';
+import { glintSequence, propAtlas, propPlacement } from '../art/props';
 import { PixelButton } from '../ui/PixelButton';
 import { PixelText } from '../ui/PixelText';
 import { buttonLayout, type ButtonSlot } from '../view/buttons';
@@ -35,11 +36,17 @@ export class CardLabScene extends Phaser.Scene {
     super('CardLab');
   }
 
+  preload(): void {
+    const a = propAtlas('prop_watch');
+    if (!this.textures.exists(a.key)) this.load.atlas(a.key, a.png, a.json);
+  }
+
   create(): void {
     this.opts = this.registry.get('labOptions') as LabOptions;
     this.rng = mulberry32(this.opts.seed);
     ensureCardTextures(this, FULL_DECK);
     this.add.image(0, 0, addPixelTexture(this, 'table', drawTable(SPOTS))).setOrigin(0, 0);
+    this.addWatchProp();
 
     const rest = cardRestPositions(SPOTS);
     const homes = [rest.player[0]!, rest.dealer[0]!, rest.player[1]!, rest.dealer[1]!, ...rest.board];
@@ -80,6 +87,24 @@ export class CardLabScene extends Phaser.Scene {
       press: (label) => actions[label](),
       fps: () => this.game.loop.actualFps,
     };
+  }
+
+  /** The Blender pilot prop (v2 knick-knack): a gold watch on a plate, glinting now and then. */
+  private addWatchProp(): void {
+    const a = propAtlas('prop_watch');
+    const p = propPlacement('prop_watch');
+    const sprite = this.add.sprite(p.x, p.y, a.key, 'prop_watch_0').setOrigin(0, 0);
+    if (this.opts.still) return;
+    if (!this.anims.exists('prop_watch_glint')) {
+      this.anims.create({
+        key: 'prop_watch_glint',
+        frames: glintSequence('prop_watch').map((frame) => ({ key: a.key, frame })),
+        frameRate: 12,
+        repeat: -1,
+        repeatDelay: 2400,
+      });
+    }
+    sprite.play('prop_watch_glint');
   }
 
   private view(): View {

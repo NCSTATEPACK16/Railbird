@@ -52,5 +52,10 @@ External programs these scripts can call if you have them installed. They are no
 | `assets/dolly.png` | Gemini (Nano Banana Pro) character sheet; cropped, fitted and palette-locked by art:ingest (crop: rail); hand edit pending | LicenseRef-Railbird-ARR | yes | `art/raw/dolly/prompt.txt` |
 | `assets/frank.json` | Gemini (Nano Banana Pro) character sheet; cropped, fitted and palette-locked by art:ingest (crop: rail); hand edit pending | LicenseRef-Railbird-ARR | yes | `art/raw/frank/prompt.txt` |
 | `assets/frank.png` | Gemini (Nano Banana Pro) character sheet; cropped, fitted and palette-locked by art:ingest (crop: rail); hand edit pending | LicenseRef-Railbird-ARR | yes | `art/raw/frank/prompt.txt` |
+| `assets/prop_watch.json` | Blender 3D model (art/blender/table.blend, collection P_watch) rendered from the locked table camera by art/blender/render_props.py; palette-locked by art:ingest; hand edit pending | LicenseRef-Railbird-ARR | no | — |
+| `assets/prop_watch.png` | Blender 3D model (art/blender/table.blend, collection P_watch) rendered from the locked table camera by art/blender/render_props.py; palette-locked by art:ingest; hand edit pending | LicenseRef-Railbird-ARR | no | — |
 | `assets/trixie.json` | Gemini (Nano Banana Pro) character sheet; cropped, fitted and palette-locked by art:ingest (crop: rail); hand edit pending | LicenseRef-Railbird-ARR | yes | `art/raw/trixie/prompt.txt` |
 | `assets/trixie.png` | Gemini (Nano Banana Pro) character sheet; cropped, fitted and palette-locked by art:ingest (crop: rail); hand edit pending | LicenseRef-Railbird-ARR | yes | `art/raw/trixie/prompt.txt` |
+| `icons/apple-touch-icon.png` | Drawn in code by packages/game/scripts/placeholder-icon.mjs (placeholder until G16) | LicenseRef-Railbird-ARR | no | — |
+| `icons/icon-192.png` | Drawn in code by packages/game/scripts/placeholder-icon.mjs (placeholder until G16) | LicenseRef-Railbird-ARR | no | — |
+| `icons/icon-512.png` | Drawn in code by packages/game/scripts/placeholder-icon.mjs (placeholder until G16) | LicenseRef-Railbird-ARR | no | — |

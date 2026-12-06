@@ -61,6 +61,23 @@
       "frames": 4,
       "crop": "rail"
     },
+    "packages/game/public/assets/prop_watch.json": {
+      "source": "Blender 3D model (art/blender/table.blend, collection P_watch) rendered from the locked table camera by art/blender/render_props.py; palette-locked by art:ingest; hand edit pending",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": false,
+      "kind": "data"
+    },
+    "packages/game/public/assets/prop_watch.png": {
+      "source": "Blender 3D model (art/blender/table.blend, collection P_watch) rendered from the locked table camera by art/blender/render_props.py; palette-locked by art:ingest; hand edit pending",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": false,
+      "kind": "image",
+      "native": {
+        "w": 40,
+        "h": 34
+      },
+      "frames": 5
+    },
     "packages/game/public/assets/trixie.json": {
       "source": "Gemini (Nano Banana Pro) character sheet; cropped, fitted and palette-locked by art:ingest (crop: rail); hand edit pending",
       "license": "LicenseRef-Railbird-ARR",

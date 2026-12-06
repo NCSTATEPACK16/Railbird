@@ -14,6 +14,7 @@ That folder has no manifest entry, so art:ingest skips it: this is a trial, not 
 Palette-lock it with the pipeline's quantize (see the pilot notes) into art/clean/g3d-artie/.
 """
 import os
+import shutil
 import sys
 import tempfile
 
@@ -34,6 +35,7 @@ def main():
     saved = {k: getattr(r, k) for k in ("resolution_x", "resolution_y", "resolution_percentage",
                                         "film_transparent", "filter_size", "filepath")}
     saved_taa, saved_frame = scene.eevee.taa_render_samples, scene.frame_current
+    saved_view = (scene.view_settings.view_transform, scene.view_settings.look)
     tmp = tempfile.mkdtemp(prefix="rb-artie-")
     os.makedirs(OUT, exist_ok=True)
     written = []
@@ -56,7 +58,9 @@ def main():
         for k, v in saved.items():
             setattr(r, k, v)
         scene.eevee.taa_render_samples = saved_taa
+        scene.view_settings.view_transform, scene.view_settings.look = saved_view
         scene.frame_set(saved_frame)
+        shutil.rmtree(tmp, ignore_errors=True)
     print(written)
     return written
 

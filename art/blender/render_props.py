@@ -24,6 +24,7 @@ Then:  pnpm art:ingest <asset> && pnpm art:pack <asset>
 """
 import json
 import os
+import shutil
 import tempfile
 
 import bpy
@@ -86,8 +87,8 @@ class Saved:
         self.scene.eevee.taa_render_samples = self.taa
         for lc in self.vl.layer_collection.children:
             lc.exclude = self.exclude.get(lc.name, lc.exclude)
-        if self.glint is not None:
-            self.vl["glint_u"] = self.glint
+        # with no saved value, park the band off the prop (the rest pose)
+        self.vl["glint_u"] = self.glint if self.glint is not None else -1.0
 
 
 def render_rgba(scene, path):
@@ -195,9 +196,11 @@ def render_prop(asset, spec, scene, vl, tmp):
     others = [o for o in meshes if o is not shadow]
     for o in others:
         o.hide_render = True
-    shadow_px = downsample(crop(render_rgba(scene, os.path.join(tmp, "shadow.png"))))
-    for o in others:
-        o.hide_render = False
+    try:
+        shadow_px = downsample(crop(render_rgba(scene, os.path.join(tmp, "shadow.png"))))
+    finally:
+        for o in others:
+            o.hide_render = False
     shadow.hide_render = True
 
     frames = []
@@ -241,6 +244,7 @@ def main():
             placements[asset] = render_prop(asset, spec, scene, vl, tmp)
     finally:
         saved.restore()
+        shutil.rmtree(tmp, ignore_errors=True)
     path = os.path.join(HERE, "props.json")
     data = {
         "canvas": {"w": W, "h": H},

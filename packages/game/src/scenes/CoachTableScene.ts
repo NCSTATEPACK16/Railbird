@@ -115,7 +115,7 @@ export class CoachTableScene extends Phaser.Scene {
   protected buttons: PixelButton[] = [];
   protected defs: ButtonDef[] = [];
   protected slots: ButtonSlot[] = [];
-  protected artie!: Phaser.GameObjects.Image;
+  protected artie!: Phaser.GameObjects.Sprite;
   protected dealer!: Phaser.GameObjects.Sprite;
   protected dealerPose: DealerPose = 'idle';
   protected pose: Pose = 'idle';
@@ -262,6 +262,7 @@ export class CoachTableScene extends Phaser.Scene {
   }
 
   preload(): void {
+    loadBust(this, 'artie');
     for (const who of this.spriteBusts()) loadBust(this, who);
   }
 
@@ -315,8 +316,8 @@ export class CoachTableScene extends Phaser.Scene {
     this.dealer = addBust(this, dolly.x, dolly.y, 'dolly', 'idle', this.animateBusts);
     this.addNameTag('DOLLY', dolly, PALETTE.accent);
     const artie = bustRect(SPOTS.anchors.artieBust, SPOTS);
-    for (const p of ['idle', 'nod', 'wince', 'advise'] as const) addPixelTexture(this, `bust-artie-${p}`, drawBust('artie', p));
-    this.artie = this.add.image(artie.x, artie.y, 'bust-artie-idle').setOrigin(0, 0);
+    this.artie = addBust(this, artie.x, artie.y, 'artie', 'idle', this.animateBusts);
+    this.addNameTag('ARTIE', artie, PALETTE.gold);
     this.createExtras();
 
     this.stacks = {} as Record<SpotName, Phaser.GameObjects.Image>;
@@ -448,7 +449,7 @@ export class CoachTableScene extends Phaser.Scene {
 
   protected setPose(pose: Pose): void {
     this.pose = pose;
-    this.artie.setTexture(`bust-artie-${pose}`);
+    setBustPose(this.artie, 'artie', pose, this.animateBusts);
   }
 
   // ---------------------------------------------------------------- busts

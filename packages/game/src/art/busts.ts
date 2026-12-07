@@ -1,11 +1,13 @@
 // Character sprite busts (96×96, packed by art:pack into public/assets/<who>.png + .json). Pure: which
 // frame or tag each pose is, and which pose the table puts a character in (bustSprite.ts shows them).
-// Nora (sheet needs a redo) and Artie (sheet not in yet) keep their drawn placeholders (src/table/coachArt.ts).
+// Nora (sheet needs a redo) keeps her drawn placeholder (src/table/coachArt.ts).
 import type { Phase } from '@railbird/core';
 import type { Seat } from '../pit/pit';
 
 /** The dealer sheet's five cells, in order. */
 export const DEALER_POSES = ['idle', 'deal', 'flip', 'push', 'clap'] as const;
+/** Artie's G7 sheet's eight cells, in order (docs/PLAN.md, G7; built in Blender, art/blender/artie_b.py). */
+export const ARTIE_POSES = ['idle', 'blink', 'advise', 'point', 'nod', 'thumbs', 'wince', 'shrug'] as const;
 /** A regular's sheet's four cells, in order. */
 export const REGULAR_POSES = ['idle', 'action', 'win', 'loss'] as const;
 
@@ -14,6 +16,7 @@ export type RegularPose = (typeof REGULAR_POSES)[number];
 
 /** Every character with a packed sheet. `dealer_alt` ships but nothing selects it yet (no cosmetic hook). */
 export const SPRITE_BUSTS = {
+  artie: ARTIE_POSES,
   dolly: DEALER_POSES,
   dealer_alt: DEALER_POSES,
   frank: REGULAR_POSES,

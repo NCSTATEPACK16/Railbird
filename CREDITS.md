@@ -46,6 +46,8 @@ External programs these scripts can call if you have them installed. They are no
 
 | Item | Source | License | AI-generated | Prompt |
 |---|---|---|---|---|
+| `assets/artie.json` | Blender 3D build (art/blender/artie_b.py, option B), hand-placed face pixels; palette-locked by art/blender/clean_trial.ts | LicenseRef-Railbird-ARR | no | — |
+| `assets/artie.png` | Blender 3D build (art/blender/artie_b.py, option B), hand-placed face pixels; palette-locked by art/blender/clean_trial.ts | LicenseRef-Railbird-ARR | no | — |
 | `assets/dealer_alt.json` | Gemini (Nano Banana Pro) character sheet; cropped, fitted and palette-locked by art:ingest (crop: rail); hand edit pending | LicenseRef-Railbird-ARR | yes | `art/raw/dealer_alt/prompt.txt` |
 | `assets/dealer_alt.png` | Gemini (Nano Banana Pro) character sheet; cropped, fitted and palette-locked by art:ingest (crop: rail); hand edit pending | LicenseRef-Railbird-ARR | yes | `art/raw/dealer_alt/prompt.txt` |
 | `assets/dolly.json` | Gemini (Nano Banana Pro) character sheet; cropped, fitted and palette-locked by art:ingest (crop: rail); master art/src/dolly.aseprite built by packages/tools/art/aseprite/dolly-master.lua (frame-4 mouth fix, scripted blink and breathing in-betweens) | LicenseRef-Railbird-ARR | yes | `art/raw/dolly/prompt.txt` |

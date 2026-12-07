@@ -190,3 +190,22 @@ test.describe('touch targets', () => {
     await expect.poll(() => state(page).then((s) => s.lastCall !== null)).toBe(true);
   });
 });
+
+test.describe("Dolly's idle loop", () => {
+  const open = async (page: Page, reduceMotion: boolean) => {
+    await page.goto('/');
+    await page.evaluate((r) => localStorage.setItem('railbird.settings.v1', JSON.stringify({ reduceMotion: r })), reduceMotion);
+    await page.goto('/?mode=coach&seed=4');
+    await ready(page);
+  };
+
+  test('breathes and blinks with full motion', async ({ page }) => {
+    await open(page, false);
+    expect(await state(page)).toMatchObject({ dealerPose: 'idle', dealerAnimating: true });
+  });
+
+  test('holds still under reduce motion', async ({ page }) => {
+    await open(page, true);
+    expect(await state(page)).toMatchObject({ dealerPose: 'idle', dealerAnimating: false });
+  });
+});

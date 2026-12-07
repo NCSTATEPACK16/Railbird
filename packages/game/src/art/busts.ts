@@ -1,6 +1,6 @@
 // Character sprite busts (96×96, packed by art:pack into public/assets/<who>.png + .json). Pure: which
-// frame each pose is, and which pose the table puts a character in. Nora (sheet needs a redo) and Artie
-// (sheet not in yet) keep their drawn placeholders (src/table/coachArt.ts).
+// frame or tag each pose is, and which pose the table puts a character in (bustSprite.ts shows them).
+// Nora (sheet needs a redo) and Artie (sheet not in yet) keep their drawn placeholders (src/table/coachArt.ts).
 import type { Phase } from '@railbird/core';
 import type { Seat } from '../pit/pit';
 
@@ -25,11 +25,37 @@ type PoseOf<W extends SpriteBust> = (typeof SPRITE_BUSTS)[W][number];
 
 export const hasSpriteBust = (who: string): who is SpriteBust => Object.hasOwn(SPRITE_BUSTS, who);
 
-/** The packed frame name: art:pack names frames after the clean files, `<who>_01`… in sheet order. */
-export function bustFrame<W extends SpriteBust>(who: W, pose: PoseOf<W>): string {
+/**
+ * Busts packed from an Aseprite master (art/src/<who>.aseprite): frames are named by index ("0", "1"…) and
+ * each pose is a tag of one or more frames. The rest are still sheets with one frame per pose.
+ */
+export const ANIMATED_BUSTS = ['dolly'] as const;
+export type AnimatedBust = (typeof ANIMATED_BUSTS)[number];
+export type StillBust = Exclude<SpriteBust, AnimatedBust>;
+
+export const isAnimatedBust = (who: SpriteBust): who is AnimatedBust => (ANIMATED_BUSTS as readonly string[]).includes(who);
+
+/** A still sheet's frame name: art:pack names frames after the clean files, `<who>_01`… in sheet order. */
+export function bustFrame<W extends StillBust>(who: W, pose: PoseOf<W>): string {
   const i = (SPRITE_BUSTS[who] as readonly string[]).indexOf(pose);
   if (i < 0) throw new Error(`${who} has no ${pose} pose`);
   return `${who}_${String(i + 1).padStart(2, '0')}`;
+}
+
+/** The parts of an `aseprite --format json-hash --list-tags` export that the game reads. */
+export type AsepriteSheet = {
+  frames: Record<string, { duration?: number }>;
+  meta: { frameTags?: { name: string; from: number; to: number }[] };
+};
+
+/**
+ * A pose of an animated bust: the frame it rests on (its tag's first frame, shown alone under reduce
+ * motion) and whether it loops (a tag of more than one frame). Throws if the sheet has no tag for the pose.
+ */
+export function animatedPose(sheet: AsepriteSheet, who: AnimatedBust, pose: string): { rest: string; loops: boolean } {
+  const tag = sheet.meta.frameTags?.find((t) => t.name === pose);
+  if (!tag) throw new Error(`${who} has no "${pose}" tag`);
+  return { rest: String(tag.from), loops: tag.to > tag.from };
 }
 
 /** Texture key and asset paths (relative to the page; Vite copies public/ to the build root). */

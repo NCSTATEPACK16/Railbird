@@ -34,6 +34,9 @@ REPO = os.path.normpath(os.path.join(HERE, "..", ".."))
 N = 96
 SS = rp.SS
 HEAD_SCALE = 1.14
+# rest direction of each hand: along the forearm, from the elbow to the wrist on the cane
+HAND_DIR = {side: (Vector((sx * 0.07, -0.2, 0.17)) - Vector((sx * 0.34, -0.04, 0.12))).normalized()
+            for sx, side in ((-1, "L"), (1, "R"))}
 INK = rp.INK
 
 
@@ -327,8 +330,9 @@ class Builder:
                      "shirt")
         self.add("hand_L", sphere(10, 8), "skin", loc=(-0.045, -0.22, 0.175), scale=(0.075, 0.06, 0.055))
         self.add("hand_R", sphere(10, 8), "skin", loc=(0.04, -0.245, 0.2), scale=(0.075, 0.06, 0.055))
-        self.add("finger", capsule_between((0.0, 0.0, 0.0), (0.0, 0.0, 0.07), 0.018, 0.015), "skin",
-                 loc=(0.0, 0.0, 0.0))
+        # index finger and thumb on the right hand, laid along the hand bone (shown per pose)
+        self.add("finger", capsule_between((0.0, 0.0, 0.0), (0.0, 0.0, 0.075), 0.02, 0.017), "skin")
+        self.add("thumb", capsule_between((0.0, 0.0, 0.0), (0.0, 0.0, 0.085), 0.027, 0.024), "skin")
         self.add("cane", lathe([(0.02, 0.0), (0.02, 0.16)], 8), "cane", loc=(0.0, -0.245, 0.0))
         self.add("cane_top", capsule_between((-0.07, -0.245, 0.16), (0.06, -0.245, 0.16), 0.025, 0.025), "cane")
         # face anchors, moved with the head
@@ -361,14 +365,24 @@ class Builder:
         for sx, side in ((-1, "L"), (1, "R")):
             bone(f"upper_arm.{side}", (sx * 0.3, 0, 0.36), (sx * 0.34, -0.04, 0.12), "spine")
             bone(f"forearm.{side}", (sx * 0.34, -0.04, 0.12), (sx * 0.07, -0.2, 0.17), f"upper_arm.{side}")
+            wrist = Vector((sx * 0.07, -0.2, 0.17))
+            bone(f"hand.{side}", wrist, wrist + HAND_DIR[side] * 0.06, f"forearm.{side}")
+        bone("cap", (0, 0, 0.78), (0, 0, 0.88), "head")
         set_mode(rig, "OBJECT")
         o = self.objs
         bind = {"torso": "spine", "vest": "spine", "collar_-1": "spine", "collar_1": "spine", "cane": "spine",
                 "cane_top": "spine", "neck": "neck", "head": "head", "nose": "head", "ear_-1": "head", "ear_1": "head",
-                "hair_-1": "head", "hair_1": "head", "hair_back": "head", "cap_pivot": "head", "face_eyes": "head",
+                "hair_-1": "head", "hair_1": "head", "hair_back": "head", "cap_pivot": "cap", "face_eyes": "head",
                 "face_mouth": "head", "upper_-1": "upper_arm.L", "upper_1": "upper_arm.R", "fore_-1": "forearm.L",
-                "fore_1": "forearm.R", "hand_L": "forearm.L", "hand_R": "forearm.R", "finger": "forearm.R",
+                "fore_1": "forearm.R", "hand_L": "hand.L", "hand_R": "hand.R", "finger": "hand.R", "thumb": "hand.R",
                 "stache_-1": "head", "stache_1": "head"}
+        # the index finger points along the hand; the thumb stands across it, on the hand's upper side
+        wrist, d = Vector((0.07, -0.2, 0.17)), HAND_DIR["R"]
+        side = d.cross(Vector((0, -1, 0))).normalized()
+        along = Vector((0, 0, 1)).rotation_difference(d).to_matrix().to_4x4()
+        o["finger"].matrix_world = Matrix.Translation(wrist + d * 0.06) @ along
+        across = Vector((0, 0, 1)).rotation_difference(side).to_matrix().to_4x4()
+        o["thumb"].matrix_world = Matrix.Translation(wrist + d * 0.04 + side * 0.03) @ across
         vl.update()
         for n, b in bind.items():
             if n not in o:
@@ -378,11 +392,6 @@ class Builder:
             ob.parent, ob.parent_type, ob.parent_bone = rig, "BONE", b
             vl.update()
             ob.matrix_world = mw
-        # the pointing finger sits on the right hand, pointing along the forearm
-        vl.update()
-        hand = o["hand_R"].matrix_world.translation
-        o["finger"].matrix_world = Matrix.Translation(hand + Vector((0.05, -0.02, -0.03))) @ \
-            Vector((0, 0, 1)).rotation_difference(Vector((0.7, -0.3, -0.6)).normalized()).to_matrix().to_4x4()
         self.pose()
 
     def pose(self):
@@ -610,6 +619,9 @@ def render_option(key, tmp):
     for lc in vl.layer_collection.children:
         lc.exclude = lc.name != f"Artie_{key}"
     finger = bpy.data.objects[f"{key}_finger"]
+    thumb = bpy.data.objects.get(f"{key}_thumb")  # absent in blends built before the thumb existed
+    if thumb:
+        thumb.hide_render = True
     out_dir = os.path.join(REPO, "art", "raw", f"g3d-artie-{key}")
     os.makedirs(out_dir, exist_ok=True)
     idm = id_material()
@@ -633,6 +645,8 @@ def render_option(key, tmp):
         rp.write_png(os.path.join(out_dir, name), art, scale=SS)
         written.append(name)
     finger.hide_render = False
+    if thumb:
+        thumb.hide_render = False
     for lc in vl.layer_collection.children:
         lc.exclude = False
     return written

@@ -4,8 +4,10 @@ import { deckWithout, parseCards, type Card } from '@railbird/core';
 import { decision } from '../src/coach/session';
 import { newPit, pitAdvance, pitDecide, startPitHand, type Pit, type Seat } from '../src/pit/pit';
 import {
+  animatedPose,
   bustAtlas,
   bustFrame,
+  isAnimatedBust,
   DEALER_POSES,
   dealerPoseFor,
   hasSpriteBust,
@@ -18,11 +20,15 @@ import DEALER_ALT from '../public/assets/dealer_alt.json';
 import FRANK from '../public/assets/frank.json';
 import TRIXIE from '../public/assets/trixie.json';
 
-const ATLASES = { dolly: DOLLY, dealer_alt: DEALER_ALT, frank: FRANK, trixie: TRIXIE } as const;
+const ATLASES = { dealer_alt: DEALER_ALT, frank: FRANK, trixie: TRIXIE } as const;
 
 describe('sprite bust atlases', () => {
-  it('every pose names a 96×96 frame that the packed atlas has, in sheet order', () => {
-    for (const [who, poses] of Object.entries(SPRITE_BUSTS) as [keyof typeof ATLASES, readonly string[]][]) {
+  it('only Dolly is animated so far; the other sheets are still', () => {
+    expect(Object.keys(SPRITE_BUSTS).filter((w) => isAnimatedBust(w as never))).toEqual(['dolly']);
+  });
+
+  it('every still pose names a 96×96 frame that the packed atlas has, in sheet order', () => {
+    for (const [who, poses] of Object.entries(SPRITE_BUSTS).filter(([w]) => !isAnimatedBust(w as never)) as [keyof typeof ATLASES, readonly string[]][]) {
       const frames = ATLASES[who].frames as Record<string, { sourceSize: { w: number; h: number } }>;
       expect(Object.keys(frames).length, who).toBe(poses.length);
       poses.forEach((pose, i) => {
@@ -51,6 +57,40 @@ describe('sprite bust atlases', () => {
     expect(hasSpriteBust('trixie')).toBe(true);
     expect(hasSpriteBust('nora')).toBe(false);
     expect(hasSpriteBust('artie')).toBe(false);
+  });
+});
+
+describe("Dolly's animated sheet (art/src/dolly.aseprite)", () => {
+  const frames = DOLLY.frames as Record<string, { duration: number; sourceSize: { w: number; h: number } }>;
+  const tags = DOLLY.meta.frameTags;
+  const tag = (name: string) => tags.find((t) => t.name === name)!;
+  const ms = (name: string) => Array.from({ length: tag(name).to - tag(name).from + 1 }, (_, i) => frames[String(tag(name).from + i)]!.duration);
+
+  it('frames are named by index, every one 96×96 with a duration', () => {
+    expect(Object.keys(frames)).toEqual(Object.keys(frames).map((_, i) => String(i)));
+    for (const f of Object.values(frames)) {
+      expect(f.sourceSize).toEqual({ w: 96, h: 96 });
+      expect(f.duration).toBeGreaterThan(0);
+    }
+  });
+
+  it('has exactly one tag per dealer pose, covering every frame once', () => {
+    expect(tags.map((t) => t.name).sort()).toEqual([...DEALER_POSES].sort());
+    const covered = tags.flatMap((t) => Array.from({ length: t.to - t.from + 1 }, (_, i) => t.from + i)).sort((a, b) => a - b);
+    expect(covered).toEqual(Object.keys(frames).map(Number));
+  });
+
+  it('idle loops for a few seconds with a quick blink; clap bounces; deal, flip and push hold one frame', () => {
+    const idle = ms('idle');
+    expect(idle.reduce((a, b) => a + b, 0)).toBeGreaterThanOrEqual(3000);
+    expect(idle.filter((d) => d <= 150)).toHaveLength(2); // the two blink frames
+    expect(animatedPose(DOLLY, 'dolly', 'idle')).toEqual({ rest: String(tag('idle').from), loops: true });
+    expect(animatedPose(DOLLY, 'dolly', 'clap').loops).toBe(true);
+    for (const p of ['deal', 'flip', 'push']) expect(animatedPose(DOLLY, 'dolly', p)).toEqual({ rest: String(tag(p).from), loops: false });
+  });
+
+  it('a pose with no tag is an error, not a blank frame', () => {
+    expect(() => animatedPose(DOLLY, 'dolly', 'wave')).toThrow('dolly has no "wave" tag');
   });
 });
 

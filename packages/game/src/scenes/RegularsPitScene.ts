@@ -3,7 +3,8 @@
 // their busts and seat panels and drives WATCH 25.
 import Phaser from 'phaser';
 import { cardToString, type Settlement } from '@railbird/core';
-import { bustFrame, hasSpriteBust, regularPose, type SpriteBust } from '../art/busts';
+import { hasSpriteBust, regularPose, type SpriteBust } from '../art/busts';
+import { addBust, setBustPose } from '../art/bustSprite';
 import { addPixelTexture } from '../cards/textures';
 import type { PixelImage } from '../cards/pixels';
 import { MISC } from '../coach/lines';
@@ -23,7 +24,7 @@ export class RegularsPitScene extends CoachTableScene {
   private pit!: Pit;
   private panels: Phaser.GameObjects.Image[] = [];
   /** Each regular's bust: a sprite (Frank, Trixie) or Nora's drawn placeholder. */
-  private busts: Phaser.GameObjects.Image[] = [];
+  private busts: (Phaser.GameObjects.Sprite | Phaser.GameObjects.Image)[] = [];
   /** The texture each panel shows now; the previous one is freed when it changes, so long sessions don't pile them up. */
   private panelKeys: string[] = [];
 
@@ -71,7 +72,7 @@ export class RegularsPitScene extends CoachTableScene {
       const { bust, panel } = rects[i]!;
       const id = r.id;
       if (hasSpriteBust(id)) {
-        this.busts.push(this.add.image(bust.x, bust.y, `bust-${id}`, bustFrame(id, 'idle')).setOrigin(0, 0));
+        this.busts.push(addBust(this, bust.x, bust.y, id, 'idle', this.animateBusts));
         this.addNameTag(r.name, bust);
       } else {
         this.busts.push(this.add.image(bust.x, bust.y, addPixelTexture(this, `bust-${id}-idle`, drawBust(id))).setOrigin(0, 0));
@@ -150,7 +151,8 @@ export class RegularsPitScene extends CoachTableScene {
     const phase = this.session.hand?.phase ?? 'BET';
     this.pit.seats.forEach((seat, i) => {
       const id = seat.id;
-      if (hasSpriteBust(id)) this.busts[i]?.setFrame(bustFrame(id, regularPose(seat, phase)));
+      const sprite = this.busts[i];
+      if (hasSpriteBust(id) && sprite instanceof Phaser.GameObjects.Sprite) setBustPose(sprite, id, regularPose(seat, phase), this.animateBusts);
       const view = {
         hole: seat.hole,
         faceUp: this.faceUp(),

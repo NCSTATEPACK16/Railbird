@@ -3,7 +3,8 @@
 // only animates the session and draws it.
 import Phaser from 'phaser';
 import { CATEGORY_NAMES, FULL_DECK, visibleBoard, type Settlement } from '@railbird/core';
-import { bustAtlas, bustFrame, dealerPoseFor, type DealerPose, type SpriteBust } from '../art/busts';
+import { dealerPoseFor, type DealerPose, type SpriteBust } from '../art/busts';
+import { addBust, loadBust, setBustPose } from '../art/bustSprite';
 import { CardView } from '../cards/CardView';
 import { cardFeel } from '../cards/cardFeel.config';
 import { textWidth } from '../cards/glyphs';
@@ -115,7 +116,7 @@ export class CoachTableScene extends Phaser.Scene {
   protected defs: ButtonDef[] = [];
   protected slots: ButtonSlot[] = [];
   protected artie!: Phaser.GameObjects.Image;
-  protected dealer!: Phaser.GameObjects.Image;
+  protected dealer!: Phaser.GameObjects.Sprite;
   protected dealerPose: DealerPose = 'idle';
   protected pose: Pose = 'idle';
   protected bubble!: Phaser.GameObjects.Image;
@@ -143,6 +144,8 @@ export class CoachTableScene extends Phaser.Scene {
   protected log: SessionLog = emptyLog();
   /** Settings → deal speed and reduce motion: tweens, timers and card springs run this much faster. */
   protected speed = 1;
+  /** Busts play their pose loops (Dolly's idle breathing and blink); off under reduce motion and in still scenes. */
+  protected animateBusts = true;
   /** The first-run tour step showing, or null. */
   protected tourStep: number | null = null;
   protected tourBox: Phaser.GameObjects.Graphics | null = null;
@@ -259,16 +262,14 @@ export class CoachTableScene extends Phaser.Scene {
   }
 
   preload(): void {
-    for (const who of this.spriteBusts()) {
-      const a = bustAtlas(who);
-      if (!this.textures.exists(a.key)) this.load.atlas(a.key, a.png, a.json);
-    }
+    for (const who of this.spriteBusts()) loadBust(this, who);
   }
 
   create(): void {
     this.opts = this.options();
     const settings = appSettings(this);
     this.speed = motionSpeed(settings);
+    this.animateBusts = !this.opts.still && !settings.reduceMotion;
     this.tweens.timeScale = this.speed;
     this.time.timeScale = this.speed;
     this.log = emptyLog();
@@ -311,7 +312,7 @@ export class CoachTableScene extends Phaser.Scene {
 
     const dolly = bustRect(SPOTS.anchors.dealerBust, SPOTS);
     this.dealerPose = 'idle';
-    this.dealer = this.add.image(dolly.x, dolly.y, bustAtlas('dolly').key, bustFrame('dolly', 'idle')).setOrigin(0, 0);
+    this.dealer = addBust(this, dolly.x, dolly.y, 'dolly', 'idle', this.animateBusts);
     this.addNameTag('DOLLY', dolly, PALETTE.accent);
     const artie = bustRect(SPOTS.anchors.artieBust, SPOTS);
     for (const p of ['idle', 'nod', 'wince', 'advise'] as const) addPixelTexture(this, `bust-artie-${p}`, drawBust('artie', p));
@@ -455,7 +456,7 @@ export class CoachTableScene extends Phaser.Scene {
   /** Dolly's sheet: dealing, flipping, then a clap or pushing the chips in at the settle. */
   protected setDealerPose(pose: DealerPose): void {
     this.dealerPose = pose;
-    this.dealer.setFrame(bustFrame('dolly', pose));
+    setBustPose(this.dealer, 'dolly', pose, this.animateBusts);
   }
 
   /** A name tag over the bottom of a 96-wide bust, where the drawn placeholders wore theirs. */
@@ -877,6 +878,7 @@ export class CoachTableScene extends Phaser.Scene {
       bubble: [...this.bubbleText],
       pose: this.pose,
       dealerPose: this.dealerPose,
+      dealerAnimating: this.dealer.anims.isPlaying,
       decision: d ? { street: d.street, ruleId: d.advice.ruleId, action: d.advice.action, choices: [...d.choices] } : null,
       lastCall: this.lastCall ? { verdict: this.lastCall.verdict, close: this.lastCall.close, asked: this.lastCall.asked } : null,
       labels: [...this.labelText],

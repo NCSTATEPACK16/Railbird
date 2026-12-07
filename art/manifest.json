@@ -22,14 +22,14 @@
       "crop": "rail"
     },
     "packages/game/public/assets/dolly.json": {
-      "source": "Gemini (Nano Banana Pro) character sheet; cropped, fitted and palette-locked by art:ingest (crop: rail); hand edit pending",
+      "source": "Gemini (Nano Banana Pro) character sheet; cropped, fitted and palette-locked by art:ingest (crop: rail); master art/src/dolly.aseprite built by packages/tools/art/aseprite/dolly-master.lua (frame-4 mouth fix, scripted blink and breathing in-betweens)",
       "license": "LicenseRef-Railbird-ARR",
       "ai_generated": true,
       "prompt": "art/raw/dolly/prompt.txt",
       "kind": "data"
     },
     "packages/game/public/assets/dolly.png": {
-      "source": "Gemini (Nano Banana Pro) character sheet; cropped, fitted and palette-locked by art:ingest (crop: rail); hand edit pending",
+      "source": "Gemini (Nano Banana Pro) character sheet; cropped, fitted and palette-locked by art:ingest (crop: rail); master art/src/dolly.aseprite built by packages/tools/art/aseprite/dolly-master.lua (frame-4 mouth fix, scripted blink and breathing in-betweens)",
       "license": "LicenseRef-Railbird-ARR",
       "ai_generated": true,
       "prompt": "art/raw/dolly/prompt.txt",
@@ -38,7 +38,7 @@
         "w": 96,
         "h": 96
       },
-      "frames": 5,
+      "frames": 11,
       "crop": "rail"
     },
     "packages/game/public/assets/frank.json": {

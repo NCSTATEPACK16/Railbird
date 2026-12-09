@@ -1,6 +1,23 @@
 {
   "$schema": "./manifest.schema.json",
   "assets": {
+    "packages/game/public/assets/artie.json": {
+      "source": "Blender 3D build (art/blender/artie_b.py, option B), hand-placed face pixels; palette-locked by art/blender/clean_trial.ts",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": false,
+      "kind": "data"
+    },
+    "packages/game/public/assets/artie.png": {
+      "source": "Blender 3D build (art/blender/artie_b.py, option B), hand-placed face pixels; palette-locked by art/blender/clean_trial.ts",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": false,
+      "kind": "image",
+      "native": {
+        "w": 96,
+        "h": 96
+      },
+      "frames": 8
+    },
     "packages/game/public/assets/dealer_alt.json": {
       "source": "Gemini (Nano Banana Pro) character sheet; cropped, fitted and palette-locked by art:ingest (crop: rail); hand edit pending",
       "license": "LicenseRef-Railbird-ARR",
@@ -60,6 +77,23 @@
       },
       "frames": 4,
       "crop": "rail"
+    },
+    "packages/game/public/assets/prop_watch.json": {
+      "source": "Blender 3D model (art/blender/table.blend, collection P_watch) rendered from the locked table camera by art/blender/render_props.py; palette-locked by art:ingest; hand edit pending",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": false,
+      "kind": "data"
+    },
+    "packages/game/public/assets/prop_watch.png": {
+      "source": "Blender 3D model (art/blender/table.blend, collection P_watch) rendered from the locked table camera by art/blender/render_props.py; palette-locked by art:ingest; hand edit pending",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": false,
+      "kind": "image",
+      "native": {
+        "w": 40,
+        "h": 34
+      },
+      "frames": 5
     },
     "packages/game/public/assets/trixie.json": {
       "source": "Gemini (Nano Banana Pro) character sheet; cropped, fitted and palette-locked by art:ingest (crop: rail); hand edit pending",

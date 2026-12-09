@@ -3,6 +3,7 @@
 // (src/climb/climb.ts) and passes to the floor through the registry ('climbRun').
 import Phaser from 'phaser';
 import { MODIFIER_IDS, type ModifierId } from '@railbird/core';
+import { addBust, loadBust } from '../art/bustSprite';
 import { textWidth } from '../cards/glyphs';
 import { addPixelTexture } from '../cards/textures';
 import { buy, canBuy, enterFloor, floorOf, nextRun, PRICES, type ClimbRun } from '../climb/climb';
@@ -11,7 +12,7 @@ import { loadMeta, type ClimbMeta } from '../climb/meta';
 import { CLIMB_MISC, VALUE_LINES } from '../climb/climbLines';
 import { bubbleLines } from '../coach/bubble';
 import { formatChips } from '../heat/shareCard';
-import { drawBubble, drawBust } from '../table/coachArt';
+import { drawBubble } from '../table/coachArt';
 import type { ShopSnapshot } from '../testHooks';
 import { PixelButton } from '../ui/PixelButton';
 import { PixelText } from '../ui/PixelText';
@@ -47,6 +48,10 @@ export class CompShopScene extends Phaser.Scene {
     super('CompShop');
   }
 
+  preload(): void {
+    loadBust(this, 'artie');
+  }
+
   create(): void {
     const opts = this.registry.get('climbOptions') as ClimbOptions;
     const saved = this.registry.get('climbRun') as ClimbRun | undefined;
@@ -66,7 +71,7 @@ export class CompShopScene extends Phaser.Scene {
     const metaKey = `shop-meta-${m.bestFloor}-${m.bestReached}-${m.runs}-${m.clears}`;
     this.add.image(metaSlot.x, metaSlot.y, addPixelTexture(this, metaKey, drawMetaCard(m))).setOrigin(0, 0);
     const artie = bustRect(SPOTS.anchors.artieBust, SPOTS);
-    this.add.image(artie.x, artie.y, addPixelTexture(this, 'bust-artie-advise', drawBust('artie', 'advise'))).setOrigin(0, 0);
+    addBust(this, artie.x, artie.y, 'artie', 'advise', false);
     this.bubble = this.add.image(0, 0, '__DEFAULT').setOrigin(0, 0);
     this.hud = {
       title: new PixelText(this, 0, 0, 'shop-hud-title', 10),

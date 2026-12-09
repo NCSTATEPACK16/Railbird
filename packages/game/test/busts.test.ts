@@ -5,6 +5,7 @@ import { decision } from '../src/coach/session';
 import { newPit, pitAdvance, pitDecide, startPitHand, type Pit, type Seat } from '../src/pit/pit';
 import {
   animatedPose,
+  ARTIE_POSES,
   bustAtlas,
   bustFrame,
   isAnimatedBust,
@@ -15,12 +16,15 @@ import {
   regularPose,
   SPRITE_BUSTS,
 } from '../src/art/busts';
+import ARTIE from '../public/assets/artie.json';
 import DOLLY from '../public/assets/dolly.json';
 import DEALER_ALT from '../public/assets/dealer_alt.json';
 import FRANK from '../public/assets/frank.json';
 import TRIXIE from '../public/assets/trixie.json';
 
-const ATLASES = { dealer_alt: DEALER_ALT, frank: FRANK, trixie: TRIXIE } as const;
+import type { Pose } from '../src/table/coachArt';
+
+const ATLASES = { artie: ARTIE, dealer_alt: DEALER_ALT, frank: FRANK, trixie: TRIXIE } as const;
 
 describe('sprite bust atlases', () => {
   it('only Dolly is animated so far; the other sheets are still', () => {
@@ -52,11 +56,19 @@ describe('sprite bust atlases', () => {
     expect(bustAtlas('frank')).toEqual({ key: 'bust-frank', png: 'assets/frank.png', json: 'assets/frank.json' });
   });
 
-  it('Nora and Artie keep their drawn placeholders until their sheets land', () => {
+  it('Artie has the eight G7 cells, and every coach pose is one of them', () => {
+    expect(SPRITE_BUSTS.artie).toEqual(ARTIE_POSES);
+    expect(ARTIE_POSES).toEqual(['idle', 'blink', 'advise', 'point', 'nod', 'thumbs', 'wince', 'shrug']);
+    const coachPoses: Pose[] = ['idle', 'nod', 'wince', 'advise'];
+    for (const p of coachPoses) expect(ARTIE_POSES).toContain(p);
+    expect(bustFrame('artie', 'nod')).toBe('artie_05');
+  });
+
+  it('only Nora keeps her drawn placeholder until her sheet lands', () => {
     expect(hasSpriteBust('frank')).toBe(true);
     expect(hasSpriteBust('trixie')).toBe(true);
+    expect(hasSpriteBust('artie')).toBe(true);
     expect(hasSpriteBust('nora')).toBe(false);
-    expect(hasSpriteBust('artie')).toBe(false);
   });
 });
 

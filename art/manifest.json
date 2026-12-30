@@ -1,6 +1,102 @@
 {
   "$schema": "./manifest.schema.json",
   "assets": {
+    "packages/game/public/assets/artie.json": {
+      "source": "Railbird v2 hybrid pixel-art bust (artie), 31-color railbird.hex locked and animated (breathing bob, 2-frame blink, pose bounce) by packages/tools/art/pack_v2_hybrid.py",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "data"
+    },
+    "packages/game/public/assets/artie.png": {
+      "source": "Railbird v2 hybrid pixel-art bust (artie), 31-color railbird.hex locked and animated (breathing bob, 2-frame blink, pose bounce) by packages/tools/art/pack_v2_hybrid.py",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "image",
+      "native": {
+        "w": 96,
+        "h": 96
+      },
+      "frames": 12,
+      "crop": "rail"
+    },
+    "packages/game/public/assets/audio/music_atlantic_city.ogg": {
+      "source": "Generated on Google Colab via MusicGen-medium (seamless crossfaded OGG loop)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "audio"
+    },
+    "packages/game/public/assets/audio/music_lounge.ogg": {
+      "source": "Generated on Google Colab via MusicGen-medium (seamless crossfaded OGG loop)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "audio"
+    },
+    "packages/game/public/assets/audio/music_monaco.ogg": {
+      "source": "Generated on Google Colab via MusicGen-medium (seamless crossfaded OGG loop)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "audio"
+    },
+    "packages/game/public/assets/audio/music_tunica.ogg": {
+      "source": "Generated on Google Colab via MusicGen-medium (seamless crossfaded OGG loop)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "audio"
+    },
+    "packages/game/public/assets/audio/music_vegas.ogg": {
+      "source": "Generated on Google Colab via MusicGen-medium (seamless crossfaded OGG loop)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "audio"
+    },
+    "packages/game/public/assets/audio/sfx_big_hit.ogg": {
+      "source": "Generated on Google Colab via AudioLDM (normalized OGG foley)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "audio"
+    },
+    "packages/game/public/assets/audio/sfx_card_slide.ogg": {
+      "source": "Generated on Google Colab via AudioLDM (normalized OGG foley)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "audio"
+    },
+    "packages/game/public/assets/audio/sfx_card_snap.ogg": {
+      "source": "Generated on Google Colab via AudioLDM (normalized OGG foley)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "audio"
+    },
+    "packages/game/public/assets/audio/sfx_chip_clack.ogg": {
+      "source": "Generated on Google Colab via AudioLDM (normalized OGG foley)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "audio"
+    },
+    "packages/game/public/assets/audio/sfx_chip_stack.ogg": {
+      "source": "Generated on Google Colab via AudioLDM (normalized OGG foley)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "audio"
+    },
+    "packages/game/public/assets/audio/sfx_chip_sweep.ogg": {
+      "source": "Generated on Google Colab via AudioLDM (normalized OGG foley)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "audio"
+    },
+    "packages/game/public/assets/audio/sfx_room_tone.ogg": {
+      "source": "Generated on Google Colab via AudioLDM (normalized OGG foley)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "audio"
+    },
+    "packages/game/public/assets/audio/sfx_win_chord.ogg": {
+      "source": "Generated on Google Colab via AudioLDM (normalized OGG foley)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "audio"
+    },
     "packages/game/public/assets/dealer_alt.json": {
       "source": "Gemini (Nano Banana Pro) character sheet; cropped, fitted and palette-locked by art:ingest (crop: rail); hand edit pending",
       "license": "LicenseRef-Railbird-ARR",
@@ -42,43 +138,232 @@
       "crop": "rail"
     },
     "packages/game/public/assets/frank.json": {
-      "source": "Gemini (Nano Banana Pro) character sheet; cropped, fitted and palette-locked by art:ingest (crop: rail); hand edit pending",
+      "source": "Railbird v2 hybrid pixel-art bust (frank), 31-color railbird.hex locked and animated (breathing bob, 2-frame blink, pose bounce) by packages/tools/art/pack_v2_hybrid.py",
       "license": "LicenseRef-Railbird-ARR",
       "ai_generated": true,
-      "prompt": "art/raw/frank/prompt.txt",
       "kind": "data"
     },
     "packages/game/public/assets/frank.png": {
-      "source": "Gemini (Nano Banana Pro) character sheet; cropped, fitted and palette-locked by art:ingest (crop: rail); hand edit pending",
+      "source": "Railbird v2 hybrid pixel-art bust (frank), 31-color railbird.hex locked and animated (breathing bob, 2-frame blink, pose bounce) by packages/tools/art/pack_v2_hybrid.py",
       "license": "LicenseRef-Railbird-ARR",
       "ai_generated": true,
-      "prompt": "art/raw/frank/prompt.txt",
       "kind": "image",
       "native": {
         "w": 96,
         "h": 96
       },
-      "frames": 4,
+      "frames": 12,
+      "crop": "rail"
+    },
+    "packages/game/public/assets/lou.json": {
+      "source": "Railbird v2 hybrid pixel-art bust (lou), 31-color railbird.hex locked and animated (breathing bob, 2-frame blink, pose bounce) by packages/tools/art/pack_v2_hybrid.py",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "data"
+    },
+    "packages/game/public/assets/lou.png": {
+      "source": "Railbird v2 hybrid pixel-art bust (lou), 31-color railbird.hex locked and animated (breathing bob, 2-frame blink, pose bounce) by packages/tools/art/pack_v2_hybrid.py",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "image",
+      "native": {
+        "w": 96,
+        "h": 96
+      },
+      "frames": 12,
+      "crop": "rail"
+    },
+    "packages/game/public/assets/maya.json": {
+      "source": "Railbird v2 hybrid pixel-art bust (maya), 31-color railbird.hex locked and animated (breathing bob, 2-frame blink, pose bounce) by packages/tools/art/pack_v2_hybrid.py",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "data"
+    },
+    "packages/game/public/assets/maya.png": {
+      "source": "Railbird v2 hybrid pixel-art bust (maya), 31-color railbird.hex locked and animated (breathing bob, 2-frame blink, pose bounce) by packages/tools/art/pack_v2_hybrid.py",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "image",
+      "native": {
+        "w": 96,
+        "h": 96
+      },
+      "frames": 12,
+      "crop": "rail"
+    },
+    "packages/game/public/assets/nora.json": {
+      "source": "Railbird v2 hybrid pixel-art bust (nora), 31-color railbird.hex locked and animated (breathing bob, 2-frame blink, pose bounce) by packages/tools/art/pack_v2_hybrid.py",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "data"
+    },
+    "packages/game/public/assets/nora.png": {
+      "source": "Railbird v2 hybrid pixel-art bust (nora), 31-color railbird.hex locked and animated (breathing bob, 2-frame blink, pose bounce) by packages/tools/art/pack_v2_hybrid.py",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "image",
+      "native": {
+        "w": 96,
+        "h": 96
+      },
+      "frames": 12,
+      "crop": "rail"
+    },
+    "packages/game/public/assets/props/chips_pile.png": {
+      "source": "Railbird v2 hybrid pixel-art prop (chips_pile), 31-color railbird.hex locked",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "image",
+      "native": {
+        "w": 64,
+        "h": 52
+      },
+      "frames": 1
+    },
+    "packages/game/public/assets/props/court_j.png": {
+      "source": "Railbird v2 hybrid pixel-art prop (court_j), 31-color railbird.hex locked",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "image",
+      "native": {
+        "w": 36,
+        "h": 48
+      },
+      "frames": 1
+    },
+    "packages/game/public/assets/props/court_k.png": {
+      "source": "Railbird v2 hybrid pixel-art prop (court_k), 31-color railbird.hex locked",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "image",
+      "native": {
+        "w": 36,
+        "h": 48
+      },
+      "frames": 1
+    },
+    "packages/game/public/assets/props/court_q.png": {
+      "source": "Railbird v2 hybrid pixel-art prop (court_q), 31-color railbird.hex locked",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "image",
+      "native": {
+        "w": 36,
+        "h": 48
+      },
+      "frames": 1
+    },
+    "packages/game/public/assets/props/icon_hot_trips.png": {
+      "source": "Railbird v2 hybrid pixel-art prop (icon_hot_trips), 31-color railbird.hex locked",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "image",
+      "native": {
+        "w": 32,
+        "h": 32
+      },
+      "frames": 1
+    },
+    "packages/game/public/assets/props/icon_insurance.png": {
+      "source": "Railbird v2 hybrid pixel-art prop (icon_insurance), 31-color railbird.hex locked",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "image",
+      "native": {
+        "w": 32,
+        "h": 32
+      },
+      "frames": 1
+    },
+    "packages/game/public/assets/props/icon_peek.png": {
+      "source": "Railbird v2 hybrid pixel-art prop (icon_peek), 31-color railbird.hex locked",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "image",
+      "native": {
+        "w": 32,
+        "h": 32
+      },
+      "frames": 1
+    },
+    "packages/game/public/assets/props/icon_stumbles.png": {
+      "source": "Railbird v2 hybrid pixel-art prop (icon_stumbles), 31-color railbird.hex locked",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "image",
+      "native": {
+        "w": 32,
+        "h": 32
+      },
+      "frames": 1
+    },
+    "packages/game/public/assets/props/icon_whisper.png": {
+      "source": "Railbird v2 hybrid pixel-art prop (icon_whisper), 31-color railbird.hex locked",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "image",
+      "native": {
+        "w": 32,
+        "h": 32
+      },
+      "frames": 1
+    },
+    "packages/game/public/assets/props/lamp.png": {
+      "source": "Railbird v2 hybrid pixel-art banker lamp, 31-color railbird.hex locked (tight chroma key)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "image",
+      "native": {
+        "w": 72,
+        "h": 52
+      },
+      "frames": 1
+    },
+    "packages/game/public/assets/props/shoe.png": {
+      "source": "Railbird v2 hybrid pixel-art prop (shoe), 31-color railbird.hex locked",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "image",
+      "native": {
+        "w": 64,
+        "h": 52
+      },
+      "frames": 1
+    },
+    "packages/game/public/assets/tommy.json": {
+      "source": "Railbird v2 hybrid pixel-art bust (tommy), 31-color railbird.hex locked and animated (breathing bob, 2-frame blink, pose bounce) by packages/tools/art/pack_v2_hybrid.py",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "data"
+    },
+    "packages/game/public/assets/tommy.png": {
+      "source": "Railbird v2 hybrid pixel-art bust (tommy), 31-color railbird.hex locked and animated (breathing bob, 2-frame blink, pose bounce) by packages/tools/art/pack_v2_hybrid.py",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "image",
+      "native": {
+        "w": 96,
+        "h": 96
+      },
+      "frames": 12,
       "crop": "rail"
     },
     "packages/game/public/assets/trixie.json": {
-      "source": "Gemini (Nano Banana Pro) character sheet; cropped, fitted and palette-locked by art:ingest (crop: rail); hand edit pending",
+      "source": "Railbird v2 hybrid pixel-art bust (trixie), 31-color railbird.hex locked and animated (breathing bob, 2-frame blink, pose bounce) by packages/tools/art/pack_v2_hybrid.py",
       "license": "LicenseRef-Railbird-ARR",
       "ai_generated": true,
-      "prompt": "art/raw/trixie/prompt.txt",
       "kind": "data"
     },
     "packages/game/public/assets/trixie.png": {
-      "source": "Gemini (Nano Banana Pro) character sheet; cropped, fitted and palette-locked by art:ingest (crop: rail); hand edit pending",
+      "source": "Railbird v2 hybrid pixel-art bust (trixie), 31-color railbird.hex locked and animated (breathing bob, 2-frame blink, pose bounce) by packages/tools/art/pack_v2_hybrid.py",
       "license": "LicenseRef-Railbird-ARR",
       "ai_generated": true,
-      "prompt": "art/raw/trixie/prompt.txt",
       "kind": "image",
       "native": {
         "w": 96,
         "h": 96
       },
-      "frames": 4,
+      "frames": 12,
       "crop": "rail"
     },
     "packages/game/public/icons/apple-touch-icon.png": {

@@ -117,3 +117,40 @@ describe('safeRect', () => {
     expect(r.x).toBe(v.offX + 1);
   });
 });
+
+describe('computeView portrait mode (auto)', () => {
+  const PORTRAIT_ROWS = [
+    { name: 'iPhone 13/14 portrait', cssW: 390, cssH: 844, dpr: 3, k: 3, gameW: 360, gameH: 780 },
+    { name: 'iPhone SE portrait', cssW: 375, cssH: 667, dpr: 2, k: 2, gameW: 360, gameH: 667 },
+    { name: 'iPad portrait', cssW: 820, cssH: 1180, dpr: 2, k: 3, gameW: 360, gameH: 780 },
+  ] as const;
+
+  for (const row of PORTRAIT_ROWS) {
+    it(`${row.name}: k=${row.k}, ${row.gameW}×${row.gameH}`, () => {
+      const v = computeView(row.cssW, row.cssH, row.dpr, 'auto');
+      expect(v.orientation).toBe('portrait');
+      expect(v.k).toBe(row.k);
+      expect(v.gameW).toBe(row.gameW);
+      expect(v.gameH).toBe(row.gameH);
+      expect(v.canvasW).toBe(row.gameW * row.k);
+      expect(v.canvasH).toBe(row.gameH * row.k);
+      expect(v.fits).toBe(true);
+    });
+  }
+
+  it('keeps landscape orientation on wide screens in auto mode', () => {
+    const v = computeView(844, 390, 3, 'auto');
+    expect(v.orientation).toBe('landscape');
+    expect(v.k).toBe(3);
+    expect(v.gameW).toBe(844);
+    expect(v.gameH).toBe(360);
+  });
+
+  it('maps portrait world ↔ device coordinates cleanly with offY', () => {
+    const v = computeView(375, 667, 2, 'auto');
+    expect(v.offY).toBeGreaterThan(0);
+    const p = { x: 180, y: 390 };
+    expect(deviceToWorld(worldToDevice(p, v), v)).toEqual(p);
+  });
+});
+

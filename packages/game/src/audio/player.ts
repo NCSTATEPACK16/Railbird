@@ -9,9 +9,24 @@ type Ctx = AudioContext;
 const ATTACK = 0.004;
 const FLOOR = 0.0001;
 
+const SAMPLE_PATHS: Partial<Record<Play['id'], string>> = {
+  deal: 'assets/audio/sfx_card_slide.ogg',
+  flip: 'assets/audio/sfx_card_snap.ogg',
+  chip: 'assets/audio/sfx_chip_clack.ogg',
+  win: 'assets/audio/sfx_win_chord.ogg',
+  bigHit: 'assets/audio/sfx_big_hit.ogg',
+};
+
+const LOUNGE_MUSIC_PATH = 'assets/audio/music_lounge.ogg';
+const MUSIC_MIX = 0.22;
+
 export class SfxPlayer {
   private ctx: Ctx | null = null;
   private noise: AudioBuffer | null = null;
+  private readonly samples = new Map<Play['id'], AudioBuffer>();
+  private loadingSamples = false;
+  private musicGain: GainNode | null = null;
+  private musicStarted = false;
   /** Events heard, for the e2e suite (capped). */
   readonly heard: string[] = [];
 
@@ -36,20 +51,72 @@ export class SfxPlayer {
       src.buffer = silent;
       src.connect(this.ctx.destination);
       src.start(0);
+      this.preloadAudio(this.ctx);
     }
     if (this.ctx.state !== 'running') void this.ctx.resume().catch(() => undefined);
+    this.syncMusicGain();
+  }
+
+  private preloadAudio(ctx: Ctx): void {
+    if (this.loadingSamples || typeof fetch !== 'function') return;
+    this.loadingSamples = true;
+    for (const [id, url] of Object.entries(SAMPLE_PATHS) as [Play['id'], string][]) {
+      void fetch(url)
+        .then((r) => (r.ok ? r.arrayBuffer() : null))
+        .then((buf) => (buf ? ctx.decodeAudioData(buf) : null))
+        .then((decoded) => {
+          if (decoded) this.samples.set(id, decoded);
+        })
+        .catch(() => undefined);
+    }
+    void fetch(LOUNGE_MUSIC_PATH)
+      .then((r) => (r.ok ? r.arrayBuffer() : null))
+      .then((buf) => (buf ? ctx.decodeAudioData(buf) : null))
+      .then((decoded) => {
+        if (!decoded || this.musicStarted) return;
+        this.musicStarted = true;
+        const src = ctx.createBufferSource();
+        src.buffer = decoded;
+        src.loop = true;
+        const g = ctx.createGain();
+        g.gain.value = this.gain() * MUSIC_MIX;
+        src.connect(g);
+        g.connect(ctx.destination);
+        src.start(0);
+        this.musicGain = g;
+      })
+      .catch(() => undefined);
+  }
+
+  private syncMusicGain(): void {
+    if (this.musicGain && this.ctx) {
+      this.musicGain.gain.setTargetAtTime(this.gain() * MUSIC_MIX, this.ctx.currentTime, 0.08);
+    }
   }
 
   handle(e: SfxEvent): void {
     if (this.heard.length < 200) this.heard.push(e.type);
     const ctx = this.ctx;
     if (!ctx || ctx.state !== 'running') return;
+    this.syncMusicGain();
     const master = this.gain();
     if (master <= 0) return;
     for (const p of playsFor(e, this.rng)) this.play(ctx, p, master);
   }
 
   private play(ctx: Ctx, p: Play, master: number): void {
+    const sample = this.samples.get(p.id);
+    if (sample) {
+      const src = ctx.createBufferSource();
+      src.buffer = sample;
+      src.playbackRate.value = p.rate;
+      const g = ctx.createGain();
+      g.gain.value = Math.min(1, p.gain * master);
+      src.connect(g);
+      g.connect(ctx.destination);
+      src.start(ctx.currentTime + p.delay);
+      return;
+    }
     const r = RECIPES[p.id];
     const t0 = ctx.currentTime + p.delay;
     for (const t of r.tones ?? []) this.tone(ctx, t, t0, p.rate, p.gain * master);

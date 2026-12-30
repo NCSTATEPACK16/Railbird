@@ -31,7 +31,6 @@ import {
 import { drawTable } from '../table/tableArt';
 import {
   drawBubble,
-  drawBust,
   drawNameTag,
   drawChipStack,
   drawFeltPrint,
@@ -115,7 +114,7 @@ export class CoachTableScene extends Phaser.Scene {
   protected buttons: PixelButton[] = [];
   protected defs: ButtonDef[] = [];
   protected slots: ButtonSlot[] = [];
-  protected artie!: Phaser.GameObjects.Image;
+  protected artie!: Phaser.GameObjects.Sprite;
   protected dealer!: Phaser.GameObjects.Sprite;
   protected dealerPose: DealerPose = 'idle';
   protected pose: Pose = 'idle';
@@ -123,6 +122,7 @@ export class CoachTableScene extends Phaser.Scene {
   protected bubbleText: string[] = [];
   protected stacks!: Record<SpotName, Phaser.GameObjects.Image>;
   protected labels: Phaser.GameObjects.Image[] = [];
+  protected labelKeys: string[] = [];
   protected labelText: string[] = [];
   protected lastCall: CallResult | null = null;
   /** The MODES menu is showing in place of the betting buttons. */
@@ -258,11 +258,12 @@ export class CoachTableScene extends Phaser.Scene {
 
   /** The character sheets this scene shows (packed atlases in public/assets). */
   protected spriteBusts(): SpriteBust[] {
-    return ['dolly'];
+    return ['dolly', 'artie'];
   }
 
   preload(): void {
     for (const who of this.spriteBusts()) loadBust(this, who);
+    if (!this.textures.exists('prop-shoe')) this.load.image('prop-shoe', 'assets/props/shoe.png');
   }
 
   create(): void {
@@ -283,6 +284,7 @@ export class CoachTableScene extends Phaser.Scene {
     this.buttons = [];
     this.defs = [];
     this.labels = [];
+    this.labelKeys = [];
     this.labelText = [];
     this.lastCall = null;
     this.menuOpen = false;
@@ -315,8 +317,12 @@ export class CoachTableScene extends Phaser.Scene {
     this.dealer = addBust(this, dolly.x, dolly.y, 'dolly', 'idle', this.animateBusts);
     this.addNameTag('DOLLY', dolly, PALETTE.accent);
     const artie = bustRect(SPOTS.anchors.artieBust, SPOTS);
-    for (const p of ['idle', 'nod', 'wince', 'advise'] as const) addPixelTexture(this, `bust-artie-${p}`, drawBust('artie', p));
-    this.artie = this.add.image(artie.x, artie.y, 'bust-artie-idle').setOrigin(0, 0);
+    this.artie = addBust(this, artie.x, artie.y, 'artie', 'idle', this.animateBusts);
+    this.addNameTag('ARTIE', artie, PALETTE.gold);
+    if (this.textures.exists('prop-shoe')) {
+      const shoePos = shoePoint(SPOTS);
+      this.add.image(shoePos.x, shoePos.y - 4, 'prop-shoe').setOrigin(0.5, 0.5);
+    }
     this.createExtras();
 
     this.stacks = {} as Record<SpotName, Phaser.GameObjects.Image>;
@@ -341,11 +347,15 @@ export class CoachTableScene extends Phaser.Scene {
 
     this.applyView();
     const onView = () => this.applyView();
+    const onKey = (ev: KeyboardEvent) => this.handleShortcut(ev);
+    window.addEventListener('keydown', onKey);
     this.registry.events.on('changedata-view', onView);
     this.registry.events.on('changedata-insets', onView);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      window.removeEventListener('keydown', onKey);
       this.registry.events.off('changedata-view', onView);
       this.registry.events.off('changedata-insets', onView);
+      this.clearLabels();
       this.ev.destroy();
       delete window.__coach;
     });
@@ -400,8 +410,41 @@ export class CoachTableScene extends Phaser.Scene {
     const cam = this.cameras.main;
     cam.setSize(v.canvasW, v.canvasH);
     cam.setZoom(v.k);
-    cam.centerOn(v.offX + v.gameW / 2, v.gameH / 2);
+    cam.centerOn(v.offX + v.gameW / 2, v.offY + v.gameH / 2);
     this.layoutHud();
+  }
+
+  /** Desktop keyboard ergonomics: Space/Enter = primary button, 1–4 = button slot, A = Ask Artie, T = Trips. */
+  protected handleShortcut(ev: KeyboardEvent): void {
+    if (this.busyFlow || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    if (ev.key === ' ' || ev.key === 'Enter') {
+      const primary = this.defs.find((d) => d.primary) ?? this.defs[0];
+      if (!primary) return;
+      ev.preventDefault();
+      primary.act();
+      return;
+    }
+    if (ev.key >= '1' && ev.key <= '4') {
+      const def = this.defs[Number(ev.key) - 1];
+      if (!def) return;
+      ev.preventDefault();
+      def.act();
+      return;
+    }
+    const lower = ev.key.toLowerCase();
+    if (lower === 'a') {
+      const askDef = this.defs.find((d) => d.label === 'ASK ARTIE');
+      if (askDef) {
+        ev.preventDefault();
+        askDef.act();
+      }
+    } else if (lower === 't') {
+      const tripsDef = this.defs.find((d) => d.label.startsWith('TRIPS:'));
+      if (tripsDef) {
+        ev.preventDefault();
+        tripsDef.act();
+      }
+    }
   }
 
   protected layoutHud(): void {
@@ -442,13 +485,14 @@ export class CoachTableScene extends Phaser.Scene {
     this.bubbleText = lines;
     const key = `bubble:${lines.join('|')}`;
     const r = bubbleRect(lines.length);
-    this.bubble.setTexture(addPixelTexture(this, key, drawBubble(lines))).setPosition(r.x, r.y).setVisible(true);
+    this.setOwnTexture(this.bubble, key, () => drawBubble(lines));
+    this.bubble.setPosition(r.x, r.y).setVisible(true);
     this.setPose(pose);
   }
 
   protected setPose(pose: Pose): void {
     this.pose = pose;
-    this.artie.setTexture(`bust-artie-${pose}`);
+    setBustPose(this.artie, 'artie', pose, this.animateBusts);
   }
 
   // ---------------------------------------------------------------- busts
@@ -826,8 +870,14 @@ export class CoachTableScene extends Phaser.Scene {
     }
     const e = SPOTS.spots[name];
     const key = `chips-${name}-${n}`;
+    const wasHidden = !img.visible || img.texture.key !== key;
+    const targetY = Math.round(e.cy + 4);
     img.setTexture(addPixelTexture(this, key, drawChipStack(n, CHIP_COLOURS[name])));
-    img.setPosition(Math.round(e.cx), Math.round(e.cy + 4)).setVisible(true);
+    img.setPosition(Math.round(e.cx), targetY).setVisible(true);
+    if (wasHidden && this.animateBusts) {
+      img.setY(targetY - 10);
+      this.tweens.add({ targets: img, y: targetY, duration: 140, ease: 'Back.easeOut' });
+    }
     this.children.bringToTop(img);
   }
 
@@ -845,17 +895,22 @@ export class CoachTableScene extends Phaser.Scene {
   }
 
   protected addLabel(lines: string[], colours: Colour[], at: (w: number) => { x: number; y: number }): void {
-    const key = `label:${lines.join('|')}:${colours.join(',')}`;
+    const key = `label:${this.scene.key}:${this.labels.length}:${lines.join('|')}:${colours.join(',')}`;
     const img = drawPanel(lines, colours);
     const p = at(img.w);
     const label = this.add.image(p.x, p.y, addPixelTexture(this, key, img)).setOrigin(0, 0);
     this.labels.push(label);
+    this.labelKeys.push(key);
     this.labelText.push(...lines);
   }
 
   protected clearLabels(): void {
     for (const l of this.labels) l.destroy();
+    for (const key of this.labelKeys) {
+      if (this.textures.exists(key)) this.textures.remove(key);
+    }
     this.labels = [];
+    this.labelKeys = [];
     this.labelText = [];
   }
 

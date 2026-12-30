@@ -39,7 +39,14 @@ describe('share card', () => {
     // nearest neighbour: each art pixel becomes a 3×3 block
     expect(getPixel(big, 31, 31)).toEqual(getPixel(base, 10, 10));
     expect(getPixel(big, 33, 33)).toEqual(getPixel(base, 11, 11));
-    for (let i = 3; i < big.data.length; i += 4) expect(big.data[i]).toBe(255);
+    let allOpaque = true;
+    for (let i = 3; i < big.data.length; i += 4) {
+      if (big.data[i] !== 255) {
+        allOpaque = false;
+        break;
+      }
+    }
+    expect(allOpaque).toBe(true);
   });
 
   it('is the same picture for the same result and differs when the result does', () => {

@@ -7,3 +7,6 @@ coverage/
 .superpowers/
 test-results/
 playwright-report/
+packages/tools/colab/downloads/
+**/__pycache__/
+

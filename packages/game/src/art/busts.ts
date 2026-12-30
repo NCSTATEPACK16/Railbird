@@ -8,16 +8,24 @@ import type { Seat } from '../pit/pit';
 export const DEALER_POSES = ['idle', 'deal', 'flip', 'push', 'clap'] as const;
 /** A regular's sheet's four cells, in order. */
 export const REGULAR_POSES = ['idle', 'action', 'win', 'loss'] as const;
+/** Coach Artie's four poses, in order. */
+export const COACH_POSES = ['idle', 'advise', 'nod', 'wince'] as const;
 
 export type DealerPose = (typeof DEALER_POSES)[number];
 export type RegularPose = (typeof REGULAR_POSES)[number];
+export type CoachPose = (typeof COACH_POSES)[number];
 
-/** Every character with a packed sheet. `dealer_alt` ships but nothing selects it yet (no cosmetic hook). */
+/** Every character with a packed sheet. */
 export const SPRITE_BUSTS = {
   dolly: DEALER_POSES,
   dealer_alt: DEALER_POSES,
+  artie: COACH_POSES,
   frank: REGULAR_POSES,
+  nora: REGULAR_POSES,
   trixie: REGULAR_POSES,
+  lou: REGULAR_POSES,
+  maya: REGULAR_POSES,
+  tommy: REGULAR_POSES,
 } as const;
 
 export type SpriteBust = keyof typeof SPRITE_BUSTS;
@@ -26,10 +34,10 @@ type PoseOf<W extends SpriteBust> = (typeof SPRITE_BUSTS)[W][number];
 export const hasSpriteBust = (who: string): who is SpriteBust => Object.hasOwn(SPRITE_BUSTS, who);
 
 /**
- * Busts packed from an Aseprite master (art/src/<who>.aseprite): frames are named by index ("0", "1"…) and
- * each pose is a tag of one or more frames. The rest are still sheets with one frame per pose.
+ * Busts packed as Aseprite JSON-hash animated atlases: frames are named by index ("0", "1"…) and
+ * each pose is a tag of one or more frames.
  */
-export const ANIMATED_BUSTS = ['dolly'] as const;
+export const ANIMATED_BUSTS = ['dolly', 'artie', 'frank', 'nora', 'trixie', 'lou', 'maya', 'tommy'] as const;
 export type AnimatedBust = (typeof ANIMATED_BUSTS)[number];
 export type StillBust = Exclude<SpriteBust, AnimatedBust>;
 

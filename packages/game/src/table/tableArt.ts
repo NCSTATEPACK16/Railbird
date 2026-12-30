@@ -29,7 +29,7 @@ function onRing(s: Spots, x: number, y: number): boolean {
   return false;
 }
 
-export function drawTable(s: Spots): PixelImage {
+export function drawTable(s: Spots, opts?: { debugTicks?: boolean }): PixelImage {
   const img = createImage(s.canvas.w, s.canvas.h);
   for (let y = 0; y < img.h; y++) {
     for (let x = 0; x < img.w; x++) {
@@ -77,10 +77,12 @@ export function drawTable(s: Spots): PixelImage {
   fillRect(img, sx + 1, sy + sh - 8, sw - 2, 7, PALETTE.creamShade);
   fillRect(img, sx + 1, sy + 1, sw - 2, 1, PALETTE.accent);
 
-  // Core corner ticks (x 160 and 799), so the 640 safe core is visible when checking widths.
-  for (const x of [s.core.x, s.core.x + s.core.w - 1]) {
-    fillRect(img, x, 0, 1, 6, PALETTE.gold);
-    fillRect(img, x, s.core.h - 6, 1, 6, PALETTE.gold);
+  // Core corner ticks (x 160 and 799) are debug-only (CardLab), never shown on live tables.
+  if (opts?.debugTicks) {
+    for (const x of [s.core.x, s.core.x + s.core.w - 1]) {
+      fillRect(img, x, 0, 1, 6, PALETTE.gold);
+      fillRect(img, x, s.core.h - 6, 1, 6, PALETTE.gold);
+    }
   }
   return img;
 }

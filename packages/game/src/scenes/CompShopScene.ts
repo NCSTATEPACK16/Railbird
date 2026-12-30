@@ -3,7 +3,9 @@
 // (src/climb/climb.ts) and passes to the floor through the registry ('climbRun').
 import Phaser from 'phaser';
 import { MODIFIER_IDS, type ModifierId } from '@railbird/core';
+import { addBust, loadBust } from '../art/bustSprite';
 import { textWidth } from '../cards/glyphs';
+import { PALETTE } from '../cards/pixels';
 import { addPixelTexture } from '../cards/textures';
 import { buy, canBuy, enterFloor, floorOf, nextRun, PRICES, type ClimbRun } from '../climb/climb';
 import { drawMetaCard, drawShopBackdrop, drawShopCard, type ShopCardState } from '../climb/climbArt';
@@ -11,7 +13,7 @@ import { loadMeta, type ClimbMeta } from '../climb/meta';
 import { CLIMB_MISC, VALUE_LINES } from '../climb/climbLines';
 import { bubbleLines } from '../coach/bubble';
 import { formatChips } from '../heat/shareCard';
-import { drawBubble, drawBust } from '../table/coachArt';
+import { drawBubble, drawNameTag } from '../table/coachArt';
 import type { ShopSnapshot } from '../testHooks';
 import { PixelButton } from '../ui/PixelButton';
 import { PixelText } from '../ui/PixelText';
@@ -22,6 +24,14 @@ import { buySlots, shopCards } from '../view/shopLayout';
 import { SPOTS } from '../view/spots';
 import type { ClimbOptions } from './ClimbScene';
 import { modeMenu, type MenuDef } from './modes';
+
+const SHOP_ICON_KEYS: Record<ModifierId, { key: string; path: string }> = {
+  dealerStumbles: { key: 'shop-icon-stumbles', path: 'assets/props/icon_stumbles.png' },
+  insurance4x: { key: 'shop-icon-insurance', path: 'assets/props/icon_insurance.png' },
+  hotTrips: { key: 'shop-icon-hot-trips', path: 'assets/props/icon_hot_trips.png' },
+  peek: { key: 'shop-icon-peek', path: 'assets/props/icon_peek.png' },
+  whisper: { key: 'shop-icon-whisper', path: 'assets/props/icon_whisper.png' },
+};
 
 const BUY_LABEL: Record<ModifierId, string> = {
   dealerStumbles: 'BUY STUMBLES',
@@ -47,6 +57,13 @@ export class CompShopScene extends Phaser.Scene {
     super('CompShop');
   }
 
+  preload(): void {
+    loadBust(this, 'artie');
+    for (const { key, path } of Object.values(SHOP_ICON_KEYS)) {
+      if (!this.textures.exists(key)) this.load.image(key, path);
+    }
+  }
+
   create(): void {
     const opts = this.registry.get('climbOptions') as ClimbOptions;
     const saved = this.registry.get('climbRun') as ClimbRun | undefined;
@@ -61,12 +78,20 @@ export class CompShopScene extends Phaser.Scene {
     this.add.image(0, 0, addPixelTexture(this, 'shop-backdrop', drawShopBackdrop())).setOrigin(0, 0);
     const cards = shopCards();
     this.cardImages = MODIFIER_IDS.map((_, i) => this.add.image(cards[i]!.x, cards[i]!.y, '__DEFAULT').setOrigin(0, 0));
+    MODIFIER_IDS.forEach((id, i) => {
+      const iconKey = SHOP_ICON_KEYS[id].key;
+      if (this.textures.exists(iconKey)) {
+        this.add.image(cards[i]!.x + 6, cards[i]!.y + 6, iconKey).setOrigin(0, 0).setDepth(2);
+      }
+    });
     const metaSlot = cards[MODIFIER_IDS.length]!;
     const m = this.meta;
     const metaKey = `shop-meta-${m.bestFloor}-${m.bestReached}-${m.runs}-${m.clears}`;
     this.add.image(metaSlot.x, metaSlot.y, addPixelTexture(this, metaKey, drawMetaCard(m))).setOrigin(0, 0);
     const artie = bustRect(SPOTS.anchors.artieBust, SPOTS);
-    this.add.image(artie.x, artie.y, addPixelTexture(this, 'bust-artie-advise', drawBust('artie', 'advise'))).setOrigin(0, 0);
+    addBust(this, artie.x, artie.y, 'artie', 'advise', !opts.still);
+    const tag = drawNameTag('ARTIE', PALETTE.gold);
+    this.add.image(artie.x + Math.floor((96 - tag.w) / 2), artie.y + 85, addPixelTexture(this, 'tag-ARTIE-shop', tag)).setOrigin(0, 0);
     this.bubble = this.add.image(0, 0, '__DEFAULT').setOrigin(0, 0);
     this.hud = {
       title: new PixelText(this, 0, 0, 'shop-hud-title', 10),

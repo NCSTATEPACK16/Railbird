@@ -17,19 +17,46 @@ import {
 } from '../src/art/busts';
 import DOLLY from '../public/assets/dolly.json';
 import DEALER_ALT from '../public/assets/dealer_alt.json';
+import ARTIE from '../public/assets/artie.json';
 import FRANK from '../public/assets/frank.json';
+import NORA from '../public/assets/nora.json';
 import TRIXIE from '../public/assets/trixie.json';
+import LOU from '../public/assets/lou.json';
+import MAYA from '../public/assets/maya.json';
+import TOMMY from '../public/assets/tommy.json';
 
-const ATLASES = { dealer_alt: DEALER_ALT, frank: FRANK, trixie: TRIXIE } as const;
+const STILL_ATLASES = { dealer_alt: DEALER_ALT } as const;
+const ANIMATED_ATLASES = {
+  dolly: DOLLY,
+  artie: ARTIE,
+  frank: FRANK,
+  nora: NORA,
+  trixie: TRIXIE,
+  lou: LOU,
+  maya: MAYA,
+  tommy: TOMMY,
+} as const;
 
 describe('sprite bust atlases', () => {
-  it('only Dolly is animated so far; the other sheets are still', () => {
-    expect(Object.keys(SPRITE_BUSTS).filter((w) => isAnimatedBust(w as never))).toEqual(['dolly']);
+  it('all 8 active characters are animated; dealer_alt stays a still sheet', () => {
+    expect(Object.keys(SPRITE_BUSTS).filter((w) => isAnimatedBust(w as never))).toEqual([
+      'dolly',
+      'artie',
+      'frank',
+      'nora',
+      'trixie',
+      'lou',
+      'maya',
+      'tommy',
+    ]);
   });
 
   it('every still pose names a 96×96 frame that the packed atlas has, in sheet order', () => {
-    for (const [who, poses] of Object.entries(SPRITE_BUSTS).filter(([w]) => !isAnimatedBust(w as never)) as [keyof typeof ATLASES, readonly string[]][]) {
-      const frames = ATLASES[who].frames as Record<string, { sourceSize: { w: number; h: number } }>;
+    for (const [who, poses] of Object.entries(SPRITE_BUSTS).filter(([w]) => !isAnimatedBust(w as never)) as [
+      keyof typeof STILL_ATLASES,
+      readonly string[],
+    ][]) {
+      const frames = STILL_ATLASES[who].frames as Record<string, { sourceSize: { w: number; h: number } }>;
       expect(Object.keys(frames).length, who).toBe(poses.length);
       poses.forEach((pose, i) => {
         const name = bustFrame(who, pose as never);
@@ -39,11 +66,23 @@ describe('sprite bust atlases', () => {
     }
   });
 
+  it('every animated v2 bust has valid 96×96 frames with durations and a tag for every pose', () => {
+    for (const [who, sheet] of Object.entries(ANIMATED_ATLASES)) {
+      const poses = SPRITE_BUSTS[who as keyof typeof SPRITE_BUSTS];
+      expect(sheet.meta.frameTags.map((t) => t.name).sort(), who).toEqual([...poses].sort());
+      for (const f of Object.values(sheet.frames)) {
+        expect(f.sourceSize, who).toEqual({ w: 96, h: 96 });
+        expect(f.duration, who).toBeGreaterThan(0);
+      }
+    }
+  });
+
   it('dealers have the five dealer poses, regulars the four table poses', () => {
     expect(SPRITE_BUSTS.dolly).toEqual(DEALER_POSES);
     expect(SPRITE_BUSTS.dealer_alt).toEqual(DEALER_POSES);
     expect(DEALER_POSES).toEqual(['idle', 'deal', 'flip', 'push', 'clap']);
     expect(SPRITE_BUSTS.frank).toEqual(REGULAR_POSES);
+    expect(SPRITE_BUSTS.nora).toEqual(REGULAR_POSES);
     expect(SPRITE_BUSTS.trixie).toEqual(REGULAR_POSES);
     expect(REGULAR_POSES).toEqual(['idle', 'action', 'win', 'loss']);
   });
@@ -52,11 +91,14 @@ describe('sprite bust atlases', () => {
     expect(bustAtlas('frank')).toEqual({ key: 'bust-frank', png: 'assets/frank.png', json: 'assets/frank.json' });
   });
 
-  it('Nora and Artie keep their drawn placeholders until their sheets land', () => {
+  it('Nora, Artie, and all new regulars now ship real sprite sheets', () => {
     expect(hasSpriteBust('frank')).toBe(true);
     expect(hasSpriteBust('trixie')).toBe(true);
-    expect(hasSpriteBust('nora')).toBe(false);
-    expect(hasSpriteBust('artie')).toBe(false);
+    expect(hasSpriteBust('nora')).toBe(true);
+    expect(hasSpriteBust('artie')).toBe(true);
+    expect(hasSpriteBust('lou')).toBe(true);
+    expect(hasSpriteBust('maya')).toBe(true);
+    expect(hasSpriteBust('tommy')).toBe(true);
   });
 });
 

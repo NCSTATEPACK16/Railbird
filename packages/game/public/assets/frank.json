@@ -1,9 +1,9 @@
 {
   "frames": {
-    "frank_01": {
+    "0": {
       "frame": {
-        "x": 0,
-        "y": 0,
+        "x": 1,
+        "y": 1,
         "w": 96,
         "h": 96
       },
@@ -18,12 +18,13 @@
       "sourceSize": {
         "w": 96,
         "h": 96
-      }
+      },
+      "duration": 1100
     },
-    "frank_02": {
+    "1": {
       "frame": {
         "x": 98,
-        "y": 0,
+        "y": 1,
         "w": 96,
         "h": 96
       },
@@ -38,11 +39,96 @@
       "sourceSize": {
         "w": 96,
         "h": 96
-      }
+      },
+      "duration": 750
     },
-    "frank_03": {
+    "2": {
       "frame": {
+        "x": 195,
+        "y": 1,
+        "w": 96,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
         "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "duration": 900
+    },
+    "3": {
+      "frame": {
+        "x": 292,
+        "y": 1,
+        "w": 96,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "duration": 700
+    },
+    "4": {
+      "frame": {
+        "x": 389,
+        "y": 1,
+        "w": 96,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "duration": 65
+    },
+    "5": {
+      "frame": {
+        "x": 486,
+        "y": 1,
+        "w": 96,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "duration": 120
+    },
+    "6": {
+      "frame": {
+        "x": 1,
         "y": 98,
         "w": 96,
         "h": 96
@@ -58,9 +144,10 @@
       "sourceSize": {
         "w": 96,
         "h": 96
-      }
+      },
+      "duration": 220
     },
-    "frank_04": {
+    "7": {
       "frame": {
         "x": 98,
         "y": 98,
@@ -78,18 +165,129 @@
       "sourceSize": {
         "w": 96,
         "h": 96
-      }
+      },
+      "duration": 220
+    },
+    "8": {
+      "frame": {
+        "x": 195,
+        "y": 98,
+        "w": 96,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "duration": 220
+    },
+    "9": {
+      "frame": {
+        "x": 292,
+        "y": 98,
+        "w": 96,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "duration": 220
+    },
+    "10": {
+      "frame": {
+        "x": 389,
+        "y": 98,
+        "w": 96,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "duration": 220
+    },
+    "11": {
+      "frame": {
+        "x": 486,
+        "y": 98,
+        "w": 96,
+        "h": 96
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 96,
+        "h": 96
+      },
+      "sourceSize": {
+        "w": 96,
+        "h": 96
+      },
+      "duration": 220
     }
   },
   "meta": {
-    "app": "railbird art:pack",
-    "version": "1",
+    "app": "railbird-v2-packer",
+    "version": "2.0",
     "image": "frank.png",
     "format": "RGBA8888",
     "size": {
-      "w": 194,
-      "h": 194
+      "w": 583,
+      "h": 195
     },
-    "scale": "1"
+    "scale": "1",
+    "frameTags": [
+      {
+        "name": "idle",
+        "from": 0,
+        "to": 5,
+        "direction": "forward"
+      },
+      {
+        "name": "action",
+        "from": 6,
+        "to": 7,
+        "direction": "forward"
+      },
+      {
+        "name": "win",
+        "from": 8,
+        "to": 9,
+        "direction": "forward"
+      },
+      {
+        "name": "loss",
+        "from": 10,
+        "to": 11,
+        "direction": "forward"
+      }
+    ]
   }
 }

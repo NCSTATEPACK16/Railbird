@@ -13,6 +13,7 @@ import { newPit, pitAdvance, pitDecide, SEAT_START, seatTag, startPitHand, watch
 import { drawSeatPanel } from '../pit/pitArt';
 import { PIT_MISC, watchLine } from '../pit/pitLines';
 import { REGULARS } from '../pit/regulars';
+import { reviewSeat } from '../pit/seatCoach';
 import { drawBust, drawPitFeltPrint } from '../table/coachArt';
 import type { CoachSnapshot } from '../testHooks';
 import { PIT_DEALER_LABEL, seatRects } from '../view/pitLayout';
@@ -23,7 +24,7 @@ import type { ModeKey } from './modes';
 export class RegularsPitScene extends CoachTableScene {
   private pit!: Pit;
   private panels: Phaser.GameObjects.Image[] = [];
-  /** Each regular's bust: a sprite (Frank, Trixie) or Nora's drawn placeholder. */
+  /** Each regular's bust: animated sprite sheets for Frank, Nora, and Trixie. */
   private busts: (Phaser.GameObjects.Sprite | Phaser.GameObjects.Image)[] = [];
   /** The texture each panel shows now; the previous one is freed when it changes, so long sessions don't pile them up. */
   private panelKeys: string[] = [];
@@ -71,14 +72,28 @@ export class RegularsPitScene extends CoachTableScene {
     REGULARS.forEach((r, i) => {
       const { bust, panel } = rects[i]!;
       const id = r.id;
-      if (hasSpriteBust(id)) {
-        this.busts.push(addBust(this, bust.x, bust.y, id, 'idle', this.animateBusts));
-        this.addNameTag(r.name, bust);
-      } else {
-        this.busts.push(this.add.image(bust.x, bust.y, addPixelTexture(this, `bust-${id}-idle`, drawBust(id))).setOrigin(0, 0));
-      }
-      this.panels.push(this.add.image(panel.x, panel.y, '__DEFAULT').setOrigin(0, 0));
+      const actor = hasSpriteBust(id)
+        ? addBust(this, bust.x, bust.y, id, 'idle', this.animateBusts)
+        : this.add.image(bust.x, bust.y, addPixelTexture(this, `bust-${id}-idle`, drawBust(id))).setOrigin(0, 0);
+      if (hasSpriteBust(id)) this.addNameTag(r.name, bust);
+      actor.setInteractive({ useHandCursor: true }).on('pointerup', () => this.askAboutSeat(i));
+      this.busts.push(actor);
+      const panelImg = this.add.image(panel.x, panel.y, '__DEFAULT').setOrigin(0, 0);
+      panelImg.setInteractive({ useHandCursor: true }).on('pointerup', () => this.askAboutSeat(i));
+      this.panels.push(panelImg);
     });
+  }
+
+  /** Tap any regular's bust or panel to have Artie grade what they should have done. */
+  private askAboutSeat(seatIndex: number): void {
+    if (this.busyFlow || !this.pit) return;
+    const seat = this.pit.seats[seatIndex];
+    if (!seat) return;
+    const hand = this.session.hand;
+    const board = hand?.deal.board ?? [];
+    const phase = hand?.phase ?? 'BET';
+    const review = reviewSeat(seat, board, phase);
+    this.say(review.line, review.pose);
   }
 
   protected override startNextHand(): Session {

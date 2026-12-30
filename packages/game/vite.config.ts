@@ -24,9 +24,9 @@ export default defineConfig({
         short_name: displayTitle(),
         description: "A pixel-art hold'em trainer. Practice chips only; nothing is sold.",
         display: 'fullscreen',
-        orientation: 'landscape',
-        background_color: '#1a1626',
-        theme_color: '#1a1626',
+        orientation: 'any',
+        background_color: '#191526',
+        theme_color: '#191526',
         start_url: './',
         scope: './',
         icons: [

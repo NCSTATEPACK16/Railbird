@@ -12,8 +12,15 @@ import { PALETTE } from '../art/palette';
 export const CORE_W = 640;
 export const CORE_H = 360;
 export const MAX_W = 960;
+/** Portrait v2 safe core (360×640, expanding vertically up to 780 art px on tall phones). */
+export const PORTRAIT_W = 360;
+export const PORTRAIT_H = 640;
+export const MAX_PORTRAIT_H = 780;
 /** The palette's ink (#191526), which PLAN §3's ink (1a1626) rounds to; see src/art/palette.ts. */
 export const INK = PALETTE.ink;
+
+export type Orientation = 'landscape' | 'portrait';
+export type ViewMode = 'landscape' | 'auto';
 
 export interface Point {
   x: number;
@@ -21,13 +28,18 @@ export interface Point {
 }
 
 export interface View {
+  /** Active layout orientation. */
+  orientation: Orientation;
   /** Device pixels per art pixel. */
   k: number;
-  /** Visible world width in art px (640..960). */
+  /** Visible world width in art px (landscape: 640..960, portrait: 360). */
   gameW: number;
+  /** Visible world height in art px (landscape: 360, portrait: 640..780). */
   gameH: number;
   /** World x of the left edge of the visible area. */
   offX: number;
+  /** World y of the top edge of the visible area (0 in landscape, centred in portrait). */
+  offY: number;
   /** Canvas backing size in device px. */
   canvasW: number;
   canvasH: number;
@@ -38,7 +50,7 @@ export interface View {
   marginX: number;
   marginY: number;
   dpr: number;
-  /** False when the screen is smaller than 640×360 device px and the canvas is shrunk to fit. */
+  /** False when the screen is smaller than the core device px and the canvas is shrunk to fit. */
   fits: boolean;
 }
 
@@ -58,18 +70,24 @@ export interface Rect {
 
 const finitePositive = (n: number, fallback: number) => (Number.isFinite(n) && n > 0 ? n : fallback);
 
-export function computeView(cssWidth: number, cssHeight: number, devicePixelRatio: number): View {
+export function computeView(cssWidth: number, cssHeight: number, devicePixelRatio: number, mode: ViewMode = 'landscape'): View {
   const dpr = finitePositive(devicePixelRatio, 1);
   const cssW0 = finitePositive(cssWidth, CORE_W);
   const cssH0 = finitePositive(cssHeight, CORE_H);
   const screenW = Math.round(cssW0 * dpr);
   const screenH = Math.round(cssH0 * dpr);
 
-  const kFit = Math.floor(Math.min(screenW / CORE_W, screenH / CORE_H));
+  const isPortrait = mode === 'auto' && screenH > screenW * 1.05;
+  const orientation: Orientation = isPortrait ? 'portrait' : 'landscape';
+
+  const coreW = isPortrait ? PORTRAIT_W : CORE_W;
+  const coreH = isPortrait ? PORTRAIT_H : CORE_H;
+  const kFit = Math.floor(Math.min(screenW / coreW, screenH / coreH));
   const fits = kFit >= 1;
   const k = fits ? kFit : 1;
-  const gameW = fits ? Math.min(MAX_W, Math.floor(screenW / k)) : CORE_W;
-  const gameH = CORE_H;
+
+  const gameW = isPortrait ? PORTRAIT_W : fits ? Math.min(MAX_W, Math.floor(screenW / k)) : CORE_W;
+  const gameH = isPortrait ? (fits ? Math.min(MAX_PORTRAIT_H, Math.floor(screenH / k)) : PORTRAIT_H) : CORE_H;
   const canvasW = gameW * k;
   const canvasH = gameH * k;
 
@@ -82,10 +100,12 @@ export function computeView(cssWidth: number, cssHeight: number, devicePixelRati
   }
 
   return {
+    orientation,
     k,
     gameW,
     gameH,
-    offX: Math.floor((MAX_W - gameW) / 2),
+    offX: isPortrait ? 0 : Math.floor((MAX_W - gameW) / 2),
+    offY: isPortrait ? Math.floor((MAX_PORTRAIT_H - gameH) / 2) : 0,
     canvasW,
     canvasH,
     cssW,
@@ -97,14 +117,14 @@ export function computeView(cssWidth: number, cssHeight: number, devicePixelRati
   };
 }
 
-/** World (art px, 960-wide table space) → canvas device px. */
+/** World (art px) → canvas device px. */
 export function worldToDevice(p: Point, v: View): Point {
-  return { x: (p.x - v.offX) * v.k, y: p.y * v.k };
+  return { x: (p.x - v.offX) * v.k, y: (p.y - v.offY) * v.k };
 }
 
 /** Canvas device px → world (art px). */
 export function deviceToWorld(p: Point, v: View): Point {
-  return { x: p.x / v.k + v.offX, y: p.y / v.k };
+  return { x: p.x / v.k + v.offX, y: p.y / v.k + v.offY };
 }
 
 /**
@@ -119,5 +139,5 @@ export function safeRect(v: View, insets: Insets): Rect {
   const right = toArt(insets.right, v.marginX);
   const top = toArt(insets.top, v.marginY);
   const bottom = toArt(insets.bottom, v.marginY);
-  return { x: v.offX + left, y: top, w: v.gameW - left - right, h: v.gameH - top - bottom };
+  return { x: v.offX + left, y: v.offY + top, w: v.gameW - left - right, h: v.gameH - top - bottom };
 }

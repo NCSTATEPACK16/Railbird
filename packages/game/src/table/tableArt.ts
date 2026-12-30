@@ -54,19 +54,7 @@ export function drawTable(s: Spots, opts?: { debugTicks?: boolean }): PixelImage
     }
   }
 
-  // Card landing marks: a dark 1-px frame where each card rests.
-  const rest = cardRestPositions(s);
-  for (const p of [...rest.dealer, ...rest.board, ...rest.player]) {
-    const r = cardRect(p, s.card);
-    for (let x = r.x + 2; x < r.x + r.w - 2; x += 2) {
-      setPixel(img, x, r.y, PALETTE.feltDark);
-      setPixel(img, x, r.y + r.h - 1, PALETTE.feltDark);
-    }
-    for (let y = r.y + 2; y < r.y + r.h - 2; y += 2) {
-      setPixel(img, r.x, y, PALETTE.feltDark);
-      setPixel(img, r.x + r.w - 1, y, PALETTE.feltDark);
-    }
-  }
+  drawCardMarks(img, s);
 
   // Shoe placeholder, centred on its anchor.
   const shoe = shoePoint(s);
@@ -85,4 +73,20 @@ export function drawTable(s: Spots, opts?: { debugTicks?: boolean }): PixelImage
     }
   }
   return img;
+}
+
+/** Draws subtle 1-px dashed landing frames where each card rests. */
+export function drawCardMarks(img: PixelImage, s: Spots): void {
+  const rest = cardRestPositions(s);
+  for (const p of [...rest.dealer, ...rest.board, ...rest.player]) {
+    const r = cardRect(p, s.card);
+    for (let x = r.x + 2; x < r.x + r.w - 2; x += 2) {
+      setPixel(img, x, r.y, PALETTE.feltDark);
+      setPixel(img, x, r.y + r.h - 1, PALETTE.feltDark);
+    }
+    for (let y = r.y + 2; y < r.y + r.h - 2; y += 2) {
+      setPixel(img, r.x, y, PALETTE.feltDark);
+      setPixel(img, r.x + r.w - 1, y, PALETTE.feltDark);
+    }
+  }
 }

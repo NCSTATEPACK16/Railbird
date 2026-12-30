@@ -1,0 +1,90 @@
+{
+  "tunica": {
+    "hands": 12,
+    "quota": 520,
+    "unit": 10,
+    "runs_per_config": 250000,
+    "base": {
+      "clearRate": 0.4276,
+      "avgEndBank": 493.7
+    },
+    "dealerStumbles": {
+      "clearRate": 0.4723,
+      "avgEndBank": 509.5
+    },
+    "insurance4x": {
+      "clearRate": 0.4761,
+      "avgEndBank": 511.1
+    },
+    "both": {
+      "clearRate": 0.5214,
+      "avgEndBank": 525.6
+    }
+  },
+  "atlanticCity": {
+    "hands": 14,
+    "quota": 550,
+    "unit": 15,
+    "runs_per_config": 250000,
+    "base": {
+      "clearRate": 0.3841,
+      "avgEndBank": 488.4
+    },
+    "dealerStumbles": {
+      "clearRate": 0.435,
+      "avgEndBank": 517.5
+    },
+    "insurance4x": {
+      "clearRate": 0.4314,
+      "avgEndBank": 516.2
+    },
+    "both": {
+      "clearRate": 0.481,
+      "avgEndBank": 544.1
+    }
+  },
+  "vegas": {
+    "hands": 16,
+    "quota": 600,
+    "unit": 20,
+    "runs_per_config": 250000,
+    "base": {
+      "clearRate": 0.3592,
+      "avgEndBank": 485.9
+    },
+    "dealerStumbles": {
+      "clearRate": 0.4108,
+      "avgEndBank": 525.7
+    },
+    "insurance4x": {
+      "clearRate": 0.4018,
+      "avgEndBank": 520.6
+    },
+    "both": {
+      "clearRate": 0.4533,
+      "avgEndBank": 560.1
+    }
+  },
+  "monaco": {
+    "hands": 18,
+    "quota": 680,
+    "unit": 25,
+    "runs_per_config": 250000,
+    "base": {
+      "clearRate": 0.3068,
+      "avgEndBank": 479.5
+    },
+    "dealerStumbles": {
+      "clearRate": 0.358,
+      "avgEndBank": 531.9
+    },
+    "insurance4x": {
+      "clearRate": 0.3461,
+      "avgEndBank": 525.2
+    },
+    "both": {
+      "clearRate": 0.3983,
+      "avgEndBank": 579.6
+    }
+  }
+}

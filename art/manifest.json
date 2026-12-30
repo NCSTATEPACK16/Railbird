@@ -19,6 +19,66 @@
       "frames": 12,
       "crop": "rail"
     },
+    "packages/game/public/assets/audio/foley/sfx_card_slide_1.ogg": {
+      "source": "Generated on Google Colab via AudioLDM (multi-variation foley clip, normalized OGG)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "audio"
+    },
+    "packages/game/public/assets/audio/foley/sfx_card_slide_2.ogg": {
+      "source": "Generated on Google Colab via AudioLDM (multi-variation foley clip, normalized OGG)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "audio"
+    },
+    "packages/game/public/assets/audio/foley/sfx_card_slide_3.ogg": {
+      "source": "Generated on Google Colab via AudioLDM (multi-variation foley clip, normalized OGG)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "audio"
+    },
+    "packages/game/public/assets/audio/foley/sfx_card_snap_1.ogg": {
+      "source": "Generated on Google Colab via AudioLDM (multi-variation foley clip, normalized OGG)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "audio"
+    },
+    "packages/game/public/assets/audio/foley/sfx_card_snap_2.ogg": {
+      "source": "Generated on Google Colab via AudioLDM (multi-variation foley clip, normalized OGG)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "audio"
+    },
+    "packages/game/public/assets/audio/foley/sfx_card_snap_3.ogg": {
+      "source": "Generated on Google Colab via AudioLDM (multi-variation foley clip, normalized OGG)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "audio"
+    },
+    "packages/game/public/assets/audio/foley/sfx_chip_clack_1.ogg": {
+      "source": "Generated on Google Colab via AudioLDM (multi-variation foley clip, normalized OGG)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "audio"
+    },
+    "packages/game/public/assets/audio/foley/sfx_chip_clack_2.ogg": {
+      "source": "Generated on Google Colab via AudioLDM (multi-variation foley clip, normalized OGG)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "audio"
+    },
+    "packages/game/public/assets/audio/foley/sfx_chip_clack_3.ogg": {
+      "source": "Generated on Google Colab via AudioLDM (multi-variation foley clip, normalized OGG)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "audio"
+    },
+    "packages/game/public/assets/audio/foley/sfx_riffle_shuffle.ogg": {
+      "source": "Generated on Google Colab via AudioLDM (multi-variation foley clip, normalized OGG)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "audio"
+    },
     "packages/game/public/assets/audio/music_atlantic_city.ogg": {
       "source": "Generated on Google Colab via MusicGen-medium (seamless crossfaded OGG loop)",
       "license": "LicenseRef-Railbird-ARR",
@@ -27,6 +87,12 @@
     },
     "packages/game/public/assets/audio/music_lounge.ogg": {
       "source": "Generated on Google Colab via MusicGen-medium (seamless crossfaded OGG loop)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "audio"
+    },
+    "packages/game/public/assets/audio/music_lounge_hot.ogg": {
+      "source": "Generated on Google Colab via MusicGen-medium (hot-streak synchronized bass/brush layer)",
       "license": "LicenseRef-Railbird-ARR",
       "ai_generated": true,
       "kind": "audio"
@@ -93,6 +159,90 @@
     },
     "packages/game/public/assets/audio/sfx_win_chord.ogg": {
       "source": "Generated on Google Colab via AudioLDM (normalized OGG foley)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "audio"
+    },
+    "packages/game/public/assets/audio/voices/voice_artie_chuckle.ogg": {
+      "source": "Generated on Google Colab via Suno Bark-Small (character voice bark, normalized OGG)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "audio"
+    },
+    "packages/game/public/assets/audio/voices/voice_artie_hmm.ogg": {
+      "source": "Generated on Google Colab via Suno Bark-Small (character voice bark, normalized OGG)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "audio"
+    },
+    "packages/game/public/assets/audio/voices/voice_artie_nice.ogg": {
+      "source": "Generated on Google Colab via Suno Bark-Small (character voice bark, normalized OGG)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "audio"
+    },
+    "packages/game/public/assets/audio/voices/voice_artie_tough.ogg": {
+      "source": "Generated on Google Colab via Suno Bark-Small (character voice bark, normalized OGG)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "audio"
+    },
+    "packages/game/public/assets/audio/voices/voice_dolly_house.ogg": {
+      "source": "Generated on Google Colab via Suno Bark-Small (character voice bark, normalized OGG)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "audio"
+    },
+    "packages/game/public/assets/audio/voices/voice_dolly_luck.ogg": {
+      "source": "Generated on Google Colab via Suno Bark-Small (character voice bark, normalized OGG)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "audio"
+    },
+    "packages/game/public/assets/audio/voices/voice_dolly_nice.ogg": {
+      "source": "Generated on Google Colab via Suno Bark-Small (character voice bark, normalized OGG)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "audio"
+    },
+    "packages/game/public/assets/audio/voices/voice_frank_win.ogg": {
+      "source": "Generated on Google Colab via Suno Bark-Small (character voice bark, normalized OGG)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "audio"
+    },
+    "packages/game/public/assets/audio/voices/voice_lou_win.ogg": {
+      "source": "Generated on Google Colab via Suno Bark-Small (character voice bark, normalized OGG)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "audio"
+    },
+    "packages/game/public/assets/audio/voices/voice_maya_hmm.ogg": {
+      "source": "Generated on Google Colab via Suno Bark-Small (character voice bark, normalized OGG)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "audio"
+    },
+    "packages/game/public/assets/audio/voices/voice_nora_fold.ogg": {
+      "source": "Generated on Google Colab via Suno Bark-Small (character voice bark, normalized OGG)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "audio"
+    },
+    "packages/game/public/assets/audio/voices/voice_tommy_tilt.ogg": {
+      "source": "Generated on Google Colab via Suno Bark-Small (character voice bark, normalized OGG)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "audio"
+    },
+    "packages/game/public/assets/audio/voices/voice_tommy_win.ogg": {
+      "source": "Generated on Google Colab via Suno Bark-Small (character voice bark, normalized OGG)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "audio"
+    },
+    "packages/game/public/assets/audio/voices/voice_trixie_win.ogg": {
+      "source": "Generated on Google Colab via Suno Bark-Small (character voice bark, normalized OGG)",
       "license": "LicenseRef-Railbird-ARR",
       "ai_generated": true,
       "kind": "audio"
@@ -208,6 +358,34 @@
       },
       "frames": 12,
       "crop": "rail"
+    },
+    "packages/game/public/assets/props/card_flip_3d.png": {
+      "source": "Headless Blender 4.0 3D perspective card-flip strip (8 frames, 31-color railbird.hex)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": false,
+      "kind": "image",
+      "native": {
+        "w": 52,
+        "h": 72
+      },
+      "frames": 8
+    },
+    "packages/game/public/assets/props/chips_3d.json": {
+      "source": "Atlas metadata for chips_3d.png generated by packages/tools/art/pack_v3_tracks.py",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": false,
+      "kind": "data"
+    },
+    "packages/game/public/assets/props/chips_3d.png": {
+      "source": "Headless Blender 4.0 3D spinning casino chips (4 colors x 6 frames, 31-color railbird.hex)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": false,
+      "kind": "image",
+      "native": {
+        "w": 24,
+        "h": 24
+      },
+      "frames": 24
     },
     "packages/game/public/assets/props/chips_pile.png": {
       "source": "Railbird v2 hybrid pixel-art prop (chips_pile), 31-color railbird.hex locked",
@@ -327,6 +505,94 @@
       "native": {
         "w": 64,
         "h": 52
+      },
+      "frames": 1
+    },
+    "packages/game/public/assets/tables/table_atlantic_city.png": {
+      "source": "Headless Blender 4.0 Cycles 3D-to-pixel table backdrop (table_atlantic_city.png, tuned warm lamp lighting, Bayer-dithered to 31-color railbird.hex)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": false,
+      "kind": "image",
+      "native": {
+        "w": 960,
+        "h": 360
+      },
+      "frames": 1
+    },
+    "packages/game/public/assets/tables/table_lounge.png": {
+      "source": "Headless Blender 4.0 Cycles 3D-to-pixel table backdrop (table_lounge.png, tuned warm lamp lighting, Bayer-dithered to 31-color railbird.hex)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": false,
+      "kind": "image",
+      "native": {
+        "w": 960,
+        "h": 360
+      },
+      "frames": 1
+    },
+    "packages/game/public/assets/tables/table_monaco.png": {
+      "source": "Headless Blender 4.0 Cycles 3D-to-pixel table backdrop (table_monaco.png, tuned warm lamp lighting, Bayer-dithered to 31-color railbird.hex)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": false,
+      "kind": "image",
+      "native": {
+        "w": 960,
+        "h": 360
+      },
+      "frames": 1
+    },
+    "packages/game/public/assets/tables/table_portrait_atlantic_city.png": {
+      "source": "Headless Blender 4.0 Cycles 3D-to-pixel table backdrop (table_portrait_atlantic_city.png, tuned warm lamp lighting, Bayer-dithered to 31-color railbird.hex)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": false,
+      "kind": "image",
+      "native": {
+        "w": 360,
+        "h": 780
+      },
+      "frames": 1
+    },
+    "packages/game/public/assets/tables/table_portrait_lounge.png": {
+      "source": "Headless Blender 4.0 Cycles 3D-to-pixel table backdrop (table_portrait_lounge.png, tuned warm lamp lighting, Bayer-dithered to 31-color railbird.hex)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": false,
+      "kind": "image",
+      "native": {
+        "w": 360,
+        "h": 780
+      },
+      "frames": 1
+    },
+    "packages/game/public/assets/tables/table_portrait_monaco.png": {
+      "source": "Headless Blender 4.0 Cycles 3D-to-pixel table backdrop (table_portrait_monaco.png, tuned warm lamp lighting, Bayer-dithered to 31-color railbird.hex)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": false,
+      "kind": "image",
+      "native": {
+        "w": 360,
+        "h": 780
+      },
+      "frames": 1
+    },
+    "packages/game/public/assets/tables/table_portrait_vegas.png": {
+      "source": "Headless Blender 4.0 Cycles 3D-to-pixel table backdrop (table_portrait_vegas.png, tuned warm lamp lighting, Bayer-dithered to 31-color railbird.hex)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": false,
+      "kind": "image",
+      "native": {
+        "w": 360,
+        "h": 780
+      },
+      "frames": 1
+    },
+    "packages/game/public/assets/tables/table_vegas.png": {
+      "source": "Headless Blender 4.0 Cycles 3D-to-pixel table backdrop (table_vegas.png, tuned warm lamp lighting, Bayer-dithered to 31-color railbird.hex)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": false,
+      "kind": "image",
+      "native": {
+        "w": 960,
+        "h": 360
       },
       "frames": 1
     },

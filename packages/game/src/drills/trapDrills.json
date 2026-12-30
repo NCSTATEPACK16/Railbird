@@ -1,0 +1,3345 @@
+{
+  "version": 1,
+  "generated_on": "colab-track3",
+  "marginal_4x": [
+    {
+      "hole": [
+        "Ks",
+        "5c"
+      ],
+      "board": [],
+      "best": "bet4x",
+      "evEdge": 0.042
+    },
+    {
+      "hole": [
+        "Ks",
+        "4c"
+      ],
+      "board": [],
+      "best": "check",
+      "evEdge": 0.028
+    },
+    {
+      "hole": [
+        "Ks",
+        "2s"
+      ],
+      "board": [],
+      "best": "bet4x",
+      "evEdge": 0.095
+    },
+    {
+      "hole": [
+        "Qs",
+        "8c"
+      ],
+      "board": [],
+      "best": "bet4x",
+      "evEdge": 0.036
+    },
+    {
+      "hole": [
+        "Qs",
+        "7c"
+      ],
+      "board": [],
+      "best": "check",
+      "evEdge": 0.031
+    },
+    {
+      "hole": [
+        "Qs",
+        "6s"
+      ],
+      "board": [],
+      "best": "bet4x",
+      "evEdge": 0.064
+    },
+    {
+      "hole": [
+        "Qs",
+        "5s"
+      ],
+      "board": [],
+      "best": "check",
+      "evEdge": 0.019
+    },
+    {
+      "hole": [
+        "Js",
+        "Tc"
+      ],
+      "board": [],
+      "best": "bet4x",
+      "evEdge": 0.052
+    },
+    {
+      "hole": [
+        "Js",
+        "9c"
+      ],
+      "board": [],
+      "best": "check",
+      "evEdge": 0.024
+    },
+    {
+      "hole": [
+        "Js",
+        "8s"
+      ],
+      "board": [],
+      "best": "bet4x",
+      "evEdge": 0.041
+    },
+    {
+      "hole": [
+        "Js",
+        "7s"
+      ],
+      "board": [],
+      "best": "check",
+      "evEdge": 0.029
+    },
+    {
+      "hole": [
+        "3s",
+        "3d"
+      ],
+      "board": [],
+      "best": "bet4x",
+      "evEdge": 0.112
+    },
+    {
+      "hole": [
+        "2s",
+        "2d"
+      ],
+      "board": [],
+      "best": "check",
+      "evEdge": 0.045
+    },
+    {
+      "hole": [
+        "Ts",
+        "9s"
+      ],
+      "board": [],
+      "best": "check",
+      "evEdge": 0.068
+    },
+    {
+      "hole": [
+        "As",
+        "2c"
+      ],
+      "board": [],
+      "best": "bet4x",
+      "evEdge": 0.184
+    }
+  ],
+  "flop_traps": [
+    {
+      "hole": [
+        "7c",
+        "Kc"
+      ],
+      "board": [
+        "Ts",
+        "3s",
+        "8s"
+      ],
+      "best": "check",
+      "bet2xEv": -1.4,
+      "checkEv": -1.2556,
+      "evEdge": 0.1444
+    },
+    {
+      "hole": [
+        "9s",
+        "Jh"
+      ],
+      "board": [
+        "Td",
+        "4c",
+        "Qc"
+      ],
+      "best": "check",
+      "bet2xEv": -0.8222,
+      "checkEv": -0.5556,
+      "evEdge": 0.2667
+    },
+    {
+      "hole": [
+        "8c",
+        "7s"
+      ],
+      "board": [
+        "9s",
+        "4d",
+        "7h"
+      ],
+      "best": "bet2x",
+      "bet2xEv": 0.2222,
+      "checkEv": -0.0389,
+      "evEdge": 0.2611
+    },
+    {
+      "hole": [
+        "Qd",
+        "3s"
+      ],
+      "board": [
+        "9c",
+        "4d",
+        "3c"
+      ],
+      "best": "check",
+      "bet2xEv": -0.9778,
+      "checkEv": -0.8944,
+      "evEdge": 0.0833
+    },
+    {
+      "hole": [
+        "6d",
+        "Jc"
+      ],
+      "board": [
+        "8c",
+        "4s",
+        "Ks"
+      ],
+      "best": "check",
+      "bet2xEv": -1.5111,
+      "checkEv": -1.25,
+      "evEdge": 0.2611
+    },
+    {
+      "hole": [
+        "4s",
+        "7d"
+      ],
+      "board": [
+        "7h",
+        "2c",
+        "9d"
+      ],
+      "best": "bet2x",
+      "bet2xEv": 0.45,
+      "checkEv": 0.1389,
+      "evEdge": 0.3111
+    },
+    {
+      "hole": [
+        "Kd",
+        "5h"
+      ],
+      "board": [
+        "6h",
+        "5c",
+        "Qh"
+      ],
+      "best": "bet2x",
+      "bet2xEv": -0.05,
+      "checkEv": -0.1778,
+      "evEdge": 0.1278
+    },
+    {
+      "hole": [
+        "Js",
+        "Ah"
+      ],
+      "board": [
+        "6c",
+        "5d",
+        "8c"
+      ],
+      "best": "check",
+      "bet2xEv": -1.2667,
+      "checkEv": -1.1611,
+      "evEdge": 0.1056
+    },
+    {
+      "hole": [
+        "3c",
+        "Th"
+      ],
+      "board": [
+        "6c",
+        "5d",
+        "3h"
+      ],
+      "best": "bet2x",
+      "bet2xEv": -0.3444,
+      "checkEv": -0.4111,
+      "evEdge": 0.0667
+    },
+    {
+      "hole": [
+        "Ad",
+        "6s"
+      ],
+      "board": [
+        "5d",
+        "2h",
+        "Jd"
+      ],
+      "best": "check",
+      "bet2xEv": -0.7861,
+      "checkEv": -0.7083,
+      "evEdge": 0.0778
+    },
+    {
+      "hole": [
+        "Tc",
+        "5c"
+      ],
+      "board": [
+        "4d",
+        "5h",
+        "Ad"
+      ],
+      "best": "bet2x",
+      "bet2xEv": 0.0833,
+      "checkEv": -0.1,
+      "evEdge": 0.1833
+    },
+    {
+      "hole": [
+        "Jc",
+        "6c"
+      ],
+      "board": [
+        "3d",
+        "7d",
+        "Kc"
+      ],
+      "best": "check",
+      "bet2xEv": -1.1694,
+      "checkEv": -0.9194,
+      "evEdge": 0.25
+    },
+    {
+      "hole": [
+        "6s",
+        "4h"
+      ],
+      "board": [
+        "As",
+        "7h",
+        "4d"
+      ],
+      "best": "bet2x",
+      "bet2xEv": 0.1944,
+      "checkEv": -0.0389,
+      "evEdge": 0.2333
+    },
+    {
+      "hole": [
+        "5c",
+        "Kh"
+      ],
+      "board": [
+        "Ah",
+        "7h",
+        "Js"
+      ],
+      "best": "bet2x",
+      "bet2xEv": -0.35,
+      "checkEv": -0.4778,
+      "evEdge": 0.1278
+    },
+    {
+      "hole": [
+        "8s",
+        "7h"
+      ],
+      "board": [
+        "Jc",
+        "8h",
+        "Qd"
+      ],
+      "best": "bet2x",
+      "bet2xEv": -0.1389,
+      "checkEv": -0.3167,
+      "evEdge": 0.1778
+    },
+    {
+      "hole": [
+        "Jd",
+        "Qh"
+      ],
+      "board": [
+        "Td",
+        "8s",
+        "3h"
+      ],
+      "best": "bet2x",
+      "bet2xEv": -0.2611,
+      "checkEv": -0.3778,
+      "evEdge": 0.1167
+    },
+    {
+      "hole": [
+        "2s",
+        "As"
+      ],
+      "board": [
+        "9s",
+        "8s",
+        "Jc"
+      ],
+      "best": "bet2x",
+      "bet2xEv": 0.9111,
+      "checkEv": 0.6833,
+      "evEdge": 0.2278
+    },
+    {
+      "hole": [
+        "Ac",
+        "Ts"
+      ],
+      "board": [
+        "9d",
+        "9c",
+        "6h"
+      ],
+      "best": "bet2x",
+      "bet2xEv": -0.0778,
+      "checkEv": -0.1722,
+      "evEdge": 0.0944
+    },
+    {
+      "hole": [
+        "2c",
+        "6h"
+      ],
+      "board": [
+        "2d",
+        "Ts",
+        "4c"
+      ],
+      "best": "bet2x",
+      "bet2xEv": -0.0222,
+      "checkEv": -0.2111,
+      "evEdge": 0.1889
+    },
+    {
+      "hole": [
+        "6h",
+        "2h"
+      ],
+      "board": [
+        "2c",
+        "Jc",
+        "Jh"
+      ],
+      "best": "bet2x",
+      "bet2xEv": 0.525,
+      "checkEv": 0.3583,
+      "evEdge": 0.1667
+    },
+    {
+      "hole": [
+        "4s",
+        "5c"
+      ],
+      "board": [
+        "6c",
+        "Jc",
+        "7c"
+      ],
+      "best": "bet2x",
+      "bet2xEv": 0.7111,
+      "checkEv": 0.65,
+      "evEdge": 0.0611
+    },
+    {
+      "hole": [
+        "9c",
+        "Ks"
+      ],
+      "board": [
+        "5h",
+        "Jd",
+        "As"
+      ],
+      "best": "bet2x",
+      "bet2xEv": -0.4833,
+      "checkEv": -0.7722,
+      "evEdge": 0.2889
+    },
+    {
+      "hole": [
+        "7h",
+        "9s"
+      ],
+      "board": [
+        "5c",
+        "Jd",
+        "Td"
+      ],
+      "best": "check",
+      "bet2xEv": -0.8722,
+      "checkEv": -0.6611,
+      "evEdge": 0.2111
+    },
+    {
+      "hole": [
+        "Ah",
+        "4h"
+      ],
+      "board": [
+        "4c",
+        "Js",
+        "9c"
+      ],
+      "best": "bet2x",
+      "bet2xEv": -0.2889,
+      "checkEv": -0.3833,
+      "evEdge": 0.0944
+    },
+    {
+      "hole": [
+        "5s",
+        "Kd"
+      ],
+      "board": [
+        "3d",
+        "Js",
+        "4h"
+      ],
+      "best": "check",
+      "bet2xEv": -1.3111,
+      "checkEv": -1.1389,
+      "evEdge": 0.1722
+    },
+    {
+      "hole": [
+        "Jc",
+        "4c"
+      ],
+      "board": [
+        "Ad",
+        "Qd",
+        "Ts"
+      ],
+      "best": "check",
+      "bet2xEv": -1.0722,
+      "checkEv": -0.9278,
+      "evEdge": 0.1444
+    },
+    {
+      "hole": [
+        "9h",
+        "7d"
+      ],
+      "board": [
+        "Qh",
+        "Qs",
+        "5c"
+      ],
+      "best": "check",
+      "bet2xEv": -1.0889,
+      "checkEv": -0.8833,
+      "evEdge": 0.2056
+    },
+    {
+      "hole": [
+        "As",
+        "Ts"
+      ],
+      "board": [
+        "Jc",
+        "Kd",
+        "Jd"
+      ],
+      "best": "bet2x",
+      "bet2xEv": 0.5778,
+      "checkEv": 0.3222,
+      "evEdge": 0.2556
+    },
+    {
+      "hole": [
+        "6c",
+        "6s"
+      ],
+      "board": [
+        "Th",
+        "Kd",
+        "2d"
+      ],
+      "best": "bet2x",
+      "bet2xEv": 0.0556,
+      "checkEv": -0.1222,
+      "evEdge": 0.1778
+    },
+    {
+      "hole": [
+        "8s",
+        "Js"
+      ],
+      "board": [
+        "9h",
+        "As",
+        "Tc"
+      ],
+      "best": "bet2x",
+      "bet2xEv": 0.2667,
+      "checkEv": 0.1833,
+      "evEdge": 0.0833
+    },
+    {
+      "hole": [
+        "Jh",
+        "Td"
+      ],
+      "board": [
+        "8s",
+        "2s",
+        "Kc"
+      ],
+      "best": "check",
+      "bet2xEv": -1.3556,
+      "checkEv": -1.0833,
+      "evEdge": 0.2722
+    },
+    {
+      "hole": [
+        "3s",
+        "Kh"
+      ],
+      "board": [
+        "7d",
+        "3d",
+        "2h"
+      ],
+      "best": "bet2x",
+      "bet2xEv": 0.2556,
+      "checkEv": 0.0167,
+      "evEdge": 0.2389
+    },
+    {
+      "hole": [
+        "6h",
+        "5s"
+      ],
+      "board": [
+        "6d",
+        "3h",
+        "Th"
+      ],
+      "best": "bet2x",
+      "bet2xEv": 0.2361,
+      "checkEv": -0.025,
+      "evEdge": 0.2611
+    },
+    {
+      "hole": [
+        "Ts",
+        "As"
+      ],
+      "board": [
+        "5s",
+        "3h",
+        "6c"
+      ],
+      "best": "bet2x",
+      "bet2xEv": -0.3556,
+      "checkEv": -0.5167,
+      "evEdge": 0.1611
+    },
+    {
+      "hole": [
+        "3d",
+        "5d"
+      ],
+      "board": [
+        "4c",
+        "2h",
+        "Qd"
+      ],
+      "best": "check",
+      "bet2xEv": -0.9028,
+      "checkEv": -0.5861,
+      "evEdge": 0.3167
+    },
+    {
+      "hole": [
+        "Ah",
+        "8s"
+      ],
+      "board": [
+        "2h",
+        "4h",
+        "6h"
+      ],
+      "best": "bet2x",
+      "bet2xEv": 0.675,
+      "checkEv": 0.4861,
+      "evEdge": 0.1889
+    },
+    {
+      "hole": [
+        "Qs",
+        "4s"
+      ],
+      "board": [
+        "Ad",
+        "4h",
+        "2h"
+      ],
+      "best": "bet2x",
+      "bet2xEv": 0.1333,
+      "checkEv": -0.0944,
+      "evEdge": 0.2278
+    },
+    {
+      "hole": [
+        "4d",
+        "7c"
+      ],
+      "board": [
+        "Ks",
+        "4s",
+        "9s"
+      ],
+      "best": "check",
+      "bet2xEv": -1.1389,
+      "checkEv": -0.9833,
+      "evEdge": 0.1556
+    },
+    {
+      "hole": [
+        "9h",
+        "Th"
+      ],
+      "board": [
+        "Qd",
+        "6h",
+        "4c"
+      ],
+      "best": "check",
+      "bet2xEv": -1.2556,
+      "checkEv": -0.9444,
+      "evEdge": 0.3111
+    },
+    {
+      "hole": [
+        "Ks",
+        "6h"
+      ],
+      "board": [
+        "Js",
+        "2d",
+        "Jh"
+      ],
+      "best": "bet2x",
+      "bet2xEv": -0.25,
+      "checkEv": -0.3111,
+      "evEdge": 0.0611
+    },
+    {
+      "hole": [
+        "7s",
+        "Ac"
+      ],
+      "board": [
+        "Th",
+        "6s",
+        "Td"
+      ],
+      "best": "bet2x",
+      "bet2xEv": 0.65,
+      "checkEv": 0.3389,
+      "evEdge": 0.3111
+    },
+    {
+      "hole": [
+        "Th",
+        "6c"
+      ],
+      "board": [
+        "9h",
+        "7c",
+        "Kh"
+      ],
+      "best": "check",
+      "bet2xEv": -0.6861,
+      "checkEv": -0.5306,
+      "evEdge": 0.1556
+    },
+    {
+      "hole": [
+        "Jh",
+        "Ah"
+      ],
+      "board": [
+        "7d",
+        "7s",
+        "Ts"
+      ],
+      "best": "bet2x",
+      "bet2xEv": 0.0667,
+      "checkEv": -0.0778,
+      "evEdge": 0.1444
+    },
+    {
+      "hole": [
+        "3s",
+        "5c"
+      ],
+      "board": [
+        "5s",
+        "8d",
+        "2d"
+      ],
+      "best": "bet2x",
+      "bet2xEv": 0.4167,
+      "checkEv": 0.1056,
+      "evEdge": 0.3111
+    },
+    {
+      "hole": [
+        "Ts",
+        "Qh"
+      ],
+      "board": [
+        "4d",
+        "8h",
+        "3s"
+      ],
+      "best": "check",
+      "bet2xEv": -1.0389,
+      "checkEv": -0.9444,
+      "evEdge": 0.0944
+    },
+    {
+      "hole": [
+        "Kh",
+        "4h"
+      ],
+      "board": [
+        "3h",
+        "8s",
+        "7c"
+      ],
+      "best": "check",
+      "bet2xEv": -1.1833,
+      "checkEv": -0.9444,
+      "evEdge": 0.2389
+    },
+    {
+      "hole": [
+        "3d",
+        "3c"
+      ],
+      "board": [
+        "2h",
+        "Td",
+        "Tc"
+      ],
+      "best": "bet2x",
+      "bet2xEv": 0.55,
+      "checkEv": 0.3556,
+      "evEdge": 0.1944
+    },
+    {
+      "hole": [
+        "Td",
+        "2c"
+      ],
+      "board": [
+        "Ac",
+        "Ts",
+        "8s"
+      ],
+      "best": "bet2x",
+      "bet2xEv": 0.2,
+      "checkEv": -0.0556,
+      "evEdge": 0.2556
+    },
+    {
+      "hole": [
+        "Ah",
+        "6h"
+      ],
+      "board": [
+        "Kh",
+        "Ts",
+        "4d"
+      ],
+      "best": "bet2x",
+      "bet2xEv": -0.6889,
+      "checkEv": -0.7944,
+      "evEdge": 0.1056
+    },
+    {
+      "hole": [
+        "7c",
+        "9s"
+      ],
+      "board": [
+        "Js",
+        "Jd",
+        "Th"
+      ],
+      "best": "check",
+      "bet2xEv": -0.7778,
+      "checkEv": -0.6222,
+      "evEdge": 0.1556
+    },
+    {
+      "hole": [
+        "9h",
+        "As"
+      ],
+      "board": [
+        "Ts",
+        "Jh",
+        "Ks"
+      ],
+      "best": "bet2x",
+      "bet2xEv": -0.0972,
+      "checkEv": -0.2972,
+      "evEdge": 0.2
+    },
+    {
+      "hole": [
+        "3h",
+        "9d"
+      ],
+      "board": [
+        "9s",
+        "Js",
+        "Qh"
+      ],
+      "best": "bet2x",
+      "bet2xEv": 0.2222,
+      "checkEv": -0.0167,
+      "evEdge": 0.2389
+    },
+    {
+      "hole": [
+        "Th",
+        "4c"
+      ],
+      "board": [
+        "8c",
+        "Qd",
+        "Jc"
+      ],
+      "best": "check",
+      "bet2xEv": -0.9639,
+      "checkEv": -0.7861,
+      "evEdge": 0.1778
+    },
+    {
+      "hole": [
+        "Kd",
+        "8s"
+      ],
+      "board": [
+        "7h",
+        "Qh",
+        "Ad"
+      ],
+      "best": "bet2x",
+      "bet2xEv": -0.8167,
+      "checkEv": -0.9389,
+      "evEdge": 0.1222
+    },
+    {
+      "hole": [
+        "5h",
+        "Qd"
+      ],
+      "board": [
+        "6c",
+        "Ac",
+        "8h"
+      ],
+      "best": "check",
+      "bet2xEv": -1.7222,
+      "checkEv": -1.4389,
+      "evEdge": 0.2833
+    },
+    {
+      "hole": [
+        "Ad",
+        "4h"
+      ],
+      "board": [
+        "4s",
+        "2c",
+        "Js"
+      ],
+      "best": "bet2x",
+      "bet2xEv": 0.2944,
+      "checkEv": 0.0,
+      "evEdge": 0.2944
+    },
+    {
+      "hole": [
+        "4c",
+        "2s"
+      ],
+      "board": [
+        "4d",
+        "Ah",
+        "As"
+      ],
+      "best": "bet2x",
+      "bet2xEv": 0.8111,
+      "checkEv": 0.5556,
+      "evEdge": 0.2556
+    },
+    {
+      "hole": [
+        "9d",
+        "6d"
+      ],
+      "board": [
+        "As",
+        "2s",
+        "9c"
+      ],
+      "best": "bet2x",
+      "bet2xEv": 0.4667,
+      "checkEv": 0.15,
+      "evEdge": 0.3167
+    },
+    {
+      "hole": [
+        "Kh",
+        "2d"
+      ],
+      "board": [
+        "As",
+        "3c",
+        "4h"
+      ],
+      "best": "check",
+      "bet2xEv": -0.9889,
+      "checkEv": -0.7889,
+      "evEdge": 0.2
+    },
+    {
+      "hole": [
+        "Kc",
+        "2c"
+      ],
+      "board": [
+        "Jh",
+        "3s",
+        "9h"
+      ],
+      "best": "check",
+      "bet2xEv": -0.9556,
+      "checkEv": -0.8944,
+      "evEdge": 0.0611
+    },
+    {
+      "hole": [
+        "7c",
+        "Ac"
+      ],
+      "board": [
+        "Td",
+        "4c",
+        "8d"
+      ],
+      "best": "bet2x",
+      "bet2xEv": -0.6028,
+      "checkEv": -0.7417,
+      "evEdge": 0.1389
+    },
+    {
+      "hole": [
+        "9s",
+        "Qh"
+      ],
+      "board": [
+        "9d",
+        "4d",
+        "Jh"
+      ],
+      "best": "bet2x",
+      "bet2xEv": 0.4778,
+      "checkEv": 0.1778,
+      "evEdge": 0.3
+    },
+    {
+      "hole": [
+        "Qd",
+        "4s"
+      ],
+      "board": [
+        "8s",
+        "5s",
+        "Ah"
+      ],
+      "best": "check",
+      "bet2xEv": -1.0167,
+      "checkEv": -0.7611,
+      "evEdge": 0.2556
+    },
+    {
+      "hole": [
+        "6d",
+        "Qc"
+      ],
+      "board": [
+        "7d",
+        "6c",
+        "Kd"
+      ],
+      "best": "bet2x",
+      "bet2xEv": 0.4278,
+      "checkEv": 0.1333,
+      "evEdge": 0.2944
+    },
+    {
+      "hole": [
+        "9c",
+        "4d"
+      ],
+      "board": [
+        "6h",
+        "6d",
+        "4h"
+      ],
+      "best": "bet2x",
+      "bet2xEv": 0.9444,
+      "checkEv": 0.6611,
+      "evEdge": 0.2833
+    },
+    {
+      "hole": [
+        "Kd",
+        "6h"
+      ],
+      "board": [
+        "6c",
+        "2d",
+        "Qc"
+      ],
+      "best": "bet2x",
+      "bet2xEv": 0.3389,
+      "checkEv": 0.0611,
+      "evEdge": 0.2778
+    },
+    {
+      "hole": [
+        "3c",
+        "Jh"
+      ],
+      "board": [
+        "5c",
+        "6s",
+        "2c"
+      ],
+      "best": "check",
+      "bet2xEv": -0.6444,
+      "checkEv": -0.4611,
+      "evEdge": 0.1833
+    },
+    {
+      "hole": [
+        "Ad",
+        "7s"
+      ],
+      "board": [
+        "4h",
+        "6s",
+        "Ts"
+      ],
+      "best": "bet2x",
+      "bet2xEv": -0.4139,
+      "checkEv": -0.5861,
+      "evEdge": 0.1722
+    },
+    {
+      "hole": [
+        "Tc",
+        "6c"
+      ],
+      "board": [
+        "4c",
+        "7c",
+        "Ks"
+      ],
+      "best": "check",
+      "bet2xEv": -0.4028,
+      "checkEv": -0.2639,
+      "evEdge": 0.1389
+    },
+    {
+      "hole": [
+        "8d",
+        "2d"
+      ],
+      "board": [
+        "3d",
+        "7c",
+        "9d"
+      ],
+      "best": "check",
+      "bet2xEv": -0.2333,
+      "checkEv": -0.1222,
+      "evEdge": 0.1111
+    },
+    {
+      "hole": [
+        "Qs",
+        "Jc"
+      ],
+      "board": [
+        "2s",
+        "7d",
+        "5c"
+      ],
+      "best": "check",
+      "bet2xEv": -1.2333,
+      "checkEv": -1.1611,
+      "evEdge": 0.0722
+    },
+    {
+      "hole": [
+        "Jc",
+        "7d"
+      ],
+      "board": [
+        "2s",
+        "2d",
+        "Qh"
+      ],
+      "best": "check",
+      "bet2xEv": -1.3722,
+      "checkEv": -1.1,
+      "evEdge": 0.2722
+    },
+    {
+      "hole": [
+        "9d",
+        "Th"
+      ],
+      "board": [
+        "Kd",
+        "7s",
+        "6s"
+      ],
+      "best": "check",
+      "bet2xEv": -0.7444,
+      "checkEv": -0.5611,
+      "evEdge": 0.1833
+    },
+    {
+      "hole": [
+        "Jd",
+        "Kh"
+      ],
+      "board": [
+        "9h",
+        "Tc",
+        "As"
+      ],
+      "best": "bet2x",
+      "bet2xEv": -0.2,
+      "checkEv": -0.3889,
+      "evEdge": 0.1889
+    },
+    {
+      "hole": [
+        "Ac",
+        "Js"
+      ],
+      "board": [
+        "8s",
+        "Td",
+        "6c"
+      ],
+      "best": "bet2x",
+      "bet2xEv": -0.3167,
+      "checkEv": -0.5056,
+      "evEdge": 0.1889
+    },
+    {
+      "hole": [
+        "5d",
+        "8c"
+      ],
+      "board": [
+        "8d",
+        "Th",
+        "Kh"
+      ],
+      "best": "bet2x",
+      "bet2xEv": -0.1333,
+      "checkEv": -0.2667,
+      "evEdge": 0.1333
+    },
+    {
+      "hole": [
+        "9s",
+        "4c"
+      ],
+      "board": [
+        "7s",
+        "Th",
+        "9c"
+      ],
+      "best": "bet2x",
+      "bet2xEv": 0.2667,
+      "checkEv": 0.0389,
+      "evEdge": 0.2278
+    },
+    {
+      "hole": [
+        "8c",
+        "Kc"
+      ],
+      "board": [
+        "7d",
+        "Ts",
+        "4s"
+      ],
+      "best": "bet2x",
+      "bet2xEv": -0.7056,
+      "checkEv": -0.8278,
+      "evEdge": 0.1222
+    },
+    {
+      "hole": [
+        "4s",
+        "6c"
+      ],
+      "board": [
+        "5c",
+        "Jd",
+        "6h"
+      ],
+      "best": "bet2x",
+      "bet2xEv": 0.35,
+      "checkEv": 0.0833,
+      "evEdge": 0.2667
+    },
+    {
+      "hole": [
+        "7h",
+        "Ts"
+      ],
+      "board": [
+        "4h",
+        "Jh",
+        "9s"
+      ],
+      "best": "check",
+      "bet2xEv": -0.8778,
+      "checkEv": -0.6333,
+      "evEdge": 0.2444
+    },
+    {
+      "hole": [
+        "3c",
+        "9d"
+      ],
+      "board": [
+        "3h",
+        "Js",
+        "Qs"
+      ],
+      "best": "bet2x",
+      "bet2xEv": -0.3056,
+      "checkEv": -0.4,
+      "evEdge": 0.0944
+    },
+    {
+      "hole": [
+        "Ah",
+        "5h"
+      ],
+      "board": [
+        "3c",
+        "Js",
+        "8d"
+      ],
+      "best": "check",
+      "bet2xEv": -0.9278,
+      "checkEv": -0.8611,
+      "evEdge": 0.0667
+    },
+    {
+      "hole": [
+        "8h",
+        "6h"
+      ],
+      "board": [
+        "Ah",
+        "Kh",
+        "7c"
+      ],
+      "best": "check",
+      "bet2xEv": -0.0583,
+      "checkEv": 0.025,
+      "evEdge": 0.0833
+    },
+    {
+      "hole": [
+        "Qs",
+        "8s"
+      ],
+      "board": [
+        "Ks",
+        "Kh",
+        "Ah"
+      ],
+      "best": "bet2x",
+      "bet2xEv": 0.4583,
+      "checkEv": 0.2417,
+      "evEdge": 0.2167
+    },
+    {
+      "hole": [
+        "5c",
+        "Qd"
+      ],
+      "board": [
+        "2d",
+        "Ac",
+        "9c"
+      ],
+      "best": "check",
+      "bet2xEv": -1.1139,
+      "checkEv": -0.9139,
+      "evEdge": 0.2
+    },
+    {
+      "hole": [
+        "Kc",
+        "7s"
+      ],
+      "board": [
+        "9h",
+        "As",
+        "6d"
+      ],
+      "best": "bet2x",
+      "bet2xEv": -0.6778,
+      "checkEv": -0.9,
+      "evEdge": 0.2222
+    },
+    {
+      "hole": [
+        "4h",
+        "4c"
+      ],
+      "board": [
+        "9h",
+        "As",
+        "Ks"
+      ],
+      "best": "check",
+      "bet2xEv": -1.1222,
+      "checkEv": -0.9722,
+      "evEdge": 0.15
+    },
+    {
+      "hole": [
+        "8s",
+        "Qs"
+      ],
+      "board": [
+        "9c",
+        "2s",
+        "9h"
+      ],
+      "best": "check",
+      "bet2xEv": -0.7306,
+      "checkEv": -0.6361,
+      "evEdge": 0.0944
+    },
+    {
+      "hole": [
+        "7c",
+        "2d"
+      ],
+      "board": [
+        "8h",
+        "2s",
+        "5c"
+      ],
+      "best": "bet2x",
+      "bet2xEv": -0.2833,
+      "checkEv": -0.3722,
+      "evEdge": 0.0889
+    },
+    {
+      "hole": [
+        "5h",
+        "5s"
+      ],
+      "board": [
+        "6s",
+        "3d",
+        "Jd"
+      ],
+      "best": "bet2x",
+      "bet2xEv": 0.1222,
+      "checkEv": -0.1111,
+      "evEdge": 0.2333
+    },
+    {
+      "hole": [
+        "3s",
+        "Ah"
+      ],
+      "board": [
+        "6d",
+        "3d",
+        "6s"
+      ],
+      "best": "bet2x",
+      "bet2xEv": 0.6833,
+      "checkEv": 0.5056,
+      "evEdge": 0.1778
+    },
+    {
+      "hole": [
+        "Ts",
+        "3c"
+      ],
+      "board": [
+        "5d",
+        "5c",
+        "5h"
+      ],
+      "best": "check",
+      "bet2xEv": -0.4111,
+      "checkEv": -0.1889,
+      "evEdge": 0.2222
+    },
+    {
+      "hole": [
+        "2c",
+        "5d"
+      ],
+      "board": [
+        "4s",
+        "5c",
+        "Kc"
+      ],
+      "best": "bet2x",
+      "bet2xEv": 0.1611,
+      "checkEv": -0.0389,
+      "evEdge": 0.2
+    },
+    {
+      "hole": [
+        "Kh",
+        "Ac"
+      ],
+      "board": [
+        "4d",
+        "5d",
+        "8s"
+      ],
+      "best": "bet2x",
+      "bet2xEv": -0.7444,
+      "checkEv": -1.0389,
+      "evEdge": 0.2944
+    },
+    {
+      "hole": [
+        "4s",
+        "Td"
+      ],
+      "board": [
+        "3s",
+        "5d",
+        "4d"
+      ],
+      "best": "bet2x",
+      "bet2xEv": 0.0194,
+      "checkEv": -0.1306,
+      "evEdge": 0.15
+    },
+    {
+      "hole": [
+        "3d",
+        "6d"
+      ],
+      "board": [
+        "3h",
+        "5h",
+        "Js"
+      ],
+      "best": "bet2x",
+      "bet2xEv": -0.2389,
+      "checkEv": -0.3667,
+      "evEdge": 0.1278
+    },
+    {
+      "hole": [
+        "Js",
+        "4s"
+      ],
+      "board": [
+        "2h",
+        "5s",
+        "3c"
+      ],
+      "best": "check",
+      "bet2xEv": -0.4472,
+      "checkEv": -0.2861,
+      "evEdge": 0.1611
+    },
+    {
+      "hole": [
+        "Qs",
+        "5s"
+      ],
+      "board": [
+        "Ac",
+        "6c",
+        "Ks"
+      ],
+      "best": "bet2x",
+      "bet2xEv": -0.7306,
+      "checkEv": -0.9361,
+      "evEdge": 0.2056
+    },
+    {
+      "hole": [
+        "8h",
+        "4d"
+      ],
+      "board": [
+        "Kc",
+        "6d",
+        "4s"
+      ],
+      "best": "bet2x",
+      "bet2xEv": 0.1333,
+      "checkEv": -0.0944,
+      "evEdge": 0.2278
+    },
+    {
+      "hole": [
+        "Jd",
+        "9d"
+      ],
+      "board": [
+        "Qd",
+        "6h",
+        "8c"
+      ],
+      "best": "check",
+      "bet2xEv": -0.5472,
+      "checkEv": -0.4694,
+      "evEdge": 0.0778
+    }
+  ],
+  "river_traps": [
+    {
+      "hole": [
+        "Th",
+        "5h"
+      ],
+      "board": [
+        "4c",
+        "Jc",
+        "6s",
+        "Qd",
+        "8s"
+      ],
+      "best": "fold",
+      "callEv": -2.1606,
+      "foldEv": -2.0,
+      "evEdge": 0.1606
+    },
+    {
+      "hole": [
+        "3c",
+        "Ks"
+      ],
+      "board": [
+        "5h",
+        "8c",
+        "9c",
+        "4s",
+        "2s"
+      ],
+      "best": "fold",
+      "callEv": -2.0434,
+      "foldEv": -2.0,
+      "evEdge": 0.0434
+    },
+    {
+      "hole": [
+        "2d",
+        "Ad"
+      ],
+      "board": [
+        "8c",
+        "7s",
+        "Jd",
+        "Qd",
+        "5s"
+      ],
+      "best": "bet1x",
+      "callEv": -1.7606,
+      "foldEv": -2.0,
+      "evEdge": 0.2394
+    },
+    {
+      "hole": [
+        "7h",
+        "8d"
+      ],
+      "board": [
+        "Tc",
+        "2c",
+        "9h",
+        "Ah",
+        "4s"
+      ],
+      "best": "fold",
+      "callEv": -2.2859,
+      "foldEv": -2.0,
+      "evEdge": 0.2859
+    },
+    {
+      "hole": [
+        "Js",
+        "9d"
+      ],
+      "board": [
+        "Ah",
+        "5h",
+        "Tc",
+        "Qh",
+        "2c"
+      ],
+      "best": "bet1x",
+      "callEv": -1.899,
+      "foldEv": -2.0,
+      "evEdge": 0.101
+    },
+    {
+      "hole": [
+        "7c",
+        "Td"
+      ],
+      "board": [
+        "Qc",
+        "4h",
+        "Jh",
+        "2h",
+        "4c"
+      ],
+      "best": "bet1x",
+      "callEv": -1.7737,
+      "foldEv": -2.0,
+      "evEdge": 0.2263
+    },
+    {
+      "hole": [
+        "3d",
+        "4c"
+      ],
+      "board": [
+        "6h",
+        "5c",
+        "Ts",
+        "4d",
+        "8h"
+      ],
+      "best": "bet1x",
+      "callEv": -1.7,
+      "foldEv": -2.0,
+      "evEdge": 0.3
+    },
+    {
+      "hole": [
+        "Qs",
+        "5h"
+      ],
+      "board": [
+        "Kh",
+        "2s",
+        "9h",
+        "4h",
+        "As"
+      ],
+      "best": "bet1x",
+      "callEv": -1.7212,
+      "foldEv": -2.0,
+      "evEdge": 0.2788
+    },
+    {
+      "hole": [
+        "Qs",
+        "8h"
+      ],
+      "board": [
+        "Ah",
+        "Ts",
+        "Jh",
+        "4c",
+        "3s"
+      ],
+      "best": "bet1x",
+      "callEv": -1.8495,
+      "foldEv": -2.0,
+      "evEdge": 0.1505
+    },
+    {
+      "hole": [
+        "5c",
+        "9c"
+      ],
+      "board": [
+        "4h",
+        "Th",
+        "Ks",
+        "6d",
+        "Kc"
+      ],
+      "best": "fold",
+      "callEv": -2.1727,
+      "foldEv": -2.0,
+      "evEdge": 0.1727
+    },
+    {
+      "hole": [
+        "4d",
+        "9h"
+      ],
+      "board": [
+        "6h",
+        "Td",
+        "Qc",
+        "Ks",
+        "Qd"
+      ],
+      "best": "bet1x",
+      "callEv": -1.6798,
+      "foldEv": -2.0,
+      "evEdge": 0.3202
+    },
+    {
+      "hole": [
+        "Ah",
+        "Ks"
+      ],
+      "board": [
+        "Qh",
+        "4c",
+        "2c",
+        "6c",
+        "8d"
+      ],
+      "best": "bet1x",
+      "callEv": -1.6545,
+      "foldEv": -2.0,
+      "evEdge": 0.3455
+    },
+    {
+      "hole": [
+        "Td",
+        "2s"
+      ],
+      "board": [
+        "9c",
+        "Ac",
+        "3h",
+        "7h",
+        "Kh"
+      ],
+      "best": "fold",
+      "callEv": -2.1424,
+      "foldEv": -2.0,
+      "evEdge": 0.1424
+    },
+    {
+      "hole": [
+        "2h",
+        "3d"
+      ],
+      "board": [
+        "Jc",
+        "Kh",
+        "Ac",
+        "9s",
+        "Jd"
+      ],
+      "best": "fold",
+      "callEv": -2.1242,
+      "foldEv": -2.0,
+      "evEdge": 0.1242
+    },
+    {
+      "hole": [
+        "Ts",
+        "4d"
+      ],
+      "board": [
+        "8h",
+        "Qh",
+        "3d",
+        "9d",
+        "3h"
+      ],
+      "best": "fold",
+      "callEv": -2.1657,
+      "foldEv": -2.0,
+      "evEdge": 0.1657
+    },
+    {
+      "hole": [
+        "2s",
+        "4s"
+      ],
+      "board": [
+        "Th",
+        "Qd",
+        "Ks",
+        "Jh",
+        "Qs"
+      ],
+      "best": "fold",
+      "callEv": -2.1242,
+      "foldEv": -2.0,
+      "evEdge": 0.1242
+    },
+    {
+      "hole": [
+        "2c",
+        "Jh"
+      ],
+      "board": [
+        "Kc",
+        "Ts",
+        "4c",
+        "7d",
+        "Td"
+      ],
+      "best": "bet1x",
+      "callEv": -1.7525,
+      "foldEv": -2.0,
+      "evEdge": 0.2475
+    },
+    {
+      "hole": [
+        "7d",
+        "Qc"
+      ],
+      "board": [
+        "2h",
+        "Th",
+        "Ad",
+        "9h",
+        "3d"
+      ],
+      "best": "bet1x",
+      "callEv": -1.9545,
+      "foldEv": -2.0,
+      "evEdge": 0.0455
+    },
+    {
+      "hole": [
+        "6h",
+        "Qh"
+      ],
+      "board": [
+        "5c",
+        "Tc",
+        "4h",
+        "5d",
+        "7d"
+      ],
+      "best": "bet1x",
+      "callEv": -1.9101,
+      "foldEv": -2.0,
+      "evEdge": 0.0899
+    },
+    {
+      "hole": [
+        "Jd",
+        "8h"
+      ],
+      "board": [
+        "9c",
+        "6s",
+        "5c",
+        "5d",
+        "4c"
+      ],
+      "best": "fold",
+      "callEv": -2.3394,
+      "foldEv": -2.0,
+      "evEdge": 0.3394
+    },
+    {
+      "hole": [
+        "Ks",
+        "3d"
+      ],
+      "board": [
+        "5h",
+        "9s",
+        "7d",
+        "4h",
+        "Jh"
+      ],
+      "best": "fold",
+      "callEv": -2.1374,
+      "foldEv": -2.0,
+      "evEdge": 0.1374
+    },
+    {
+      "hole": [
+        "Tc",
+        "3h"
+      ],
+      "board": [
+        "Kc",
+        "9c",
+        "6h",
+        "8d",
+        "6c"
+      ],
+      "best": "fold",
+      "callEv": -2.2626,
+      "foldEv": -2.0,
+      "evEdge": 0.2626
+    },
+    {
+      "hole": [
+        "Kc",
+        "4c"
+      ],
+      "board": [
+        "8c",
+        "9h",
+        "9s",
+        "6s",
+        "Th"
+      ],
+      "best": "bet1x",
+      "callEv": -1.8333,
+      "foldEv": -2.0,
+      "evEdge": 0.1667
+    },
+    {
+      "hole": [
+        "9c",
+        "Th"
+      ],
+      "board": [
+        "As",
+        "8h",
+        "8s",
+        "2d",
+        "3s"
+      ],
+      "best": "fold",
+      "callEv": -2.1525,
+      "foldEv": -2.0,
+      "evEdge": 0.1525
+    },
+    {
+      "hole": [
+        "5d",
+        "Ts"
+      ],
+      "board": [
+        "9s",
+        "7s",
+        "8c",
+        "Ad",
+        "8d"
+      ],
+      "best": "fold",
+      "callEv": -2.197,
+      "foldEv": -2.0,
+      "evEdge": 0.197
+    },
+    {
+      "hole": [
+        "Ad",
+        "Jc"
+      ],
+      "board": [
+        "4s",
+        "8d",
+        "7c",
+        "6d",
+        "Kc"
+      ],
+      "best": "bet1x",
+      "callEv": -1.9424,
+      "foldEv": -2.0,
+      "evEdge": 0.0576
+    },
+    {
+      "hole": [
+        "Ac",
+        "6d"
+      ],
+      "board": [
+        "2d",
+        "5h",
+        "9d",
+        "Th",
+        "Qc"
+      ],
+      "best": "bet1x",
+      "callEv": -1.696,
+      "foldEv": -2.0,
+      "evEdge": 0.304
+    },
+    {
+      "hole": [
+        "Th",
+        "Ad"
+      ],
+      "board": [
+        "Kd",
+        "3d",
+        "8c",
+        "4d",
+        "6s"
+      ],
+      "best": "bet1x",
+      "callEv": -1.7,
+      "foldEv": -2.0,
+      "evEdge": 0.3
+    },
+    {
+      "hole": [
+        "Tc",
+        "3d"
+      ],
+      "board": [
+        "As",
+        "Ks",
+        "2c",
+        "8h",
+        "7d"
+      ],
+      "best": "fold",
+      "callEv": -2.0758,
+      "foldEv": -2.0,
+      "evEdge": 0.0758
+    },
+    {
+      "hole": [
+        "2d",
+        "Td"
+      ],
+      "board": [
+        "4s",
+        "Kh",
+        "8h",
+        "4d",
+        "5c"
+      ],
+      "best": "fold",
+      "callEv": -2.2172,
+      "foldEv": -2.0,
+      "evEdge": 0.2172
+    },
+    {
+      "hole": [
+        "7c",
+        "6c"
+      ],
+      "board": [
+        "8s",
+        "Td",
+        "Qs",
+        "4c",
+        "Kd"
+      ],
+      "best": "fold",
+      "callEv": -2.2899,
+      "foldEv": -2.0,
+      "evEdge": 0.2899
+    },
+    {
+      "hole": [
+        "6d",
+        "6h"
+      ],
+      "board": [
+        "Ts",
+        "Tc",
+        "Jc",
+        "Js",
+        "Qh"
+      ],
+      "best": "bet1x",
+      "callEv": -1.7303,
+      "foldEv": -2.0,
+      "evEdge": 0.2697
+    },
+    {
+      "hole": [
+        "Jh",
+        "7d"
+      ],
+      "board": [
+        "Kd",
+        "8h",
+        "2h",
+        "Ac",
+        "Td"
+      ],
+      "best": "bet1x",
+      "callEv": -1.8333,
+      "foldEv": -2.0,
+      "evEdge": 0.1667
+    },
+    {
+      "hole": [
+        "7h",
+        "2c"
+      ],
+      "board": [
+        "8d",
+        "9c",
+        "Qh",
+        "6c",
+        "As"
+      ],
+      "best": "fold",
+      "callEv": -2.3222,
+      "foldEv": -2.0,
+      "evEdge": 0.3222
+    },
+    {
+      "hole": [
+        "2s",
+        "Ah"
+      ],
+      "board": [
+        "5d",
+        "8c",
+        "Tc",
+        "Qc",
+        "7c"
+      ],
+      "best": "fold",
+      "callEv": -2.3333,
+      "foldEv": -2.0,
+      "evEdge": 0.3333
+    },
+    {
+      "hole": [
+        "7h",
+        "Th"
+      ],
+      "board": [
+        "9d",
+        "4s",
+        "Ad",
+        "Qc",
+        "4c"
+      ],
+      "best": "bet1x",
+      "callEv": -1.6798,
+      "foldEv": -2.0,
+      "evEdge": 0.3202
+    },
+    {
+      "hole": [
+        "3s",
+        "Ts"
+      ],
+      "board": [
+        "4d",
+        "4c",
+        "Kh",
+        "2s",
+        "8h"
+      ],
+      "best": "fold",
+      "callEv": -2.1364,
+      "foldEv": -2.0,
+      "evEdge": 0.1364
+    },
+    {
+      "hole": [
+        "5h",
+        "9d"
+      ],
+      "board": [
+        "Ad",
+        "Ts",
+        "4h",
+        "Jd",
+        "Ah"
+      ],
+      "best": "bet1x",
+      "callEv": -1.6798,
+      "foldEv": -2.0,
+      "evEdge": 0.3202
+    },
+    {
+      "hole": [
+        "Ac",
+        "5c"
+      ],
+      "board": [
+        "Ts",
+        "8d",
+        "Ks",
+        "7d",
+        "6s"
+      ],
+      "best": "fold",
+      "callEv": -2.0697,
+      "foldEv": -2.0,
+      "evEdge": 0.0697
+    },
+    {
+      "hole": [
+        "9s",
+        "Kh"
+      ],
+      "board": [
+        "7s",
+        "4h",
+        "As",
+        "8s",
+        "Th"
+      ],
+      "best": "bet1x",
+      "callEv": -1.7303,
+      "foldEv": -2.0,
+      "evEdge": 0.2697
+    },
+    {
+      "hole": [
+        "Ts",
+        "9h"
+      ],
+      "board": [
+        "6d",
+        "Ad",
+        "2h",
+        "7d",
+        "Kh"
+      ],
+      "best": "fold",
+      "callEv": -2.0758,
+      "foldEv": -2.0,
+      "evEdge": 0.0758
+    },
+    {
+      "hole": [
+        "9s",
+        "Td"
+      ],
+      "board": [
+        "8s",
+        "Ks",
+        "4h",
+        "As",
+        "Jd"
+      ],
+      "best": "bet1x",
+      "callEv": -1.8141,
+      "foldEv": -2.0,
+      "evEdge": 0.1859
+    },
+    {
+      "hole": [
+        "Jd",
+        "4h"
+      ],
+      "board": [
+        "5s",
+        "Qs",
+        "6c",
+        "9c",
+        "3h"
+      ],
+      "best": "fold",
+      "callEv": -2.2859,
+      "foldEv": -2.0,
+      "evEdge": 0.2859
+    },
+    {
+      "hole": [
+        "6s",
+        "Qs"
+      ],
+      "board": [
+        "As",
+        "Td",
+        "7d",
+        "2s",
+        "3c"
+      ],
+      "best": "bet1x",
+      "callEv": -1.9101,
+      "foldEv": -2.0,
+      "evEdge": 0.0899
+    },
+    {
+      "hole": [
+        "3h",
+        "8c"
+      ],
+      "board": [
+        "9d",
+        "8d",
+        "6d",
+        "Ts",
+        "Kd"
+      ],
+      "best": "bet1x",
+      "callEv": -1.9253,
+      "foldEv": -2.0,
+      "evEdge": 0.0747
+    },
+    {
+      "hole": [
+        "Js",
+        "8s"
+      ],
+      "board": [
+        "6d",
+        "7c",
+        "7h",
+        "Td",
+        "5h"
+      ],
+      "best": "fold",
+      "callEv": -2.2657,
+      "foldEv": -2.0,
+      "evEdge": 0.2657
+    },
+    {
+      "hole": [
+        "7s",
+        "9c"
+      ],
+      "board": [
+        "Ks",
+        "6d",
+        "6s",
+        "Ac",
+        "Td"
+      ],
+      "best": "fold",
+      "callEv": -2.1242,
+      "foldEv": -2.0,
+      "evEdge": 0.1242
+    },
+    {
+      "hole": [
+        "3s",
+        "9d"
+      ],
+      "board": [
+        "8s",
+        "6s",
+        "6c",
+        "Qh",
+        "As"
+      ],
+      "best": "fold",
+      "callEv": -2.1424,
+      "foldEv": -2.0,
+      "evEdge": 0.1424
+    },
+    {
+      "hole": [
+        "3c",
+        "9s"
+      ],
+      "board": [
+        "Ts",
+        "6h",
+        "8d",
+        "2c",
+        "Qh"
+      ],
+      "best": "fold",
+      "callEv": -2.3061,
+      "foldEv": -2.0,
+      "evEdge": 0.3061
+    },
+    {
+      "hole": [
+        "3h",
+        "7s"
+      ],
+      "board": [
+        "Js",
+        "Kd",
+        "9s",
+        "4d",
+        "Ah"
+      ],
+      "best": "fold",
+      "callEv": -2.2737,
+      "foldEv": -2.0,
+      "evEdge": 0.2737
+    },
+    {
+      "hole": [
+        "Kc",
+        "9d"
+      ],
+      "board": [
+        "5s",
+        "Jc",
+        "8s",
+        "Tc",
+        "2d"
+      ],
+      "best": "bet1x",
+      "callEv": -1.8697,
+      "foldEv": -2.0,
+      "evEdge": 0.1303
+    },
+    {
+      "hole": [
+        "9h",
+        "4h"
+      ],
+      "board": [
+        "Qs",
+        "8s",
+        "Jh",
+        "3s",
+        "3d"
+      ],
+      "best": "fold",
+      "callEv": -2.1657,
+      "foldEv": -2.0,
+      "evEdge": 0.1657
+    },
+    {
+      "hole": [
+        "5d",
+        "Qs"
+      ],
+      "board": [
+        "9d",
+        "6h",
+        "2d",
+        "Js",
+        "9c"
+      ],
+      "best": "bet1x",
+      "callEv": -1.7889,
+      "foldEv": -2.0,
+      "evEdge": 0.2111
+    },
+    {
+      "hole": [
+        "Jc",
+        "8d"
+      ],
+      "board": [
+        "Ts",
+        "3h",
+        "2h",
+        "9d",
+        "2d"
+      ],
+      "best": "fold",
+      "callEv": -2.1,
+      "foldEv": -2.0,
+      "evEdge": 0.1
+    },
+    {
+      "hole": [
+        "Ac",
+        "8h"
+      ],
+      "board": [
+        "5s",
+        "4c",
+        "Tc",
+        "7s",
+        "Qs"
+      ],
+      "best": "bet1x",
+      "callEv": -1.7384,
+      "foldEv": -2.0,
+      "evEdge": 0.2616
+    },
+    {
+      "hole": [
+        "5d",
+        "3c"
+      ],
+      "board": [
+        "Td",
+        "Ah",
+        "Th",
+        "Jd",
+        "9h"
+      ],
+      "best": "fold",
+      "callEv": -2.2333,
+      "foldEv": -2.0,
+      "evEdge": 0.2333
+    },
+    {
+      "hole": [
+        "Th",
+        "3h"
+      ],
+      "board": [
+        "Qs",
+        "Ac",
+        "2h",
+        "Kh",
+        "7d"
+      ],
+      "best": "bet1x",
+      "callEv": -1.8576,
+      "foldEv": -2.0,
+      "evEdge": 0.1424
+    },
+    {
+      "hole": [
+        "7h",
+        "Qs"
+      ],
+      "board": [
+        "6d",
+        "Th",
+        "Jh",
+        "9c",
+        "As"
+      ],
+      "best": "bet1x",
+      "callEv": -1.8939,
+      "foldEv": -2.0,
+      "evEdge": 0.1061
+    },
+    {
+      "hole": [
+        "Th",
+        "6h"
+      ],
+      "board": [
+        "Ks",
+        "9s",
+        "As",
+        "Kc",
+        "8c"
+      ],
+      "best": "bet1x",
+      "callEv": -1.7737,
+      "foldEv": -2.0,
+      "evEdge": 0.2263
+    },
+    {
+      "hole": [
+        "2d",
+        "2h"
+      ],
+      "board": [
+        "5d",
+        "7s",
+        "3c",
+        "Qs",
+        "4s"
+      ],
+      "best": "bet1x",
+      "callEv": -1.9465,
+      "foldEv": -2.0,
+      "evEdge": 0.0535
+    },
+    {
+      "hole": [
+        "3s",
+        "3d"
+      ],
+      "board": [
+        "As",
+        "6s",
+        "4h",
+        "7c",
+        "8h"
+      ],
+      "best": "bet1x",
+      "callEv": -1.8677,
+      "foldEv": -2.0,
+      "evEdge": 0.1323
+    },
+    {
+      "hole": [
+        "Qs",
+        "3h"
+      ],
+      "board": [
+        "9s",
+        "6c",
+        "2d",
+        "Ts",
+        "Kd"
+      ],
+      "best": "bet1x",
+      "callEv": -1.9465,
+      "foldEv": -2.0,
+      "evEdge": 0.0535
+    },
+    {
+      "hole": [
+        "8c",
+        "Ts"
+      ],
+      "board": [
+        "7d",
+        "5c",
+        "Kc",
+        "5d",
+        "5h"
+      ],
+      "best": "bet1x",
+      "callEv": -1.6798,
+      "foldEv": -2.0,
+      "evEdge": 0.3202
+    },
+    {
+      "hole": [
+        "7d",
+        "Jd"
+      ],
+      "board": [
+        "9d",
+        "4s",
+        "3d",
+        "Qs",
+        "As"
+      ],
+      "best": "bet1x",
+      "callEv": -1.9545,
+      "foldEv": -2.0,
+      "evEdge": 0.0455
+    },
+    {
+      "hole": [
+        "Kd",
+        "8c"
+      ],
+      "board": [
+        "Td",
+        "Qs",
+        "5c",
+        "7c",
+        "3s"
+      ],
+      "best": "bet1x",
+      "callEv": -1.8737,
+      "foldEv": -2.0,
+      "evEdge": 0.1263
+    },
+    {
+      "hole": [
+        "9d",
+        "Ah"
+      ],
+      "board": [
+        "5d",
+        "Js",
+        "4d",
+        "Ts",
+        "8h"
+      ],
+      "best": "bet1x",
+      "callEv": -1.6556,
+      "foldEv": -2.0,
+      "evEdge": 0.3444
+    },
+    {
+      "hole": [
+        "4d",
+        "Ts"
+      ],
+      "board": [
+        "2c",
+        "9d",
+        "3s",
+        "Ad",
+        "Jd"
+      ],
+      "best": "fold",
+      "callEv": -2.2364,
+      "foldEv": -2.0,
+      "evEdge": 0.2364
+    },
+    {
+      "hole": [
+        "Td",
+        "7h"
+      ],
+      "board": [
+        "5d",
+        "4s",
+        "5h",
+        "8h",
+        "Qc"
+      ],
+      "best": "fold",
+      "callEv": -2.197,
+      "foldEv": -2.0,
+      "evEdge": 0.197
+    },
+    {
+      "hole": [
+        "Ks",
+        "2h"
+      ],
+      "board": [
+        "Qd",
+        "4c",
+        "8h",
+        "Ac",
+        "6h"
+      ],
+      "best": "bet1x",
+      "callEv": -1.6556,
+      "foldEv": -2.0,
+      "evEdge": 0.3444
+    },
+    {
+      "hole": [
+        "Tc",
+        "2s"
+      ],
+      "board": [
+        "7d",
+        "3d",
+        "7h",
+        "6c",
+        "Jd"
+      ],
+      "best": "fold",
+      "callEv": -2.3081,
+      "foldEv": -2.0,
+      "evEdge": 0.3081
+    },
+    {
+      "hole": [
+        "6h",
+        "Ts"
+      ],
+      "board": [
+        "Ks",
+        "Kd",
+        "2c",
+        "Js",
+        "5s"
+      ],
+      "best": "bet1x",
+      "callEv": -1.8162,
+      "foldEv": -2.0,
+      "evEdge": 0.1838
+    },
+    {
+      "hole": [
+        "Ts",
+        "As"
+      ],
+      "board": [
+        "7d",
+        "8h",
+        "9c",
+        "4c",
+        "2d"
+      ],
+      "best": "bet1x",
+      "callEv": -1.6919,
+      "foldEv": -2.0,
+      "evEdge": 0.3081
+    },
+    {
+      "hole": [
+        "3h",
+        "Tc"
+      ],
+      "board": [
+        "8s",
+        "5h",
+        "Jc",
+        "Kd",
+        "Ac"
+      ],
+      "best": "bet1x",
+      "callEv": -1.8333,
+      "foldEv": -2.0,
+      "evEdge": 0.1667
+    },
+    {
+      "hole": [
+        "2h",
+        "Ts"
+      ],
+      "board": [
+        "Jd",
+        "5d",
+        "9d",
+        "4c",
+        "Jh"
+      ],
+      "best": "fold",
+      "callEv": -2.2657,
+      "foldEv": -2.0,
+      "evEdge": 0.2657
+    },
+    {
+      "hole": [
+        "8d",
+        "6c"
+      ],
+      "board": [
+        "Qs",
+        "3h",
+        "Jd",
+        "Kd",
+        "Ts"
+      ],
+      "best": "fold",
+      "callEv": -2.2455,
+      "foldEv": -2.0,
+      "evEdge": 0.2455
+    },
+    {
+      "hole": [
+        "9c",
+        "8h"
+      ],
+      "board": [
+        "Js",
+        "2h",
+        "Ts",
+        "5d",
+        "Ks"
+      ],
+      "best": "fold",
+      "callEv": -2.102,
+      "foldEv": -2.0,
+      "evEdge": 0.102
+    },
+    {
+      "hole": [
+        "Qd",
+        "8s"
+      ],
+      "board": [
+        "6d",
+        "2c",
+        "Tc",
+        "3s",
+        "6s"
+      ],
+      "best": "bet1x",
+      "callEv": -1.7606,
+      "foldEv": -2.0,
+      "evEdge": 0.2394
+    },
+    {
+      "hole": [
+        "9d",
+        "5d"
+      ],
+      "board": [
+        "Qs",
+        "8s",
+        "Qh",
+        "Jc",
+        "Ah"
+      ],
+      "best": "bet1x",
+      "callEv": -1.6798,
+      "foldEv": -2.0,
+      "evEdge": 0.3202
+    },
+    {
+      "hole": [
+        "4h",
+        "6c"
+      ],
+      "board": [
+        "9s",
+        "7s",
+        "Ac",
+        "Ts",
+        "6s"
+      ],
+      "best": "fold",
+      "callEv": -2.1919,
+      "foldEv": -2.0,
+      "evEdge": 0.1919
+    },
+    {
+      "hole": [
+        "Ac",
+        "2c"
+      ],
+      "board": [
+        "4d",
+        "5h",
+        "Kc",
+        "Jc",
+        "Qs"
+      ],
+      "best": "bet1x",
+      "callEv": -1.6919,
+      "foldEv": -2.0,
+      "evEdge": 0.3081
+    },
+    {
+      "hole": [
+        "9d",
+        "8d"
+      ],
+      "board": [
+        "Ks",
+        "4h",
+        "Ad",
+        "Th",
+        "3h"
+      ],
+      "best": "fold",
+      "callEv": -2.1515,
+      "foldEv": -2.0,
+      "evEdge": 0.1515
+    },
+    {
+      "hole": [
+        "Th",
+        "9c"
+      ],
+      "board": [
+        "Jd",
+        "3h",
+        "3s",
+        "4s",
+        "7d"
+      ],
+      "best": "fold",
+      "callEv": -2.0838,
+      "foldEv": -2.0,
+      "evEdge": 0.0838
+    },
+    {
+      "hole": [
+        "Jc",
+        "4c"
+      ],
+      "board": [
+        "Td",
+        "Ad",
+        "3h",
+        "6s",
+        "7d"
+      ],
+      "best": "fold",
+      "callEv": -2.2697,
+      "foldEv": -2.0,
+      "evEdge": 0.2697
+    },
+    {
+      "hole": [
+        "Td",
+        "4h"
+      ],
+      "board": [
+        "Qs",
+        "Ac",
+        "Ks",
+        "9c",
+        "6h"
+      ],
+      "best": "bet1x",
+      "callEv": -1.8091,
+      "foldEv": -2.0,
+      "evEdge": 0.1909
+    },
+    {
+      "hole": [
+        "Jh",
+        "5d"
+      ],
+      "board": [
+        "9s",
+        "Kc",
+        "3d",
+        "8h",
+        "8s"
+      ],
+      "best": "bet1x",
+      "callEv": -1.7162,
+      "foldEv": -2.0,
+      "evEdge": 0.2838
+    },
+    {
+      "hole": [
+        "2s",
+        "Qh"
+      ],
+      "board": [
+        "Ad",
+        "Jd",
+        "4c",
+        "6h",
+        "5s"
+      ],
+      "best": "fold",
+      "callEv": -2.0717,
+      "foldEv": -2.0,
+      "evEdge": 0.0717
+    },
+    {
+      "hole": [
+        "Js",
+        "Qs"
+      ],
+      "board": [
+        "9d",
+        "Td",
+        "3c",
+        "2s",
+        "3d"
+      ],
+      "best": "bet1x",
+      "callEv": -1.6626,
+      "foldEv": -2.0,
+      "evEdge": 0.3374
+    },
+    {
+      "hole": [
+        "6d",
+        "7s"
+      ],
+      "board": [
+        "8s",
+        "9c",
+        "As",
+        "Qd",
+        "Js"
+      ],
+      "best": "fold",
+      "callEv": -2.3374,
+      "foldEv": -2.0,
+      "evEdge": 0.3374
+    },
+    {
+      "hole": [
+        "6s",
+        "9c"
+      ],
+      "board": [
+        "8d",
+        "7s",
+        "Ah",
+        "Ac",
+        "Kd"
+      ],
+      "best": "fold",
+      "callEv": -2.1,
+      "foldEv": -2.0,
+      "evEdge": 0.1
+    },
+    {
+      "hole": [
+        "Qc",
+        "9h"
+      ],
+      "board": [
+        "Td",
+        "7d",
+        "4s",
+        "4h",
+        "Jc"
+      ],
+      "best": "bet1x",
+      "callEv": -1.7404,
+      "foldEv": -2.0,
+      "evEdge": 0.2596
+    },
+    {
+      "hole": [
+        "Jh",
+        "5c"
+      ],
+      "board": [
+        "Qd",
+        "4h",
+        "7c",
+        "Ac",
+        "Tc"
+      ],
+      "best": "bet1x",
+      "callEv": -1.9141,
+      "foldEv": -2.0,
+      "evEdge": 0.0859
+    },
+    {
+      "hole": [
+        "3s",
+        "Js"
+      ],
+      "board": [
+        "Ad",
+        "4d",
+        "5d",
+        "4h",
+        "9d"
+      ],
+      "best": "fold",
+      "callEv": -2.3394,
+      "foldEv": -2.0,
+      "evEdge": 0.3394
+    },
+    {
+      "hole": [
+        "Kd",
+        "2c"
+      ],
+      "board": [
+        "8s",
+        "Ad",
+        "4c",
+        "Tc",
+        "3s"
+      ],
+      "best": "bet1x",
+      "callEv": -1.6879,
+      "foldEv": -2.0,
+      "evEdge": 0.3121
+    },
+    {
+      "hole": [
+        "Ad",
+        "2s"
+      ],
+      "board": [
+        "9h",
+        "4d",
+        "Jd",
+        "7d",
+        "6h"
+      ],
+      "best": "bet1x",
+      "callEv": -1.8576,
+      "foldEv": -2.0,
+      "evEdge": 0.1424
+    },
+    {
+      "hole": [
+        "6c",
+        "Jh"
+      ],
+      "board": [
+        "Kh",
+        "Kd",
+        "2d",
+        "7d",
+        "5c"
+      ],
+      "best": "bet1x",
+      "callEv": -1.8293,
+      "foldEv": -2.0,
+      "evEdge": 0.1707
+    },
+    {
+      "hole": [
+        "6h",
+        "6d"
+      ],
+      "board": [
+        "Kc",
+        "Qc",
+        "Jd",
+        "9c",
+        "2c"
+      ],
+      "best": "fold",
+      "callEv": -2.0485,
+      "foldEv": -2.0,
+      "evEdge": 0.0485
+    },
+    {
+      "hole": [
+        "2h",
+        "6h"
+      ],
+      "board": [
+        "8c",
+        "Jc",
+        "Th",
+        "Qs",
+        "2s"
+      ],
+      "best": "bet1x",
+      "callEv": -1.6889,
+      "foldEv": -2.0,
+      "evEdge": 0.3111
+    },
+    {
+      "hole": [
+        "3c",
+        "8c"
+      ],
+      "board": [
+        "7h",
+        "9s",
+        "Td",
+        "As",
+        "Qh"
+      ],
+      "best": "fold",
+      "callEv": -2.1162,
+      "foldEv": -2.0,
+      "evEdge": 0.1162
+    },
+    {
+      "hole": [
+        "2d",
+        "As"
+      ],
+      "board": [
+        "9h",
+        "8d",
+        "Qh",
+        "5d",
+        "Td"
+      ],
+      "best": "fold",
+      "callEv": -2.0404,
+      "foldEv": -2.0,
+      "evEdge": 0.0404
+    },
+    {
+      "hole": [
+        "4c",
+        "Th"
+      ],
+      "board": [
+        "6c",
+        "5s",
+        "Ks",
+        "Kc",
+        "Ac"
+      ],
+      "best": "bet1x",
+      "callEv": -1.8455,
+      "foldEv": -2.0,
+      "evEdge": 0.1545
+    }
+  ]
+}

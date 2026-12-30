@@ -8,7 +8,7 @@ import { addBust, loadBust, setBustPose } from '../art/bustSprite';
 import { CardView } from '../cards/CardView';
 import { cardFeel } from '../cards/cardFeel.config';
 import { textWidth } from '../cards/glyphs';
-import { PALETTE, type Colour } from '../cards/pixels';
+import { createImage, PALETTE, type Colour } from '../cards/pixels';
 import { addPixelTexture, ensureCardTextures } from '../cards/textures';
 import { bubbleLines } from '../coach/bubble';
 import { EvClient } from '../coach/evClient';
@@ -28,7 +28,7 @@ import {
   type Choice,
   type Session,
 } from '../coach/session';
-import { drawTable } from '../table/tableArt';
+import { drawCardMarks, drawTable } from '../table/tableArt';
 import {
   drawBubble,
   drawNameTag,
@@ -49,7 +49,7 @@ import { MIN_HIT, type ButtonSlot } from '../view/buttons';
 import { bubbleRect, bustRect, coachButtons, hudAnchors } from '../view/coachLayout';
 import { safeRect, type Insets, type View } from '../view/scaling';
 import { cardRestPositions, shoePoint, SPOTS, type Point, type SpotName } from '../view/spots';
-import { emitSfx } from '../audio/bus';
+import { emitSfx, emitVoice, setHotStreak } from '../audio/bus';
 import { emptyLog, fillCost, handReceipt, logCall, logHand, receiptLines, summarize, type ReceiptKind, type SessionLog } from '../coach/summary';
 import { xray, xrayLines, type XRay } from '../coach/xray';
 import { drawXrayTint, xrayBox } from '../coach/xrayArt';
@@ -236,6 +236,7 @@ export class CoachTableScene extends Phaser.Scene {
   /** Artie reacts to a call. */
   protected onCall(call: CallResult): void {
     this.say(reactionLine(call), call.close ? 'advise' : call.verdict === 'right' ? 'nod' : 'wince');
+    emitVoice(call.close ? 'artie_hmm' : call.verdict === 'right' ? 'artie_nice' : 'artie_tough');
   }
 
   protected onSettled(st: Settlement): void {
@@ -261,9 +262,17 @@ export class CoachTableScene extends Phaser.Scene {
     return ['dolly', 'artie'];
   }
 
+  /** Which Blender 3D-to-pixel table backdrop this scene uses. */
+  protected tableBackdrop(): 'lounge' | 'atlantic_city' | 'vegas' | 'monaco' {
+    return 'lounge';
+  }
+
   preload(): void {
     for (const who of this.spriteBusts()) loadBust(this, who);
     if (!this.textures.exists('prop-shoe')) this.load.image('prop-shoe', 'assets/props/shoe.png');
+    const bg = this.tableBackdrop();
+    const bgKey = `table-backdrop-${bg}`;
+    if (!this.textures.exists(bgKey)) this.load.image(bgKey, `assets/tables/table_${bg}.png`);
   }
 
   create(): void {
@@ -304,9 +313,18 @@ export class CoachTableScene extends Phaser.Scene {
     });
     ensureCardTextures(this, FULL_DECK);
 
-    const table = drawTable(SPOTS);
-    this.drawFelt(table);
-    this.add.image(0, 0, addPixelTexture(this, `table-${this.scene.key}-${this.feltKey()}`, table)).setOrigin(0, 0);
+    const bgKey = `table-backdrop-${this.tableBackdrop()}`;
+    if (this.textures.exists(bgKey)) {
+      this.add.image(0, 0, bgKey).setOrigin(0, 0);
+      const overlay = createImage(SPOTS.canvas.w, SPOTS.canvas.h);
+      drawCardMarks(overlay, SPOTS);
+      this.drawFelt(overlay);
+      this.add.image(0, 0, addPixelTexture(this, `table-overlay-${this.scene.key}-${this.feltKey()}`, overlay)).setOrigin(0, 0);
+    } else {
+      const table = drawTable(SPOTS);
+      this.drawFelt(table);
+      this.add.image(0, 0, addPixelTexture(this, `table-${this.scene.key}-${this.feltKey()}`, table)).setOrigin(0, 0);
+    }
     // On the felt, under the chip stacks and the cards (both are added later).
     const box = xrayBox(SPOTS);
     this.xrayTint = this.add.image(box.x, box.y, '__DEFAULT').setOrigin(0, 0).setVisible(false);
@@ -475,6 +493,7 @@ export class CoachTableScene extends Phaser.Scene {
     this.hud.streak.setText(`STREAK ${s.streak}  BEST ${s.best}`);
     this.hud.chips.setText(this.chipsText());
     this.hud.hand.setText(this.handText());
+    setHotStreak(s.streak >= 5);
     this.layoutHud();
   }
 
@@ -706,6 +725,8 @@ export class CoachTableScene extends Phaser.Scene {
   /** Every table: the result sting and the session log. The Coach Table also saves chips and the best streak. */
   protected afterSettle(st: Settlement): void {
     emitSfx({ type: 'result', outcome: st.outcome, category: st.playerCategory, net: st.net });
+    if (st.outcome === 'win') emitVoice(st.playerCategory >= 5 ? 'dolly_luck' : 'dolly_nice');
+    else if (st.outcome === 'lose') emitVoice('dolly_house');
     this.log = logHand(this.log, st.net);
     if (!this.keepsProgress()) return;
     const store = appStore(this);

@@ -104,13 +104,31 @@ export class ClimbScene extends CoachTableScene {
     return 'HIGH-LIMIT CLIMB';
   }
 
+  protected override tableBackdrop(): 'lounge' | 'atlantic_city' | 'vegas' | 'monaco' {
+    const id = this.run ? floorOf(this.run).id : 'tunica';
+    if (id === 'atlanticCity') return 'atlantic_city';
+    if (id === 'vegas') return 'vegas';
+    if (id === 'monaco') return 'monaco';
+    return 'lounge';
+  }
+
+  override preload(): void {
+    super.preload();
+    for (const bg of ['lounge', 'atlantic_city', 'vegas', 'monaco'] as const) {
+      const key = `table-backdrop-${bg}`;
+      if (!this.textures.exists(key)) this.load.image(key, `assets/tables/table_${bg}.png`);
+    }
+  }
+
   protected override feltKey(): string {
     return `${floorOf(this.run).id}:${this.run.effects.active.join('+') || 'plain'}`;
   }
 
   protected override drawFelt(table: PixelImage): void {
     const on = (id: ModifierId) => this.run.effects.active.includes(id);
-    applyFloorLook(table, floorOf(this.run).id);
+    if (!this.textures.exists(`table-backdrop-${this.tableBackdrop()}`)) {
+      applyFloorLook(table, floorOf(this.run).id);
+    }
     drawFloorSign(table, floorOf(this.run), this.run.floor);
     drawFeltPrint(table, SPOTS, {
       ...(on('dealerStumbles') ? { qualifier: 'PAIR, OR ANTE PAYS 1:1' } : {}),

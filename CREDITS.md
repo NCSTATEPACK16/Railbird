@@ -48,8 +48,19 @@ External programs these scripts can call if you have them installed. They are no
 |---|---|---|---|---|
 | `assets/artie.json` | Railbird v2 hybrid pixel-art bust (artie), 31-color railbird.hex locked and animated (breathing bob, 2-frame blink, pose bounce) by packages/tools/art/pack_v2_hybrid.py | LicenseRef-Railbird-ARR | yes | — |
 | `assets/artie.png` | Railbird v2 hybrid pixel-art bust (artie), 31-color railbird.hex locked and animated (breathing bob, 2-frame blink, pose bounce) by packages/tools/art/pack_v2_hybrid.py | LicenseRef-Railbird-ARR | yes | — |
+| `assets/audio/foley/sfx_card_slide_1.ogg` | Generated on Google Colab via AudioLDM (multi-variation foley clip, normalized OGG) | LicenseRef-Railbird-ARR | yes | — |
+| `assets/audio/foley/sfx_card_slide_2.ogg` | Generated on Google Colab via AudioLDM (multi-variation foley clip, normalized OGG) | LicenseRef-Railbird-ARR | yes | — |
+| `assets/audio/foley/sfx_card_slide_3.ogg` | Generated on Google Colab via AudioLDM (multi-variation foley clip, normalized OGG) | LicenseRef-Railbird-ARR | yes | — |
+| `assets/audio/foley/sfx_card_snap_1.ogg` | Generated on Google Colab via AudioLDM (multi-variation foley clip, normalized OGG) | LicenseRef-Railbird-ARR | yes | — |
+| `assets/audio/foley/sfx_card_snap_2.ogg` | Generated on Google Colab via AudioLDM (multi-variation foley clip, normalized OGG) | LicenseRef-Railbird-ARR | yes | — |
+| `assets/audio/foley/sfx_card_snap_3.ogg` | Generated on Google Colab via AudioLDM (multi-variation foley clip, normalized OGG) | LicenseRef-Railbird-ARR | yes | — |
+| `assets/audio/foley/sfx_chip_clack_1.ogg` | Generated on Google Colab via AudioLDM (multi-variation foley clip, normalized OGG) | LicenseRef-Railbird-ARR | yes | — |
+| `assets/audio/foley/sfx_chip_clack_2.ogg` | Generated on Google Colab via AudioLDM (multi-variation foley clip, normalized OGG) | LicenseRef-Railbird-ARR | yes | — |
+| `assets/audio/foley/sfx_chip_clack_3.ogg` | Generated on Google Colab via AudioLDM (multi-variation foley clip, normalized OGG) | LicenseRef-Railbird-ARR | yes | — |
+| `assets/audio/foley/sfx_riffle_shuffle.ogg` | Generated on Google Colab via AudioLDM (multi-variation foley clip, normalized OGG) | LicenseRef-Railbird-ARR | yes | — |
 | `assets/audio/music_atlantic_city.ogg` | Generated on Google Colab via MusicGen-medium (seamless crossfaded OGG loop) | LicenseRef-Railbird-ARR | yes | — |
 | `assets/audio/music_lounge.ogg` | Generated on Google Colab via MusicGen-medium (seamless crossfaded OGG loop) | LicenseRef-Railbird-ARR | yes | — |
+| `assets/audio/music_lounge_hot.ogg` | Generated on Google Colab via MusicGen-medium (hot-streak synchronized bass/brush layer) | LicenseRef-Railbird-ARR | yes | — |
 | `assets/audio/music_monaco.ogg` | Generated on Google Colab via MusicGen-medium (seamless crossfaded OGG loop) | LicenseRef-Railbird-ARR | yes | — |
 | `assets/audio/music_tunica.ogg` | Generated on Google Colab via MusicGen-medium (seamless crossfaded OGG loop) | LicenseRef-Railbird-ARR | yes | — |
 | `assets/audio/music_vegas.ogg` | Generated on Google Colab via MusicGen-medium (seamless crossfaded OGG loop) | LicenseRef-Railbird-ARR | yes | — |
@@ -61,6 +72,20 @@ External programs these scripts can call if you have them installed. They are no
 | `assets/audio/sfx_chip_sweep.ogg` | Generated on Google Colab via AudioLDM (normalized OGG foley) | LicenseRef-Railbird-ARR | yes | — |
 | `assets/audio/sfx_room_tone.ogg` | Generated on Google Colab via AudioLDM (normalized OGG foley) | LicenseRef-Railbird-ARR | yes | — |
 | `assets/audio/sfx_win_chord.ogg` | Generated on Google Colab via AudioLDM (normalized OGG foley) | LicenseRef-Railbird-ARR | yes | — |
+| `assets/audio/voices/voice_artie_chuckle.ogg` | Generated on Google Colab via Suno Bark-Small (character voice bark, normalized OGG) | LicenseRef-Railbird-ARR | yes | — |
+| `assets/audio/voices/voice_artie_hmm.ogg` | Generated on Google Colab via Suno Bark-Small (character voice bark, normalized OGG) | LicenseRef-Railbird-ARR | yes | — |
+| `assets/audio/voices/voice_artie_nice.ogg` | Generated on Google Colab via Suno Bark-Small (character voice bark, normalized OGG) | LicenseRef-Railbird-ARR | yes | — |
+| `assets/audio/voices/voice_artie_tough.ogg` | Generated on Google Colab via Suno Bark-Small (character voice bark, normalized OGG) | LicenseRef-Railbird-ARR | yes | — |
+| `assets/audio/voices/voice_dolly_house.ogg` | Generated on Google Colab via Suno Bark-Small (character voice bark, normalized OGG) | LicenseRef-Railbird-ARR | yes | — |
+| `assets/audio/voices/voice_dolly_luck.ogg` | Generated on Google Colab via Suno Bark-Small (character voice bark, normalized OGG) | LicenseRef-Railbird-ARR | yes | — |
+| `assets/audio/voices/voice_dolly_nice.ogg` | Generated on Google Colab via Suno Bark-Small (character voice bark, normalized OGG) | LicenseRef-Railbird-ARR | yes | — |
+| `assets/audio/voices/voice_frank_win.ogg` | Generated on Google Colab via Suno Bark-Small (character voice bark, normalized OGG) | LicenseRef-Railbird-ARR | yes | — |
+| `assets/audio/voices/voice_lou_win.ogg` | Generated on Google Colab via Suno Bark-Small (character voice bark, normalized OGG) | LicenseRef-Railbird-ARR | yes | — |
+| `assets/audio/voices/voice_maya_hmm.ogg` | Generated on Google Colab via Suno Bark-Small (character voice bark, normalized OGG) | LicenseRef-Railbird-ARR | yes | — |
+| `assets/audio/voices/voice_nora_fold.ogg` | Generated on Google Colab via Suno Bark-Small (character voice bark, normalized OGG) | LicenseRef-Railbird-ARR | yes | — |
+| `assets/audio/voices/voice_tommy_tilt.ogg` | Generated on Google Colab via Suno Bark-Small (character voice bark, normalized OGG) | LicenseRef-Railbird-ARR | yes | — |
+| `assets/audio/voices/voice_tommy_win.ogg` | Generated on Google Colab via Suno Bark-Small (character voice bark, normalized OGG) | LicenseRef-Railbird-ARR | yes | — |
+| `assets/audio/voices/voice_trixie_win.ogg` | Generated on Google Colab via Suno Bark-Small (character voice bark, normalized OGG) | LicenseRef-Railbird-ARR | yes | — |
 | `assets/dealer_alt.json` | Gemini (Nano Banana Pro) character sheet; cropped, fitted and palette-locked by art:ingest (crop: rail); hand edit pending | LicenseRef-Railbird-ARR | yes | `art/raw/dealer_alt/prompt.txt` |
 | `assets/dealer_alt.png` | Gemini (Nano Banana Pro) character sheet; cropped, fitted and palette-locked by art:ingest (crop: rail); hand edit pending | LicenseRef-Railbird-ARR | yes | `art/raw/dealer_alt/prompt.txt` |
 | `assets/dolly.json` | Gemini (Nano Banana Pro) character sheet; cropped, fitted and palette-locked by art:ingest (crop: rail); master art/src/dolly.aseprite built by packages/tools/art/aseprite/dolly-master.lua (frame-4 mouth fix, scripted blink and breathing in-betweens) | LicenseRef-Railbird-ARR | yes | `art/raw/dolly/prompt.txt` |
@@ -73,6 +98,9 @@ External programs these scripts can call if you have them installed. They are no
 | `assets/maya.png` | Railbird v2 hybrid pixel-art bust (maya), 31-color railbird.hex locked and animated (breathing bob, 2-frame blink, pose bounce) by packages/tools/art/pack_v2_hybrid.py | LicenseRef-Railbird-ARR | yes | — |
 | `assets/nora.json` | Railbird v2 hybrid pixel-art bust (nora), 31-color railbird.hex locked and animated (breathing bob, 2-frame blink, pose bounce) by packages/tools/art/pack_v2_hybrid.py | LicenseRef-Railbird-ARR | yes | — |
 | `assets/nora.png` | Railbird v2 hybrid pixel-art bust (nora), 31-color railbird.hex locked and animated (breathing bob, 2-frame blink, pose bounce) by packages/tools/art/pack_v2_hybrid.py | LicenseRef-Railbird-ARR | yes | — |
+| `assets/props/card_flip_3d.png` | Headless Blender 4.0 3D perspective card-flip strip (8 frames, 31-color railbird.hex) | LicenseRef-Railbird-ARR | no | — |
+| `assets/props/chips_3d.json` | Atlas metadata for chips_3d.png generated by packages/tools/art/pack_v3_tracks.py | LicenseRef-Railbird-ARR | no | — |
+| `assets/props/chips_3d.png` | Headless Blender 4.0 3D spinning casino chips (4 colors x 6 frames, 31-color railbird.hex) | LicenseRef-Railbird-ARR | no | — |
 | `assets/props/chips_pile.png` | Railbird v2 hybrid pixel-art prop (chips_pile), 31-color railbird.hex locked | LicenseRef-Railbird-ARR | yes | — |
 | `assets/props/court_j.png` | Railbird v2 hybrid pixel-art prop (court_j), 31-color railbird.hex locked | LicenseRef-Railbird-ARR | yes | — |
 | `assets/props/court_k.png` | Railbird v2 hybrid pixel-art prop (court_k), 31-color railbird.hex locked | LicenseRef-Railbird-ARR | yes | — |
@@ -84,6 +112,14 @@ External programs these scripts can call if you have them installed. They are no
 | `assets/props/icon_whisper.png` | Railbird v2 hybrid pixel-art prop (icon_whisper), 31-color railbird.hex locked | LicenseRef-Railbird-ARR | yes | — |
 | `assets/props/lamp.png` | Railbird v2 hybrid pixel-art banker lamp, 31-color railbird.hex locked (tight chroma key) | LicenseRef-Railbird-ARR | yes | — |
 | `assets/props/shoe.png` | Railbird v2 hybrid pixel-art prop (shoe), 31-color railbird.hex locked | LicenseRef-Railbird-ARR | yes | — |
+| `assets/tables/table_atlantic_city.png` | Headless Blender 4.0 Cycles 3D-to-pixel table backdrop (table_atlantic_city.png, tuned warm lamp lighting, Bayer-dithered to 31-color railbird.hex) | LicenseRef-Railbird-ARR | no | — |
+| `assets/tables/table_lounge.png` | Headless Blender 4.0 Cycles 3D-to-pixel table backdrop (table_lounge.png, tuned warm lamp lighting, Bayer-dithered to 31-color railbird.hex) | LicenseRef-Railbird-ARR | no | — |
+| `assets/tables/table_monaco.png` | Headless Blender 4.0 Cycles 3D-to-pixel table backdrop (table_monaco.png, tuned warm lamp lighting, Bayer-dithered to 31-color railbird.hex) | LicenseRef-Railbird-ARR | no | — |
+| `assets/tables/table_portrait_atlantic_city.png` | Headless Blender 4.0 Cycles 3D-to-pixel table backdrop (table_portrait_atlantic_city.png, tuned warm lamp lighting, Bayer-dithered to 31-color railbird.hex) | LicenseRef-Railbird-ARR | no | — |
+| `assets/tables/table_portrait_lounge.png` | Headless Blender 4.0 Cycles 3D-to-pixel table backdrop (table_portrait_lounge.png, tuned warm lamp lighting, Bayer-dithered to 31-color railbird.hex) | LicenseRef-Railbird-ARR | no | — |
+| `assets/tables/table_portrait_monaco.png` | Headless Blender 4.0 Cycles 3D-to-pixel table backdrop (table_portrait_monaco.png, tuned warm lamp lighting, Bayer-dithered to 31-color railbird.hex) | LicenseRef-Railbird-ARR | no | — |
+| `assets/tables/table_portrait_vegas.png` | Headless Blender 4.0 Cycles 3D-to-pixel table backdrop (table_portrait_vegas.png, tuned warm lamp lighting, Bayer-dithered to 31-color railbird.hex) | LicenseRef-Railbird-ARR | no | — |
+| `assets/tables/table_vegas.png` | Headless Blender 4.0 Cycles 3D-to-pixel table backdrop (table_vegas.png, tuned warm lamp lighting, Bayer-dithered to 31-color railbird.hex) | LicenseRef-Railbird-ARR | no | — |
 | `assets/tommy.json` | Railbird v2 hybrid pixel-art bust (tommy), 31-color railbird.hex locked and animated (breathing bob, 2-frame blink, pose bounce) by packages/tools/art/pack_v2_hybrid.py | LicenseRef-Railbird-ARR | yes | — |
 | `assets/tommy.png` | Railbird v2 hybrid pixel-art bust (tommy), 31-color railbird.hex locked and animated (breathing bob, 2-frame blink, pose bounce) by packages/tools/art/pack_v2_hybrid.py | LicenseRef-Railbird-ARR | yes | — |
 | `assets/trixie.json` | Railbird v2 hybrid pixel-art bust (trixie), 31-color railbird.hex locked and animated (breathing bob, 2-frame blink, pose bounce) by packages/tools/art/pack_v2_hybrid.py | LicenseRef-Railbird-ARR | yes | — |

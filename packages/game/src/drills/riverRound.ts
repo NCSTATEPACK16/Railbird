@@ -4,6 +4,7 @@
 import { FULL_DECK, riverAdvice, riverEv, riverFeatures, shuffleWith, type Advice, type Card, type Rng } from '@railbird/core';
 import { RULE_LINES } from '../coach/lines';
 import { isCloseCall, type DecisionEv } from '../coach/session';
+import { drawRiverTrap, RIVER_TRAPS } from './trapDrills';
 
 export const ROUND_BOARDS = 10;
 /** Each board's clock. */
@@ -12,8 +13,9 @@ export const RIGHT_POINTS = 100;
 /** Up to this much more for answering fast (linear in the time left). */
 export const SPEED_POINTS = 100;
 export const BRACKET_POINTS = 50;
-/** One draw in five is any river at all; the rest are boards where the count decides. */
+/** One draw in five is any river at all; ~35% come from Colab-mined blocker traps; the rest are live count draws. */
 const FREE_DRAW = 0.2;
+const TRAP_DRAW = 0.35;
 const COUNT_MIN = 12;
 const COUNT_MAX = 30;
 const MAX_TRIES = 60;
@@ -49,9 +51,14 @@ function boardFrom(cards: readonly Card[]): RiverBoard {
   return { hole, board, outs: f.dealerOuts, hidden: f.hidden, advice, ev, close: isCloseCall(advice, ev) };
 }
 
-/** A river board: usually one where the dealer-out count decides (no hidden pair, 12–30 outs). */
+/** A river board: blends curated Colab-mined river traps with live boards where the dealer-out count decides. */
 export function dealRiverBoard(rng: Rng): RiverBoard {
-  const free = rng() < FREE_DRAW;
+  const roll = rng();
+  if (RIVER_TRAPS.length > 0 && roll < TRAP_DRAW) {
+    const trap = drawRiverTrap(rng);
+    return boardFrom([...trap.hole, ...trap.board]);
+  }
+  const free = roll < TRAP_DRAW + FREE_DRAW;
   let cards = shuffleWith(FULL_DECK, rng).slice(0, 7);
   for (let i = 0; !free && i < MAX_TRIES; i++) {
     const f = riverFeatures(cards.slice(0, 2), cards.slice(2, 7));

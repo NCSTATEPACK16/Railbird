@@ -1,7 +1,7 @@
-// The Web Audio side of the SFX: turns src/audio/sfx.ts recipes into oscillators and filtered noise.
-// The AudioContext is created and resumed on the first tap or key (iOS Safari only allows sound after a
-// user gesture), with one silent buffer to finish the unlock. Until then, plays are dropped.
-import { onSfx } from './bus';
+// The Web Audio side of the SFX: turns src/audio/sfx.ts recipes into oscillators and filtered noise,
+// upgraded with multi-variation AudioLDM foley, synchronized MusicGen hot-streak crossfading,
+// and Bark-Small character voice barks (with graceful procedural fallback if offline/headless).
+import { onHotStreak, onSfx, onVoice, VOICE_IDS, type VoiceId } from './bus';
 import { playsFor, RECIPES, type Noise, type Play, type SfxEvent, type Tone } from './sfx';
 
 type Ctx = AudioContext;
@@ -9,24 +9,45 @@ type Ctx = AudioContext;
 const ATTACK = 0.004;
 const FLOOR = 0.0001;
 
-const SAMPLE_PATHS: Partial<Record<Play['id'], string>> = {
-  deal: 'assets/audio/sfx_card_slide.ogg',
-  flip: 'assets/audio/sfx_card_snap.ogg',
-  chip: 'assets/audio/sfx_chip_clack.ogg',
-  win: 'assets/audio/sfx_win_chord.ogg',
-  bigHit: 'assets/audio/sfx_big_hit.ogg',
+const SAMPLE_VARIANTS: Partial<Record<Play['id'], readonly string[]>> = {
+  deal: [
+    'assets/audio/foley/sfx_card_slide_1.ogg',
+    'assets/audio/foley/sfx_card_slide_2.ogg',
+    'assets/audio/foley/sfx_card_slide_3.ogg',
+  ],
+  flip: [
+    'assets/audio/foley/sfx_card_snap_1.ogg',
+    'assets/audio/foley/sfx_card_snap_2.ogg',
+    'assets/audio/foley/sfx_card_snap_3.ogg',
+  ],
+  chip: [
+    'assets/audio/foley/sfx_chip_clack_1.ogg',
+    'assets/audio/foley/sfx_chip_clack_2.ogg',
+    'assets/audio/foley/sfx_chip_clack_3.ogg',
+  ],
+  win: ['assets/audio/sfx_win_chord.ogg'],
+  bigHit: ['assets/audio/sfx_big_hit.ogg'],
 };
 
 const LOUNGE_MUSIC_PATH = 'assets/audio/music_lounge.ogg';
+const LOUNGE_HOT_MUSIC_PATH = 'assets/audio/music_lounge_hot.ogg';
 const MUSIC_MIX = 0.22;
+const HOT_MUSIC_MIX = 0.20;
+const VOICE_MIX = 0.65;
+const VOICE_COOLDOWN_MS = 1200;
 
 export class SfxPlayer {
   private ctx: Ctx | null = null;
   private noise: AudioBuffer | null = null;
-  private readonly samples = new Map<Play['id'], AudioBuffer>();
+  private readonly samples = new Map<Play['id'], AudioBuffer[]>();
+  private readonly lastVariant = new Map<Play['id'], number>();
+  private readonly voices = new Map<VoiceId, AudioBuffer>();
   private loadingSamples = false;
   private musicGain: GainNode | null = null;
+  private hotMusicGain: GainNode | null = null;
   private musicStarted = false;
+  private hotActive = false;
+  private lastVoiceMs = 0;
   /** Events heard, for the e2e suite (capped). */
   readonly heard: string[] = [];
 
@@ -57,41 +78,106 @@ export class SfxPlayer {
     this.syncMusicGain();
   }
 
+  private async fetchBuffer(ctx: Ctx, url: string): Promise<AudioBuffer | null> {
+    try {
+      const r = await fetch(url);
+      if (!r.ok) return null;
+      const buf = await r.arrayBuffer();
+      return await ctx.decodeAudioData(buf);
+    } catch {
+      return null;
+    }
+  }
+
   private preloadAudio(ctx: Ctx): void {
     if (this.loadingSamples || typeof fetch !== 'function') return;
     this.loadingSamples = true;
-    for (const [id, url] of Object.entries(SAMPLE_PATHS) as [Play['id'], string][]) {
-      void fetch(url)
-        .then((r) => (r.ok ? r.arrayBuffer() : null))
-        .then((buf) => (buf ? ctx.decodeAudioData(buf) : null))
-        .then((decoded) => {
-          if (decoded) this.samples.set(id, decoded);
-        })
-        .catch(() => undefined);
+
+    // Multi-variation foley samples
+    for (const [id, urls] of Object.entries(SAMPLE_VARIANTS) as [Play['id'], readonly string[]][]) {
+      for (const url of urls) {
+        void this.fetchBuffer(ctx, url).then((decoded) => {
+          if (!decoded) return;
+          const list = this.samples.get(id) ?? [];
+          list.push(decoded);
+          this.samples.set(id, list);
+        });
+      }
     }
-    void fetch(LOUNGE_MUSIC_PATH)
-      .then((r) => (r.ok ? r.arrayBuffer() : null))
-      .then((buf) => (buf ? ctx.decodeAudioData(buf) : null))
-      .then((decoded) => {
-        if (!decoded || this.musicStarted) return;
+
+    // Character voice barks
+    for (const id of VOICE_IDS) {
+      void this.fetchBuffer(ctx, `assets/audio/voices/voice_${id}.ogg`).then((decoded) => {
+        if (decoded) this.voices.set(id, decoded);
+      });
+    }
+
+    // Synchronized base + hot-streak lounge music loops
+    void Promise.all([this.fetchBuffer(ctx, LOUNGE_MUSIC_PATH), this.fetchBuffer(ctx, LOUNGE_HOT_MUSIC_PATH)]).then(
+      ([baseBuf, hotBuf]) => {
+        if (!baseBuf || this.musicStarted) return;
         this.musicStarted = true;
-        const src = ctx.createBufferSource();
-        src.buffer = decoded;
-        src.loop = true;
-        const g = ctx.createGain();
-        g.gain.value = this.gain() * MUSIC_MIX;
-        src.connect(g);
-        g.connect(ctx.destination);
-        src.start(0);
-        this.musicGain = g;
-      })
-      .catch(() => undefined);
+        const t0 = ctx.currentTime + 0.05;
+
+        const baseSrc = ctx.createBufferSource();
+        baseSrc.buffer = baseBuf;
+        baseSrc.loop = true;
+        const baseGain = ctx.createGain();
+        baseGain.gain.value = this.gain() * MUSIC_MIX;
+        baseSrc.connect(baseGain);
+        baseGain.connect(ctx.destination);
+        baseSrc.start(t0);
+        this.musicGain = baseGain;
+
+        if (hotBuf) {
+          const hotSrc = ctx.createBufferSource();
+          hotSrc.buffer = hotBuf;
+          hotSrc.loop = true;
+          const hotGain = ctx.createGain();
+          hotGain.gain.value = this.hotActive ? this.gain() * HOT_MUSIC_MIX : 0;
+          hotSrc.connect(hotGain);
+          hotGain.connect(ctx.destination);
+          hotSrc.start(t0);
+          this.hotMusicGain = hotGain;
+        }
+      },
+    );
+  }
+
+  setHotStreak(active: boolean): void {
+    this.hotActive = active;
+    this.syncMusicGain();
   }
 
   private syncMusicGain(): void {
-    if (this.musicGain && this.ctx) {
-      this.musicGain.gain.setTargetAtTime(this.gain() * MUSIC_MIX, this.ctx.currentTime, 0.08);
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    const master = this.gain();
+    if (this.musicGain) {
+      this.musicGain.gain.setTargetAtTime(master * MUSIC_MIX, t, 0.12);
     }
+    if (this.hotMusicGain) {
+      this.hotMusicGain.gain.setTargetAtTime(this.hotActive ? master * HOT_MUSIC_MIX : 0, t, 0.35);
+    }
+  }
+
+  playVoice(id: VoiceId): void {
+    const ctx = this.ctx;
+    if (!ctx || ctx.state !== 'running') return;
+    const master = this.gain();
+    if (master <= 0) return;
+    const now = Date.now();
+    if (now - this.lastVoiceMs < VOICE_COOLDOWN_MS) return;
+    const buf = this.voices.get(id);
+    if (!buf) return;
+    this.lastVoiceMs = now;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const g = ctx.createGain();
+    g.gain.value = Math.min(1, VOICE_MIX * master);
+    src.connect(g);
+    g.connect(ctx.destination);
+    src.start(ctx.currentTime);
   }
 
   handle(e: SfxEvent): void {
@@ -104,8 +190,19 @@ export class SfxPlayer {
     for (const p of playsFor(e, this.rng)) this.play(ctx, p, master);
   }
 
+  private pickSample(id: Play['id']): AudioBuffer | undefined {
+    const list = this.samples.get(id);
+    if (!list || list.length === 0) return undefined;
+    if (list.length === 1) return list[0];
+    const prev = this.lastVariant.get(id) ?? -1;
+    let idx = Math.floor(this.rng() * list.length);
+    if (idx === prev) idx = (idx + 1) % list.length;
+    this.lastVariant.set(id, idx);
+    return list[idx];
+  }
+
   private play(ctx: Ctx, p: Play, master: number): void {
-    const sample = this.samples.get(p.id);
+    const sample = this.pickSample(p.id);
     if (sample) {
       const src = ctx.createBufferSource();
       src.buffer = sample;
@@ -175,5 +272,7 @@ export function installAudio(gain: () => number): SfxPlayer {
   const unlock = () => player.unlock();
   for (const type of ['pointerdown', 'touchend', 'keydown'] as const) window.addEventListener(type, unlock, { capture: true, passive: true });
   onSfx((e) => player.handle(e));
+  onVoice((id) => player.playVoice(id));
+  onHotStreak((active) => player.setHotStreak(active));
   return player;
 }

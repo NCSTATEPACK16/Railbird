@@ -18,6 +18,7 @@ import { drawBust, drawPitFeltPrint } from '../table/coachArt';
 import type { CoachSnapshot } from '../testHooks';
 import { PIT_DEALER_LABEL, seatRects } from '../view/pitLayout';
 import { shoePoint, SPOTS, type Point } from '../view/spots';
+import { emitVoice, type VoiceId } from '../audio/bus';
 import { CoachTableScene, type ButtonDef, type CoachOptions } from './CoachTableScene';
 import type { ModeKey } from './modes';
 
@@ -94,6 +95,12 @@ export class RegularsPitScene extends CoachTableScene {
     const phase = hand?.phase ?? 'BET';
     const review = reviewSeat(seat, board, phase);
     this.say(review.line, review.pose);
+    const voiceById: Partial<Record<string, VoiceId>> = {
+      frank: 'frank_win',
+      nora: 'nora_fold',
+      trixie: 'trixie_win',
+    };
+    emitVoice(voiceById[seat.id] ?? 'artie_hmm');
   }
 
   protected override startNextHand(): Session {

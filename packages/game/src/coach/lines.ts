@@ -71,19 +71,19 @@ export const RULE_LINES: Readonly<Record<RuleId, RuleLines>> = {
     close: 'Close one. The rule says check, but 2X is near even.',
   },
   RV_HIDDEN_PAIR: {
-    right: 'Right call. Your card plays, so bet 1X.',
-    wrong: "I'd bet 1X. A pair that uses your card beats a fold.",
-    close: 'Close one. Your pair says bet, but it is nearly a coin flip.',
+    right: 'Right call. Your hole card paired: always bet 1X.',
+    wrong: "I'd bet 1X. Any pair using your hole card beats folding.",
+    close: 'Close one. Your pair says 1X, math is near even.',
   },
   RV_21_OUTS: {
-    right: 'Right call. Few enough dealer cards beat you: bet 1X.',
-    wrong: "I'd bet 1X. Under 21 dealer cards beat you here.",
-    close: 'Close one. The count says bet, and the math says near even.',
+    right: 'Right call. Under 21 outs (<72% lose): bet 1X.',
+    wrong: "I'd bet 1X. Under 21/45 outs (<72% lose) is a call.",
+    close: 'Close one. Under 21 outs says 1X, math is near even.',
   },
   RV_FOLD: {
-    right: 'Good fold. Too many dealer cards beat you.',
-    wrong: "I'd fold. 21 or more dealer cards beat you, so the bet costs chips over time.",
-    close: 'Close one. The count says fold, but betting is near even.',
+    right: 'Good fold. 21+ outs (72%+ lose) is a fold.',
+    wrong: "I'd fold. At 21+ outs (72%+ lose), calling leaks chips.",
+    close: 'Close one. 21+ outs says fold, math is near even.',
   },
 };
 
@@ -109,11 +109,19 @@ export function promptLine(street: keyof typeof PROMPTS, toppedUp: boolean): str
   return toppedUp && street === 'preflop' ? `${MISC.topUp} ${PROMPTS.preflop}` : PROMPTS[street];
 }
 
-/** The hint Ask Artie shows: core's rule hint, with the dealer-outs count on the river. */
+/** Exact % of the dealer's C(45,2) 2-card hands containing at least one of `outs` unseen beating cards. */
+export function dealerBeatPct(outs: number): number {
+  const n = Math.max(0, Math.min(45, outs));
+  const safe = ((45 - n) * (44 - n)) / (45 * 44);
+  return Math.round((1 - safe) * 100);
+}
+
+/** The hint Ask Artie shows: core's rule hint, or on the river the exact dealer-beat % and 21/45 (72%) cutoff formula. */
 export function hintLine(advice: Advice, outs: number | null): string {
   if ((advice.ruleId === 'RV_21_OUTS' || advice.ruleId === 'RV_FOLD') && outs !== null) {
-    const count = outs === 1 ? '1 dealer card beats you.' : `${outs} dealer cards beat you.`;
-    return `${count} ${advice.hint}`;
+    const pct = dealerBeatPct(outs);
+    const rule = advice.ruleId === 'RV_FOLD' ? 'Fold at 21+ (72%+).' : 'Bet 1X under 21 (<72%).';
+    return `${pct}% of dealer hands beat you (${outs}/45 outs). ${rule}`;
   }
   return advice.hint;
 }

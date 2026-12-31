@@ -44,11 +44,17 @@ describe("Artie's lines", () => {
     expect(reactionLine(call('FL_CHECK', 'wrong', true))).toBe(RULE_LINES.FL_CHECK.close);
   });
 
-  it('the hint is the core rule hint, with the outs count on the river', () => {
+  it('the hint is the core rule hint, with exact dealer-beat % and 21/45 formula on the river', () => {
     expect(hintLine({ ruleId: 'PF_PAIR', action: 'bet4x', hint: RULES.PF_PAIR.hint }, null)).toBe(RULES.PF_PAIR.hint);
-    expect(hintLine({ ruleId: 'RV_21_OUTS', action: 'bet1x', hint: RULES.RV_21_OUTS.hint }, 12)).toMatch(/^12 dealer cards beat you\./i);
-    expect(hintLine({ ruleId: 'RV_FOLD', action: 'fold', hint: RULES.RV_FOLD.hint }, 24)).toMatch(/^24 dealer cards beat you\./i);
-    expect(hintLine({ ruleId: 'RV_21_OUTS', action: 'bet1x', hint: RULES.RV_21_OUTS.hint }, 1)).toMatch(/^1 dealer card beats you\./i);
+    expect(hintLine({ ruleId: 'RV_21_OUTS', action: 'bet1x', hint: RULES.RV_21_OUTS.hint }, 12)).toBe(
+      '47% of dealer hands beat you (12/45 outs). Bet 1X under 21 (<72%).',
+    );
+    expect(hintLine({ ruleId: 'RV_FOLD', action: 'fold', hint: RULES.RV_FOLD.hint }, 41)).toBe(
+      '99% of dealer hands beat you (41/45 outs). Fold at 21+ (72%+).',
+    );
+    expect(hintLine({ ruleId: 'RV_21_OUTS', action: 'bet1x', hint: RULES.RV_21_OUTS.hint }, 1)).toBe(
+      '4% of dealer hands beat you (1/45 outs). Bet 1X under 21 (<72%).',
+    );
   });
 
   it('end-of-hand lines depend on the outcome and on whether every call was right', () => {

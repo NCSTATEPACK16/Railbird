@@ -75,6 +75,27 @@ export function drawTable(s: Spots, opts?: { debugTicks?: boolean }): PixelImage
   return img;
 }
 
+/** Draws crisp 1-px brass betting rings at exact spots.json centers. */
+export function drawBettingRings(img: PixelImage, s: Spots): void {
+  for (const e of Object.values(s.spots)) {
+    const x0 = Math.max(0, Math.floor(e.cx - e.rx - 2));
+    const x1 = Math.min(img.w - 1, Math.ceil(e.cx + e.rx + 2));
+    const y0 = Math.max(0, Math.floor(e.cy - e.ry - 2));
+    const y1 = Math.min(img.h - 1, Math.ceil(e.cy + e.ry + 2));
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) {
+        const dx = (x + 0.5 - e.cx) / e.rx;
+        const dy = (y + 0.5 - e.cy) / e.ry;
+        const ix = (x + 0.5 - e.cx) / (e.rx - 1.5);
+        const iy = (y + 0.5 - e.cy) / (e.ry - 1.5);
+        if (dx * dx + dy * dy <= 1 && ix * ix + iy * iy > 1) {
+          setPixel(img, x, y, y < e.cy ? PALETTE.goldPale : PALETTE.gold);
+        }
+      }
+    }
+  }
+}
+
 /** Draws subtle 1-px dashed landing frames where each card rests. */
 export function drawCardMarks(img: PixelImage, s: Spots): void {
   const rest = cardRestPositions(s);

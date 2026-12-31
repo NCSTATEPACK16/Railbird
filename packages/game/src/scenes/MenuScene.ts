@@ -58,13 +58,17 @@ export abstract class MenuScene extends Phaser.Scene {
     return {};
   }
 
+  protected addBackdrop(): void {
+    this.add.image(0, 0, addPixelTexture(this, BG_KEY, drawBackdrop())).setOrigin(0, 0);
+  }
+
   create(): void {
     this.defs = [];
     this.slots = [];
     this.buttons = [];
     this.texts = [];
     this.shown = [];
-    this.add.image(0, 0, addPixelTexture(this, BG_KEY, drawBackdrop())).setOrigin(0, 0);
+    this.addBackdrop();
     this.applyView();
     const onView = () => this.applyView();
     this.registry.events.on('changedata-view', onView);

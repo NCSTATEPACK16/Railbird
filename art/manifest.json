@@ -8,7 +8,7 @@
       "kind": "data"
     },
     "packages/game/public/assets/artie.png": {
-      "source": "Railbird v2 hybrid pixel-art bust (artie), 31-color railbird.hex locked and animated (breathing bob, 2-frame blink, pose bounce) by packages/tools/art/pack_v2_hybrid.py",
+      "source": "Railbird v3.5 animated bust (artie): hybrid pixel portrait + Colab SVD-XT fluid idle motion and blink, 31-color railbird.hex locked",
       "license": "LicenseRef-Railbird-ARR",
       "ai_generated": true,
       "kind": "image",
@@ -16,7 +16,7 @@
         "w": 96,
         "h": 96
       },
-      "frames": 12,
+      "frames": 14,
       "crop": "rail"
     },
     "packages/game/public/assets/audio/foley/sfx_card_slide_1.ogg": {
@@ -341,6 +341,94 @@
       "frames": 12,
       "crop": "rail"
     },
+    "packages/game/public/assets/menus/drills_backdrop.png": {
+      "source": "Headless Blender 4.0 Cycles late-night lounge menu backdrop (drills_backdrop.png, 31-color railbird.hex)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": false,
+      "kind": "image",
+      "native": {
+        "w": 960,
+        "h": 360
+      },
+      "frames": 1
+    },
+    "packages/game/public/assets/menus/title_lounge_00.png": {
+      "source": "Headless Blender 4.0 Cycles late-night lounge menu backdrop (title_lounge_00.png, 31-color railbird.hex)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": false,
+      "kind": "image",
+      "native": {
+        "w": 960,
+        "h": 360
+      },
+      "frames": 1
+    },
+    "packages/game/public/assets/menus/title_lounge_01.png": {
+      "source": "Headless Blender 4.0 Cycles late-night lounge menu backdrop (title_lounge_01.png, 31-color railbird.hex)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": false,
+      "kind": "image",
+      "native": {
+        "w": 960,
+        "h": 360
+      },
+      "frames": 1
+    },
+    "packages/game/public/assets/menus/title_lounge_02.png": {
+      "source": "Headless Blender 4.0 Cycles late-night lounge menu backdrop (title_lounge_02.png, 31-color railbird.hex)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": false,
+      "kind": "image",
+      "native": {
+        "w": 960,
+        "h": 360
+      },
+      "frames": 1
+    },
+    "packages/game/public/assets/menus/title_lounge_03.png": {
+      "source": "Headless Blender 4.0 Cycles late-night lounge menu backdrop (title_lounge_03.png, 31-color railbird.hex)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": false,
+      "kind": "image",
+      "native": {
+        "w": 960,
+        "h": 360
+      },
+      "frames": 1
+    },
+    "packages/game/public/assets/menus/title_lounge_04.png": {
+      "source": "Headless Blender 4.0 Cycles late-night lounge menu backdrop (title_lounge_04.png, 31-color railbird.hex)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": false,
+      "kind": "image",
+      "native": {
+        "w": 960,
+        "h": 360
+      },
+      "frames": 1
+    },
+    "packages/game/public/assets/menus/title_lounge_05.png": {
+      "source": "Headless Blender 4.0 Cycles late-night lounge menu backdrop (title_lounge_05.png, 31-color railbird.hex)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": false,
+      "kind": "image",
+      "native": {
+        "w": 960,
+        "h": 360
+      },
+      "frames": 1
+    },
+    "packages/game/public/assets/menus/title_marquee.png": {
+      "source": "Headless Blender 4.0 shimmering 3D brass RAILBIRD marquee (6 frames, 31-color railbird.hex)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": false,
+      "kind": "image",
+      "native": {
+        "w": 360,
+        "h": 64
+      },
+      "frames": 6
+    },
     "packages/game/public/assets/nora.json": {
       "source": "Railbird v2 hybrid pixel-art bust (nora), 31-color railbird.hex locked and animated (breathing bob, 2-frame blink, pose bounce) by packages/tools/art/pack_v2_hybrid.py",
       "license": "LicenseRef-Railbird-ARR",
@@ -358,6 +446,17 @@
       },
       "frames": 12,
       "crop": "rail"
+    },
+    "packages/game/public/assets/props/card_flip_16.png": {
+      "source": "Headless Blender 4.0 16-frame 3D perspective card-flip strip (31-color railbird.hex)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": false,
+      "kind": "image",
+      "native": {
+        "w": 52,
+        "h": 72
+      },
+      "frames": 16
     },
     "packages/game/public/assets/props/card_flip_3d.png": {
       "source": "Headless Blender 4.0 3D perspective card-flip strip (8 frames, 31-color railbird.hex)",
@@ -431,6 +530,28 @@
       },
       "frames": 1
     },
+    "packages/game/public/assets/props/fx_gold_glint.png": {
+      "source": "Crisp 8-frame diagonal gold shimmer sweep for winning cards (31-color railbird.hex)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": false,
+      "kind": "image",
+      "native": {
+        "w": 52,
+        "h": 72
+      },
+      "frames": 8
+    },
+    "packages/game/public/assets/props/fx_slam_ring.png": {
+      "source": "Headless Blender 4.0 6-frame 4x bet golden shockwave ring (31-color railbird.hex)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": false,
+      "kind": "image",
+      "native": {
+        "w": 64,
+        "h": 64
+      },
+      "frames": 6
+    },
     "packages/game/public/assets/props/icon_hot_trips.png": {
       "source": "Railbird v2 hybrid pixel-art prop (icon_hot_trips), 31-color railbird.hex locked",
       "license": "LicenseRef-Railbird-ARR",
@@ -497,6 +618,17 @@
       },
       "frames": 1
     },
+    "packages/game/public/assets/props/mode_badges.png": {
+      "source": "Headless Blender 4.0 6-frame brass/enamel mode medallions (31-color railbird.hex)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": false,
+      "kind": "image",
+      "native": {
+        "w": 32,
+        "h": 32
+      },
+      "frames": 6
+    },
     "packages/game/public/assets/props/shoe.png": {
       "source": "Railbird v2 hybrid pixel-art prop (shoe), 31-color railbird.hex locked",
       "license": "LicenseRef-Railbird-ARR",
@@ -509,7 +641,7 @@
       "frames": 1
     },
     "packages/game/public/assets/tables/table_atlantic_city.png": {
-      "source": "Headless Blender 4.0 Cycles 3D-to-pixel table backdrop (table_atlantic_city.png, tuned warm lamp lighting, Bayer-dithered to 31-color railbird.hex)",
+      "source": "Headless Blender 4.0 Cycles ring-free 3D-to-pixel table (table_atlantic_city.png, 31-color railbird.hex)",
       "license": "LicenseRef-Railbird-ARR",
       "ai_generated": false,
       "kind": "image",
@@ -520,7 +652,7 @@
       "frames": 1
     },
     "packages/game/public/assets/tables/table_lounge.png": {
-      "source": "Headless Blender 4.0 Cycles 3D-to-pixel table backdrop (table_lounge.png, tuned warm lamp lighting, Bayer-dithered to 31-color railbird.hex)",
+      "source": "Headless Blender 4.0 Cycles ring-free 3D-to-pixel table (table_lounge.png, 31-color railbird.hex)",
       "license": "LicenseRef-Railbird-ARR",
       "ai_generated": false,
       "kind": "image",
@@ -531,7 +663,7 @@
       "frames": 1
     },
     "packages/game/public/assets/tables/table_monaco.png": {
-      "source": "Headless Blender 4.0 Cycles 3D-to-pixel table backdrop (table_monaco.png, tuned warm lamp lighting, Bayer-dithered to 31-color railbird.hex)",
+      "source": "Headless Blender 4.0 Cycles ring-free 3D-to-pixel table (table_monaco.png, 31-color railbird.hex)",
       "license": "LicenseRef-Railbird-ARR",
       "ai_generated": false,
       "kind": "image",
@@ -542,7 +674,7 @@
       "frames": 1
     },
     "packages/game/public/assets/tables/table_portrait_atlantic_city.png": {
-      "source": "Headless Blender 4.0 Cycles 3D-to-pixel table backdrop (table_portrait_atlantic_city.png, tuned warm lamp lighting, Bayer-dithered to 31-color railbird.hex)",
+      "source": "Headless Blender 4.0 Cycles ring-free 3D-to-pixel table (table_portrait_atlantic_city.png, 31-color railbird.hex)",
       "license": "LicenseRef-Railbird-ARR",
       "ai_generated": false,
       "kind": "image",
@@ -553,7 +685,7 @@
       "frames": 1
     },
     "packages/game/public/assets/tables/table_portrait_lounge.png": {
-      "source": "Headless Blender 4.0 Cycles 3D-to-pixel table backdrop (table_portrait_lounge.png, tuned warm lamp lighting, Bayer-dithered to 31-color railbird.hex)",
+      "source": "Headless Blender 4.0 Cycles ring-free 3D-to-pixel table (table_portrait_lounge.png, 31-color railbird.hex)",
       "license": "LicenseRef-Railbird-ARR",
       "ai_generated": false,
       "kind": "image",
@@ -564,7 +696,7 @@
       "frames": 1
     },
     "packages/game/public/assets/tables/table_portrait_monaco.png": {
-      "source": "Headless Blender 4.0 Cycles 3D-to-pixel table backdrop (table_portrait_monaco.png, tuned warm lamp lighting, Bayer-dithered to 31-color railbird.hex)",
+      "source": "Headless Blender 4.0 Cycles ring-free 3D-to-pixel table (table_portrait_monaco.png, 31-color railbird.hex)",
       "license": "LicenseRef-Railbird-ARR",
       "ai_generated": false,
       "kind": "image",
@@ -575,7 +707,7 @@
       "frames": 1
     },
     "packages/game/public/assets/tables/table_portrait_vegas.png": {
-      "source": "Headless Blender 4.0 Cycles 3D-to-pixel table backdrop (table_portrait_vegas.png, tuned warm lamp lighting, Bayer-dithered to 31-color railbird.hex)",
+      "source": "Headless Blender 4.0 Cycles ring-free 3D-to-pixel table (table_portrait_vegas.png, 31-color railbird.hex)",
       "license": "LicenseRef-Railbird-ARR",
       "ai_generated": false,
       "kind": "image",
@@ -586,7 +718,7 @@
       "frames": 1
     },
     "packages/game/public/assets/tables/table_vegas.png": {
-      "source": "Headless Blender 4.0 Cycles 3D-to-pixel table backdrop (table_vegas.png, tuned warm lamp lighting, Bayer-dithered to 31-color railbird.hex)",
+      "source": "Headless Blender 4.0 Cycles ring-free 3D-to-pixel table (table_vegas.png, 31-color railbird.hex)",
       "license": "LicenseRef-Railbird-ARR",
       "ai_generated": false,
       "kind": "image",

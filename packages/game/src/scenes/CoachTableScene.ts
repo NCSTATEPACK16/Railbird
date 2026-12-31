@@ -28,7 +28,7 @@ import {
   type Choice,
   type Session,
 } from '../coach/session';
-import { drawCardMarks, drawTable } from '../table/tableArt';
+import { drawBettingRings, drawCardMarks, drawTable } from '../table/tableArt';
 import {
   drawBubble,
   drawNameTag,
@@ -270,6 +270,12 @@ export class CoachTableScene extends Phaser.Scene {
   preload(): void {
     for (const who of this.spriteBusts()) loadBust(this, who);
     if (!this.textures.exists('prop-shoe')) this.load.image('prop-shoe', 'assets/props/shoe.png');
+    if (!this.textures.exists('fx-slam-ring')) {
+      this.load.spritesheet('fx-slam-ring', 'assets/props/fx_slam_ring.png', { frameWidth: 64, frameHeight: 64 });
+    }
+    if (!this.textures.exists('fx-gold-glint')) {
+      this.load.spritesheet('fx-gold-glint', 'assets/props/fx_gold_glint.png', { frameWidth: 52, frameHeight: 72 });
+    }
     const bg = this.tableBackdrop();
     const bgKey = `table-backdrop-${bg}`;
     if (!this.textures.exists(bgKey)) this.load.image(bgKey, `assets/tables/table_${bg}.png`);
@@ -313,10 +319,28 @@ export class CoachTableScene extends Phaser.Scene {
     });
     ensureCardTextures(this, FULL_DECK);
 
+    if (this.textures.exists('fx-slam-ring') && !this.anims.exists('fx-slam-ring-play')) {
+      this.anims.create({
+        key: 'fx-slam-ring-play',
+        frames: this.anims.generateFrameNumbers('fx-slam-ring', { start: 0, end: 5 }),
+        frameRate: 16,
+        repeat: 0,
+      });
+    }
+    if (this.textures.exists('fx-gold-glint') && !this.anims.exists('fx-gold-glint-play')) {
+      this.anims.create({
+        key: 'fx-gold-glint-play',
+        frames: this.anims.generateFrameNumbers('fx-gold-glint', { start: 0, end: 7 }),
+        frameRate: 18,
+        repeat: 0,
+      });
+    }
+
     const bgKey = `table-backdrop-${this.tableBackdrop()}`;
     if (this.textures.exists(bgKey)) {
       this.add.image(0, 0, bgKey).setOrigin(0, 0);
       const overlay = createImage(SPOTS.canvas.w, SPOTS.canvas.h);
+      drawBettingRings(overlay, SPOTS);
       drawCardMarks(overlay, SPOTS);
       this.drawFelt(overlay);
       this.add.image(0, 0, addPixelTexture(this, `table-overlay-${this.scene.key}-${this.feltKey()}`, overlay)).setOrigin(0, 0);
@@ -654,7 +678,15 @@ export class CoachTableScene extends Phaser.Scene {
     const call = this.applyChoice(choice);
     this.log = logCall(this.log, call, ev, this.session.streak);
     const chips = { bet4x: 4, bet2x: 2, bet1x: 1, check: 0, fold: 0 }[choice];
-    if (chips) emitSfx({ type: 'chips', count: chips });
+    if (chips) {
+      emitSfx({ type: 'chips', count: chips });
+      if (chips >= 2 && this.textures.exists('fx-slam-ring') && this.anims.exists('fx-slam-ring-play')) {
+        const playSpot = SPOTS.spots.play;
+        const ring = this.add.sprite(playSpot.cx, playSpot.cy, 'fx-slam-ring', 0).setDepth(3);
+        ring.play('fx-slam-ring-play');
+        ring.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => ring.destroy());
+      }
+    }
     this.lastCall = call;
     this.onCall(call);
     if (choice === 'fold') for (const c of [this.cards[0]!, this.cards[2]!]) c.fold();

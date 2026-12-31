@@ -17,6 +17,20 @@ export class DrillsScene extends DrillScene {
     super('Drills');
   }
 
+  preload(): void {
+    if (!this.textures.exists('drills-backdrop')) {
+      this.load.image('drills-backdrop', 'assets/menus/drills_backdrop.png');
+    }
+  }
+
+  protected override addBackdrop(): void {
+    if (this.textures.exists('drills-backdrop')) {
+      this.add.image(0, 0, 'drills-backdrop').setOrigin(0, 0);
+    } else {
+      super.addBackdrop();
+    }
+  }
+
   init(data: DrillsData): void {
     // The drill screens come back here with no data; keep the way out the player came in by.
     if (data?.from) this.registry.set('drillsFrom', data.from);

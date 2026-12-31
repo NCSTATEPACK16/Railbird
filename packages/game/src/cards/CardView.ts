@@ -281,7 +281,15 @@ export class CardView extends Phaser.GameObjects.Container {
     this.winTimer?.remove();
     this.winTimer = this.scene.time.delayedCall(delayMs, () => {
       this.winTimer = undefined;
-      if (this.mode !== 'hidden') this.win.setVisible(true);
+      if (this.mode !== 'hidden') {
+        this.win.setVisible(true);
+        if (this.scene.textures.exists('fx-gold-glint') && this.scene.anims.exists('fx-gold-glint-play')) {
+          const glint = this.scene.add.sprite(0, 0, 'fx-gold-glint', 0);
+          this.inner.add(glint);
+          glint.play('fx-gold-glint-play');
+          glint.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => glint.destroy());
+        }
+      }
     });
     // Explicit `from` values: a yoyo returns to its start value, so a pop that starts mid-pop
     // must still end at pop 1 and popRot 0.
@@ -331,25 +339,29 @@ export class CardView extends Phaser.GameObjects.Container {
     const h = cardFeel.hover;
     const swayOn = this.sway && this.mode === 'spring' && hover === 0;
     const w = (this.age * Math.PI * 2) / this.swayPeriod + this.swayPhase;
-    const swayRot = swayOn ? Math.sin(w) * cardFeel.idleSway.rotDeg * DEG : 0;
+    // Keep resting rotation crisp at 0 (avoids sub-degree pixel-art WebGL tear) while preserving gentle vertical float.
     const swayY = swayOn ? Math.sin(w * 0.5 + 1) * cardFeel.idleSway.yPx : 0;
+
+    // Airborne parabolic elevation during deal so the card visibly floats above its felt shadow.
+    const dealArcLift = this.mode === 'dealing' ? -10 * Math.sin(this.dealPos.x * Math.PI) : 0;
 
     // Fake tilt toward the pointer: foreshorten on both axes, a little rotation, shadow away.
     const ax = this.pointer.x * h.maxTiltDeg * DEG * hover;
     const ay = this.pointer.y * h.maxTiltDeg * DEG * hover;
     const grow = 1 + (h.scale - 1) * hover;
 
-    const rot = this.tilt.value + swayRot + popRot + ax * 0.25;
-    this.setPosition(this.sx.value, this.sy.value + swayY);
-    this.setRotation(Math.max(-cardFeel.maxRotation, Math.min(cardFeel.maxRotation, rot)));
+    const rawRot = this.tilt.value + popRot + ax * 0.25;
+    const rot = Math.abs(rawRot) < 0.002 ? 0 : Math.max(-cardFeel.maxRotation, Math.min(cardFeel.maxRotation, rawRot));
+    this.setPosition(Math.round(this.sx.value), Math.round(this.sy.value + swayY));
+    this.setRotation(rot);
 
-    const lift = h.liftPx * hover + flipLift + cardFeel.fold.floatPx * fold;
+    const lift = h.liftPx * hover + flipLift + dealArcLift + cardFeel.fold.floatPx * fold;
     const scaleX = flipScale * grow * pop * Math.cos(ax);
     const scaleY = squashY * grow * pop * Math.cos(ay) * (1 - (1 - h.squashY) * Math.abs(this.pointer.y) * hover);
     this.inner.setPosition(0, lift);
     this.inner.setScale(scaleX, scaleY);
 
-    const shadowGrow = h.shadowPx * hover - flipLift;
+    const shadowGrow = h.shadowPx * hover - flipLift - dealArcLift * 0.6;
     this.shadow.setPosition(
       cardFeel.shadow.x + shadowGrow - this.pointer.x * 2 * hover,
       cardFeel.shadow.y + shadowGrow - this.pointer.y * 2 * hover,

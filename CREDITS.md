@@ -47,7 +47,7 @@ External programs these scripts can call if you have them installed. They are no
 | Item | Source | License | AI-generated | Prompt |
 |---|---|---|---|---|
 | `assets/artie.json` | Railbird v2 hybrid pixel-art bust (artie), 31-color railbird.hex locked and animated (breathing bob, 2-frame blink, pose bounce) by packages/tools/art/pack_v2_hybrid.py | LicenseRef-Railbird-ARR | yes | — |
-| `assets/artie.png` | Railbird v3.5 animated bust (artie): hybrid pixel portrait + Colab SVD-XT fluid idle motion and blink, 31-color railbird.hex locked | LicenseRef-Railbird-ARR | yes | — |
+| `assets/artie.png` | Railbird v4 prestige bust (artie): Gemini 4-pose master + face-locked SVD-XT fluid idle, 31-color railbird.hex | LicenseRef-Railbird-ARR | yes | — |
 | `assets/audio/foley/sfx_card_slide_1.ogg` | Generated on Google Colab via AudioLDM (multi-variation foley clip, normalized OGG) | LicenseRef-Railbird-ARR | yes | — |
 | `assets/audio/foley/sfx_card_slide_2.ogg` | Generated on Google Colab via AudioLDM (multi-variation foley clip, normalized OGG) | LicenseRef-Railbird-ARR | yes | — |
 | `assets/audio/foley/sfx_card_slide_3.ogg` | Generated on Google Colab via AudioLDM (multi-variation foley clip, normalized OGG) | LicenseRef-Railbird-ARR | yes | — |
@@ -59,8 +59,10 @@ External programs these scripts can call if you have them installed. They are no
 | `assets/audio/foley/sfx_chip_clack_3.ogg` | Generated on Google Colab via AudioLDM (multi-variation foley clip, normalized OGG) | LicenseRef-Railbird-ARR | yes | — |
 | `assets/audio/foley/sfx_riffle_shuffle.ogg` | Generated on Google Colab via AudioLDM (multi-variation foley clip, normalized OGG) | LicenseRef-Railbird-ARR | yes | — |
 | `assets/audio/music_atlantic_city.ogg` | Generated on Google Colab via MusicGen-medium (seamless crossfaded OGG loop) | LicenseRef-Railbird-ARR | yes | — |
+| `assets/audio/music_high_limit.ogg` | Generated on Google Colab via MusicGen (seamless crossfaded adaptive soundtrack stem, -14 LUFS) | LicenseRef-Railbird-ARR | yes | — |
 | `assets/audio/music_lounge.ogg` | Generated on Google Colab via MusicGen-medium (seamless crossfaded OGG loop) | LicenseRef-Railbird-ARR | yes | — |
 | `assets/audio/music_lounge_hot.ogg` | Generated on Google Colab via MusicGen-medium (hot-streak synchronized bass/brush layer) | LicenseRef-Railbird-ARR | yes | — |
+| `assets/audio/music_mid_heat.ogg` | Generated on Google Colab via MusicGen (seamless crossfaded adaptive soundtrack stem, -14 LUFS) | LicenseRef-Railbird-ARR | yes | — |
 | `assets/audio/music_monaco.ogg` | Generated on Google Colab via MusicGen-medium (seamless crossfaded OGG loop) | LicenseRef-Railbird-ARR | yes | — |
 | `assets/audio/music_tunica.ogg` | Generated on Google Colab via MusicGen-medium (seamless crossfaded OGG loop) | LicenseRef-Railbird-ARR | yes | — |
 | `assets/audio/music_vegas.ogg` | Generated on Google Colab via MusicGen-medium (seamless crossfaded OGG loop) | LicenseRef-Railbird-ARR | yes | — |
@@ -89,13 +91,13 @@ External programs these scripts can call if you have them installed. They are no
 | `assets/dealer_alt.json` | Gemini (Nano Banana Pro) character sheet; cropped, fitted and palette-locked by art:ingest (crop: rail); hand edit pending | LicenseRef-Railbird-ARR | yes | `art/raw/dealer_alt/prompt.txt` |
 | `assets/dealer_alt.png` | Gemini (Nano Banana Pro) character sheet; cropped, fitted and palette-locked by art:ingest (crop: rail); hand edit pending | LicenseRef-Railbird-ARR | yes | `art/raw/dealer_alt/prompt.txt` |
 | `assets/dolly.json` | Gemini (Nano Banana Pro) character sheet; cropped, fitted and palette-locked by art:ingest (crop: rail); master art/src/dolly.aseprite built by packages/tools/art/aseprite/dolly-master.lua (frame-4 mouth fix, scripted blink and breathing in-betweens) | LicenseRef-Railbird-ARR | yes | `art/raw/dolly/prompt.txt` |
-| `assets/dolly.png` | Gemini (Nano Banana Pro) character sheet; cropped, fitted and palette-locked by art:ingest (crop: rail); master art/src/dolly.aseprite built by packages/tools/art/aseprite/dolly-master.lua (frame-4 mouth fix, scripted blink and breathing in-betweens) | LicenseRef-Railbird-ARR | yes | `art/raw/dolly/prompt.txt` |
+| `assets/dolly.png` | Railbird v4 prestige bust (dolly): Gemini 4-pose master + face-locked SVD-XT fluid idle, 31-color railbird.hex | LicenseRef-Railbird-ARR | yes | `art/raw/dolly/prompt.txt` |
 | `assets/frank.json` | Railbird v2 hybrid pixel-art bust (frank), 31-color railbird.hex locked and animated (breathing bob, 2-frame blink, pose bounce) by packages/tools/art/pack_v2_hybrid.py | LicenseRef-Railbird-ARR | yes | — |
-| `assets/frank.png` | Railbird v2 hybrid pixel-art bust (frank), 31-color railbird.hex locked and animated (breathing bob, 2-frame blink, pose bounce) by packages/tools/art/pack_v2_hybrid.py | LicenseRef-Railbird-ARR | yes | — |
+| `assets/frank.png` | Railbird v4 prestige bust (frank): hybrid pixel portrait + face-locked SVD-XT fluid idle, 31-color railbird.hex | LicenseRef-Railbird-ARR | yes | — |
 | `assets/lou.json` | Railbird v2 hybrid pixel-art bust (lou), 31-color railbird.hex locked and animated (breathing bob, 2-frame blink, pose bounce) by packages/tools/art/pack_v2_hybrid.py | LicenseRef-Railbird-ARR | yes | — |
-| `assets/lou.png` | Railbird v2 hybrid pixel-art bust (lou), 31-color railbird.hex locked and animated (breathing bob, 2-frame blink, pose bounce) by packages/tools/art/pack_v2_hybrid.py | LicenseRef-Railbird-ARR | yes | — |
+| `assets/lou.png` | Railbird v4 prestige bust (lou): hybrid pixel portrait + face-locked SVD-XT fluid idle, 31-color railbird.hex | LicenseRef-Railbird-ARR | yes | — |
 | `assets/maya.json` | Railbird v2 hybrid pixel-art bust (maya), 31-color railbird.hex locked and animated (breathing bob, 2-frame blink, pose bounce) by packages/tools/art/pack_v2_hybrid.py | LicenseRef-Railbird-ARR | yes | — |
-| `assets/maya.png` | Railbird v2 hybrid pixel-art bust (maya), 31-color railbird.hex locked and animated (breathing bob, 2-frame blink, pose bounce) by packages/tools/art/pack_v2_hybrid.py | LicenseRef-Railbird-ARR | yes | — |
+| `assets/maya.png` | Railbird v4 prestige bust (maya): hybrid pixel portrait + face-locked SVD-XT fluid idle, 31-color railbird.hex | LicenseRef-Railbird-ARR | yes | — |
 | `assets/menus/drills_backdrop.png` | Headless Blender 4.0 Cycles late-night lounge menu backdrop (drills_backdrop.png, 31-color railbird.hex) | LicenseRef-Railbird-ARR | no | — |
 | `assets/menus/title_lounge_00.png` | Headless Blender 4.0 Cycles late-night lounge menu backdrop (title_lounge_00.png, 31-color railbird.hex) | LicenseRef-Railbird-ARR | no | — |
 | `assets/menus/title_lounge_01.png` | Headless Blender 4.0 Cycles late-night lounge menu backdrop (title_lounge_01.png, 31-color railbird.hex) | LicenseRef-Railbird-ARR | no | — |
@@ -105,17 +107,26 @@ External programs these scripts can call if you have them installed. They are no
 | `assets/menus/title_lounge_05.png` | Headless Blender 4.0 Cycles late-night lounge menu backdrop (title_lounge_05.png, 31-color railbird.hex) | LicenseRef-Railbird-ARR | no | — |
 | `assets/menus/title_marquee.png` | Headless Blender 4.0 shimmering 3D brass RAILBIRD marquee (6 frames, 31-color railbird.hex) | LicenseRef-Railbird-ARR | no | — |
 | `assets/nora.json` | Railbird v2 hybrid pixel-art bust (nora), 31-color railbird.hex locked and animated (breathing bob, 2-frame blink, pose bounce) by packages/tools/art/pack_v2_hybrid.py | LicenseRef-Railbird-ARR | yes | — |
-| `assets/nora.png` | Railbird v2 hybrid pixel-art bust (nora), 31-color railbird.hex locked and animated (breathing bob, 2-frame blink, pose bounce) by packages/tools/art/pack_v2_hybrid.py | LicenseRef-Railbird-ARR | yes | — |
+| `assets/nora.png` | Railbird v4 prestige bust (nora): hybrid pixel portrait + face-locked SVD-XT fluid idle, 31-color railbird.hex | LicenseRef-Railbird-ARR | yes | — |
+| `assets/props/banker_lamp.png` | Gemini pixel-art hanging emerald banker lamp, 31-color railbird.hex | LicenseRef-Railbird-ARR | yes | — |
 | `assets/props/card_flip_16.png` | Headless Blender 4.0 16-frame 3D perspective card-flip strip (31-color railbird.hex) | LicenseRef-Railbird-ARR | no | — |
 | `assets/props/card_flip_3d.png` | Headless Blender 4.0 3D perspective card-flip strip (8 frames, 31-color railbird.hex) | LicenseRef-Railbird-ARR | no | — |
 | `assets/props/chips_3d.json` | Atlas metadata for chips_3d.png generated by packages/tools/art/pack_v3_tracks.py | LicenseRef-Railbird-ARR | no | — |
 | `assets/props/chips_3d.png` | Headless Blender 4.0 3D spinning casino chips (4 colors x 6 frames, 31-color railbird.hex) | LicenseRef-Railbird-ARR | no | — |
 | `assets/props/chips_pile.png` | Railbird v2 hybrid pixel-art prop (chips_pile), 31-color railbird.hex locked | LicenseRef-Railbird-ARR | yes | — |
+| `assets/props/court_as_v4.png` | Gemini pixel-art ornate filigree Ace of Spades, 31-color railbird.hex | LicenseRef-Railbird-ARR | yes | — |
 | `assets/props/court_j.png` | Railbird v2 hybrid pixel-art prop (court_j), 31-color railbird.hex locked | LicenseRef-Railbird-ARR | yes | — |
+| `assets/props/court_j_v4.png` | Gemini pixel-art Royal Jack portrait, 31-color railbird.hex | LicenseRef-Railbird-ARR | yes | — |
 | `assets/props/court_k.png` | Railbird v2 hybrid pixel-art prop (court_k), 31-color railbird.hex locked | LicenseRef-Railbird-ARR | yes | — |
+| `assets/props/court_k_v4.png` | Gemini pixel-art Royal King portrait, 31-color railbird.hex | LicenseRef-Railbird-ARR | yes | — |
 | `assets/props/court_q.png` | Railbird v2 hybrid pixel-art prop (court_q), 31-color railbird.hex locked | LicenseRef-Railbird-ARR | yes | — |
+| `assets/props/court_q_v4.png` | Gemini pixel-art Royal Queen portrait, 31-color railbird.hex | LicenseRef-Railbird-ARR | yes | — |
+| `assets/props/dealer_tray.png` | Gemini pixel-art mahogany dealer chip rack tray, 31-color railbird.hex | LicenseRef-Railbird-ARR | yes | — |
+| `assets/props/fx_confetti.png` | Headless Blender 4.0 8-frame gold/magenta big-win confetti burst, 31-color railbird.hex | LicenseRef-Railbird-ARR | no | — |
 | `assets/props/fx_gold_glint.png` | Crisp 8-frame diagonal gold shimmer sweep for winning cards (31-color railbird.hex) | LicenseRef-Railbird-ARR | no | — |
 | `assets/props/fx_slam_ring.png` | Headless Blender 4.0 6-frame 4x bet golden shockwave ring (31-color railbird.hex) | LicenseRef-Railbird-ARR | no | — |
+| `assets/props/hud_chips_icon.png` | Gemini pixel-art bankroll chip stack HUD icon, 31-color railbird.hex | LicenseRef-Railbird-ARR | yes | — |
+| `assets/props/hud_streak_flame.png` | Gemini 6-frame animated pixel streak flame HUD icon, 31-color railbird.hex | LicenseRef-Railbird-ARR | yes | — |
 | `assets/props/icon_hot_trips.png` | Railbird v2 hybrid pixel-art prop (icon_hot_trips), 31-color railbird.hex locked | LicenseRef-Railbird-ARR | yes | — |
 | `assets/props/icon_insurance.png` | Railbird v2 hybrid pixel-art prop (icon_insurance), 31-color railbird.hex locked | LicenseRef-Railbird-ARR | yes | — |
 | `assets/props/icon_peek.png` | Railbird v2 hybrid pixel-art prop (icon_peek), 31-color railbird.hex locked | LicenseRef-Railbird-ARR | yes | — |
@@ -133,9 +144,9 @@ External programs these scripts can call if you have them installed. They are no
 | `assets/tables/table_portrait_vegas.png` | Headless Blender 4.0 Cycles ring-free 3D-to-pixel table (table_portrait_vegas.png, 31-color railbird.hex) | LicenseRef-Railbird-ARR | no | — |
 | `assets/tables/table_vegas.png` | Headless Blender 4.0 Cycles ring-free 3D-to-pixel table (table_vegas.png, 31-color railbird.hex) | LicenseRef-Railbird-ARR | no | — |
 | `assets/tommy.json` | Railbird v2 hybrid pixel-art bust (tommy), 31-color railbird.hex locked and animated (breathing bob, 2-frame blink, pose bounce) by packages/tools/art/pack_v2_hybrid.py | LicenseRef-Railbird-ARR | yes | — |
-| `assets/tommy.png` | Railbird v2 hybrid pixel-art bust (tommy), 31-color railbird.hex locked and animated (breathing bob, 2-frame blink, pose bounce) by packages/tools/art/pack_v2_hybrid.py | LicenseRef-Railbird-ARR | yes | — |
+| `assets/tommy.png` | Railbird v4 prestige bust (tommy): hybrid pixel portrait + face-locked SVD-XT fluid idle, 31-color railbird.hex | LicenseRef-Railbird-ARR | yes | — |
 | `assets/trixie.json` | Railbird v2 hybrid pixel-art bust (trixie), 31-color railbird.hex locked and animated (breathing bob, 2-frame blink, pose bounce) by packages/tools/art/pack_v2_hybrid.py | LicenseRef-Railbird-ARR | yes | — |
-| `assets/trixie.png` | Railbird v2 hybrid pixel-art bust (trixie), 31-color railbird.hex locked and animated (breathing bob, 2-frame blink, pose bounce) by packages/tools/art/pack_v2_hybrid.py | LicenseRef-Railbird-ARR | yes | — |
+| `assets/trixie.png` | Railbird v4 prestige bust (trixie): hybrid pixel portrait + face-locked SVD-XT fluid idle, 31-color railbird.hex | LicenseRef-Railbird-ARR | yes | — |
 | `icons/apple-touch-icon.png` | Drawn in code by packages/game/scripts/placeholder-icon.mjs (placeholder until G16) | LicenseRef-Railbird-ARR | no | — |
 | `icons/icon-192.png` | Drawn in code by packages/game/scripts/placeholder-icon.mjs (placeholder until G16) | LicenseRef-Railbird-ARR | no | — |
 | `icons/icon-512.png` | Drawn in code by packages/game/scripts/placeholder-icon.mjs (placeholder until G16) | LicenseRef-Railbird-ARR | no | — |

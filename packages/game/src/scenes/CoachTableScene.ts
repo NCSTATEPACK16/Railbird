@@ -134,6 +134,8 @@ export class CoachTableScene extends Phaser.Scene {
   protected hud!: {
     title: PixelText;
     bar: Phaser.GameObjects.Image;
+    flame?: Phaser.GameObjects.Sprite;
+    chipIcon?: Phaser.GameObjects.Image;
     streak: PixelText;
     chips: PixelText;
     hand: PixelText;
@@ -270,6 +272,14 @@ export class CoachTableScene extends Phaser.Scene {
   preload(): void {
     for (const who of this.spriteBusts()) loadBust(this, who);
     if (!this.textures.exists('prop-shoe')) this.load.image('prop-shoe', 'assets/props/shoe.png');
+    if (!this.textures.exists('prop-dealer-tray')) this.load.image('prop-dealer-tray', 'assets/props/dealer_tray.png');
+    if (!this.textures.exists('hud-chips-icon')) this.load.image('hud-chips-icon', 'assets/props/hud_chips_icon.png');
+    if (!this.textures.exists('hud-streak-flame')) {
+      this.load.spritesheet('hud-streak-flame', 'assets/props/hud_streak_flame.png', { frameWidth: 24, frameHeight: 24 });
+    }
+    if (!this.textures.exists('fx-confetti')) {
+      this.load.spritesheet('fx-confetti', 'assets/props/fx_confetti.png', { frameWidth: 128, frameHeight: 96 });
+    }
     if (!this.textures.exists('fx-slam-ring')) {
       this.load.spritesheet('fx-slam-ring', 'assets/props/fx_slam_ring.png', { frameWidth: 64, frameHeight: 64 });
     }
@@ -336,6 +346,23 @@ export class CoachTableScene extends Phaser.Scene {
       });
     }
 
+    if (this.textures.exists('hud-streak-flame') && !this.anims.exists('hud-streak-flame-burn')) {
+      this.anims.create({
+        key: 'hud-streak-flame-burn',
+        frames: this.anims.generateFrameNumbers('hud-streak-flame', { start: 0, end: 5 }),
+        frameRate: 10,
+        repeat: -1,
+      });
+    }
+    if (this.textures.exists('fx-confetti') && !this.anims.exists('fx-confetti-play')) {
+      this.anims.create({
+        key: 'fx-confetti-play',
+        frames: this.anims.generateFrameNumbers('fx-confetti', { start: 0, end: 7 }),
+        frameRate: 14,
+        repeat: 0,
+      });
+    }
+
     const bgKey = `table-backdrop-${this.tableBackdrop()}`;
     if (this.textures.exists(bgKey)) {
       this.add.image(0, 0, bgKey).setOrigin(0, 0);
@@ -358,6 +385,9 @@ export class CoachTableScene extends Phaser.Scene {
     this.dealerPose = 'idle';
     this.dealer = addBust(this, dolly.x, dolly.y, 'dolly', 'idle', this.animateBusts);
     this.addNameTag('DOLLY', dolly, PALETTE.accent);
+    if (this.scene.key !== 'RegularsPit' && this.textures.exists('prop-dealer-tray')) {
+      this.add.image(dolly.x - 44, dolly.y + 66, 'prop-dealer-tray').setOrigin(0.5, 0.5);
+    }
     const artie = bustRect(SPOTS.anchors.artieBust, SPOTS);
     this.artie = addBust(this, artie.x, artie.y, 'artie', 'idle', this.animateBusts);
     this.addNameTag('ARTIE', artie, PALETTE.gold);
@@ -437,6 +467,13 @@ export class CoachTableScene extends Phaser.Scene {
       hand: new PixelText(this, 0, 0, 'coach-hud-hand', 16),
       mode: new PixelText(this, 0, 0, 'coach-hud-mode', 14),
     };
+    if (this.textures.exists('hud-streak-flame')) {
+      this.hud.flame = this.add.sprite(0, 0, 'hud-streak-flame', 0).setOrigin(0, 0.5).setVisible(false);
+      if (this.animateBusts && this.anims.exists('hud-streak-flame-burn')) this.hud.flame.play('hud-streak-flame-burn');
+    }
+    if (this.textures.exists('hud-chips-icon')) {
+      this.hud.chipIcon = this.add.image(0, 0, 'hud-chips-icon').setOrigin(1, 0.5);
+    }
     this.hud.title.setText('RIGHT-CALL STREAK');
     this.hud.mode.setText(this.modeTitle());
   }
@@ -494,9 +531,14 @@ export class CoachTableScene extends Phaser.Scene {
     const a = hudAnchors(safeRect(this.view(), insets), SPOTS);
     this.hud.title.setPosition(a.left - 2, a.top - 2);
     this.hud.bar.setPosition(a.left, a.top + 11);
+    if (this.hud.flame) this.hud.flame.setPosition(a.left + 122, a.top + 15);
     this.hud.streak.setPosition(a.left - 2, a.top + 24);
     const right = (t: PixelText, text: string, y: number) => t.setPosition(a.right + 2 - (textWidth(text) + 4), y);
-    right(this.hud.chips, this.chipsText(), a.top - 2);
+    const chipsStr = this.chipsText();
+    right(this.hud.chips, chipsStr, a.top - 2);
+    if (this.hud.chipIcon) {
+      this.hud.chipIcon.setPosition(a.right - textWidth(chipsStr) - 6, a.top + 6);
+    }
     right(this.hud.hand, this.handText(), a.top + 9);
     right(this.hud.mode, this.modeTitle(), a.top + 20);
     this.drawTourBox();
@@ -514,6 +556,7 @@ export class CoachTableScene extends Phaser.Scene {
     const s = this.session;
     const lit = Math.min(HEAT_SEGMENTS, s.streak);
     this.hud.bar.setTexture(addPixelTexture(this, `heat-${lit}`, drawHeatBar(lit)));
+    if (this.hud.flame) this.hud.flame.setVisible(s.streak >= 3 && this.hud.bar.visible);
     this.hud.streak.setText(`STREAK ${s.streak}  BEST ${s.best}`);
     this.hud.chips.setText(this.chipsText());
     this.hud.hand.setText(this.handText());
@@ -757,8 +800,16 @@ export class CoachTableScene extends Phaser.Scene {
   /** Every table: the result sting and the session log. The Coach Table also saves chips and the best streak. */
   protected afterSettle(st: Settlement): void {
     emitSfx({ type: 'result', outcome: st.outcome, category: st.playerCategory, net: st.net });
-    if (st.outcome === 'win') emitVoice(st.playerCategory >= 5 ? 'dolly_luck' : 'dolly_nice');
-    else if (st.outcome === 'lose') emitVoice('dolly_house');
+    if (st.outcome === 'win') {
+      emitVoice(st.playerCategory >= 5 ? 'dolly_luck' : 'dolly_nice');
+      if (st.playerCategory >= 5 && this.textures.exists('fx-confetti') && this.anims.exists('fx-confetti-play')) {
+        const conf = this.add.sprite(480, 190, 'fx-confetti', 0).setDepth(6);
+        conf.play('fx-confetti-play');
+        conf.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => conf.destroy());
+      }
+    } else if (st.outcome === 'lose') {
+      emitVoice('dolly_house');
+    }
     this.log = logHand(this.log, st.net);
     if (!this.keepsProgress()) return;
     const store = appStore(this);

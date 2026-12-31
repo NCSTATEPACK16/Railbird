@@ -19,7 +19,7 @@
         "w": 96,
         "h": 96
       },
-      "duration": 1100
+      "duration": 540
     },
     "1": {
       "frame": {
@@ -40,7 +40,7 @@
         "w": 96,
         "h": 96
       },
-      "duration": 750
+      "duration": 190
     },
     "2": {
       "frame": {
@@ -61,7 +61,7 @@
         "w": 96,
         "h": 96
       },
-      "duration": 900
+      "duration": 190
     },
     "3": {
       "frame": {
@@ -82,7 +82,7 @@
         "w": 96,
         "h": 96
       },
-      "duration": 700
+      "duration": 220
     },
     "4": {
       "frame": {
@@ -103,7 +103,7 @@
         "w": 96,
         "h": 96
       },
-      "duration": 65
+      "duration": 190
     },
     "5": {
       "frame": {
@@ -124,7 +124,7 @@
         "w": 96,
         "h": 96
       },
-      "duration": 120
+      "duration": 190
     },
     "6": {
       "frame": {
@@ -254,8 +254,8 @@
     }
   },
   "meta": {
-    "app": "railbird-v2-packer",
-    "version": "2.0",
+    "app": "railbird-v5-packer",
+    "version": "4.0",
     "image": "trixie.png",
     "format": "RGBA8888",
     "size": {

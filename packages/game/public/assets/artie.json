@@ -19,7 +19,7 @@
         "w": 96,
         "h": 96
       },
-      "duration": 550
+      "duration": 520
     },
     "1": {
       "frame": {
@@ -40,7 +40,7 @@
         "w": 96,
         "h": 96
       },
-      "duration": 190
+      "duration": 180
     },
     "2": {
       "frame": {
@@ -61,7 +61,7 @@
         "w": 96,
         "h": 96
       },
-      "duration": 190
+      "duration": 180
     },
     "3": {
       "frame": {
@@ -82,7 +82,7 @@
         "w": 96,
         "h": 96
       },
-      "duration": 240
+      "duration": 220
     },
     "4": {
       "frame": {
@@ -103,7 +103,7 @@
         "w": 96,
         "h": 96
       },
-      "duration": 190
+      "duration": 180
     },
     "5": {
       "frame": {
@@ -124,7 +124,7 @@
         "w": 96,
         "h": 96
       },
-      "duration": 190
+      "duration": 180
     },
     "6": {
       "frame": {
@@ -145,7 +145,7 @@
         "w": 96,
         "h": 96
       },
-      "duration": 65
+      "duration": 220
     },
     "7": {
       "frame": {
@@ -166,7 +166,7 @@
         "w": 96,
         "h": 96
       },
-      "duration": 120
+      "duration": 220
     },
     "8": {
       "frame": {
@@ -251,83 +251,41 @@
         "h": 96
       },
       "duration": 220
-    },
-    "12": {
-      "frame": {
-        "x": 1,
-        "y": 195,
-        "w": 96,
-        "h": 96
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 96,
-        "h": 96
-      },
-      "sourceSize": {
-        "w": 96,
-        "h": 96
-      },
-      "duration": 220
-    },
-    "13": {
-      "frame": {
-        "x": 98,
-        "y": 195,
-        "w": 96,
-        "h": 96
-      },
-      "rotated": false,
-      "trimmed": false,
-      "spriteSourceSize": {
-        "x": 0,
-        "y": 0,
-        "w": 96,
-        "h": 96
-      },
-      "sourceSize": {
-        "w": 96,
-        "h": 96
-      },
-      "duration": 220
     }
   },
   "meta": {
-    "app": "railbird-v4-packer",
-    "version": "3.5",
+    "app": "railbird-v5-packer",
+    "version": "4.0",
     "image": "artie.png",
     "format": "RGBA8888",
     "size": {
       "w": 583,
-      "h": 292
+      "h": 195
     },
     "scale": "1",
     "frameTags": [
       {
         "name": "idle",
         "from": 0,
-        "to": 7,
+        "to": 5,
         "direction": "forward"
       },
       {
         "name": "advise",
+        "from": 6,
+        "to": 7,
+        "direction": "forward"
+      },
+      {
+        "name": "nod",
         "from": 8,
         "to": 9,
         "direction": "forward"
       },
       {
-        "name": "nod",
+        "name": "wince",
         "from": 10,
         "to": 11,
-        "direction": "forward"
-      },
-      {
-        "name": "wince",
-        "from": 12,
-        "to": 13,
         "direction": "forward"
       }
     ]

@@ -62,10 +62,10 @@ describe('placeholders', () => {
     expect(same(drawBust('artie'), drawBust('nora'))).toBe(false);
   });
 
-  it('the bubble is cream with a tail on the right', () => {
+  it('the bubble is dark velvet with a brass rim and a tail on the right', () => {
     const b = drawBubble(['HELLO', 'THERE']);
     expect(b.w).toBe(BUBBLE_W + 6);
-    expect(hex(getPixel(b, 3, 3))).toBe(PALETTE.cream);
+    expect(hex(getPixel(b, 3, 3))).toBe(PALETTE.panel);
     expect(getPixel(b, BUBBLE_W + 1, b.h - 12)[3]).toBe(255);
     expect(getPixel(b, BUBBLE_W + 3, 0)[3]).toBe(0);
   });

@@ -183,21 +183,27 @@ export function drawNameTag(name: string, fill: Colour = PALETTE.cream): PixelIm
 
 export const BUBBLE_TAIL = 6;
 
-/** Cream bubble with ink text and a tail on the right pointing at Artie. Width BUBBLE_W + tail. */
+/** Modern dark-velvet speech bubble with brass filigree border, corner accents, and crisp cream text. */
 export function drawBubble(lines: readonly string[]): PixelImage {
   const w = BUBBLE_W;
   const h = lines.length * LINE_H + 9;
   const img = createImage(w + BUBBLE_TAIL, h);
   fillRect(img, 1, 0, w - 2, h, PALETTE.ink);
   fillRect(img, 0, 1, w, h - 2, PALETTE.ink);
-  fillRect(img, 1, 1, w - 2, h - 2, PALETTE.cream);
-  fillRect(img, 1, h - 2, w - 2, 1, PALETTE.creamShade);
+  fillRect(img, 1, 1, w - 2, h - 2, PALETTE.gold);
+  fillRect(img, 2, 2, w - 4, h - 4, PALETTE.panel);
+  fillRect(img, 2, h - 3, w - 4, 1, PALETTE.ink);
+  // Subtle brass corner flourishes
+  for (const [cx, cy] of [[2, 2], [w - 3, 2], [2, h - 3], [w - 3, h - 3]] as const) {
+    setPixel(img, cx, cy, PALETTE.goldPale);
+  }
   const ty = Math.max(5, h - 12);
   for (let i = 0; i < BUBBLE_TAIL; i++) {
     fillRect(img, w - 1 + i, ty - 3 + i, 1, Math.max(1, 8 - 2 * i), PALETTE.ink);
-    if (i < BUBBLE_TAIL - 1) fillRect(img, w - 1 + i, ty - 2 + i, 1, Math.max(0, 6 - 2 * i), PALETTE.cream);
+    if (i < BUBBLE_TAIL - 1) fillRect(img, w - 2 + i, ty - 2 + i, 1, Math.max(0, 6 - 2 * i), PALETTE.gold);
+    if (i < BUBBLE_TAIL - 2) fillRect(img, w - 2 + i, ty - 1 + i, 1, Math.max(0, 4 - 2 * i), PALETTE.panel);
   }
-  lines.forEach((line, i) => drawText(img, line, BUBBLE_PAD_X, 5 + i * LINE_H, PALETTE.ink));
+  lines.forEach((line, i) => drawText(img, line, BUBBLE_PAD_X, 5 + i * LINE_H, PALETTE.cream));
   return img;
 }
 

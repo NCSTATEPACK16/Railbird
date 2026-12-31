@@ -3,6 +3,7 @@
 // clipped corners, a faint inner line 3 px in, a 2× 5×7 rank + 9×9 pip index; the winning outline
 // (magenta inside the ink, warm gold outside it) and the folded state (darker and cooler) come from it too.
 import { isCard, rankOf, suitOf, type Card } from '@railbird/core/src/cards';
+import { COURT_H, COURT_W, courtPixel, type CourtKey } from './courtSprites';
 import { drawText, PIP15, PIP9, textWidth } from './glyphs';
 import { foldColour } from '../art/palette';
 import { blit, blitMask, createImage, fillRect, getPixel, hex, PALETTE, setPixel, type PixelImage } from './pixels';
@@ -15,6 +16,15 @@ export const RANK_LABELS = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', '
 
 const ACE = 12;
 const FIRST_FACE = 9; // J
+
+function blitCourt(img: PixelImage, key: CourtKey, x0: number, y0: number): void {
+  for (let y = 0; y < COURT_H; y++) {
+    for (let x = 0; x < COURT_W; x++) {
+      const c = courtPixel(key, x, y);
+      if (c) setPixel(img, x0 + x, y0 + y, c);
+    }
+  }
+}
 
 function outline(img: PixelImage, fill: string): void {
   const { ink } = PALETTE;
@@ -79,17 +89,19 @@ export function drawFace(card: Card): PixelImage {
   blit(img, index, 4, 4);
   blit(img, index, CARD_W - 4 - index.w, CARD_H - 4 - index.h, true);
 
-  if (rank === ACE) {
+  if (rank === ACE && suit === 0) {
+    // Ornate gold-and-ink filigree Ace of Spades
+    blitCourt(img, 'AS', Math.floor((CARD_W - COURT_W) / 2), Math.floor((CARD_H - COURT_H) / 2));
+  } else if (rank === ACE) {
     blitMask(img, PIP9[suit]!, 12, 22, colour, 3);
   } else if (rank >= FIRST_FACE) {
-    // Court placeholder. The PLAN's 36×44 portrait won't fit beside a 2× index; see the S4 spec.
-    const fx = 14, fy = 16, fw = 24, fh = 40;
+    // Illustrated royal court portrait framed in gold & suit colour
+    const fx = 13, fy = 18, fw = 26, fh = 36;
     fillRect(img, fx, fy, fw, fh, colour);
     fillRect(img, fx + 1, fy + 1, fw - 2, fh - 2, PALETTE.goldPale);
-    for (let y = fy + 2; y < fy + fh - 1; y += 2) fillRect(img, fx + 1, y, fw - 2, 1, PALETTE.gold);
-    const label = RANK_LABELS[rank]!;
-    drawText(img, label, fx + Math.floor((fw - textWidth(label, 3)) / 2), fy + 4, colour, 3);
-    blitMask(img, PIP9[suit]!, fx + Math.floor((fw - 9) / 2), fy + 28, colour);
+    fillRect(img, fx + 2, fy + 2, fw - 4, fh - 4, PALETTE.cream);
+    const key = RANK_LABELS[rank] as CourtKey;
+    blitCourt(img, key, fx + 1, fy + 3);
   } else {
     blitMask(img, PIP15[suit]!, 18, 28, colour);
   }

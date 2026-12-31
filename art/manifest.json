@@ -8,7 +8,7 @@
       "kind": "data"
     },
     "packages/game/public/assets/artie.png": {
-      "source": "Railbird v3.5 animated bust (artie): hybrid pixel portrait + Colab SVD-XT fluid idle motion and blink, 31-color railbird.hex locked",
+      "source": "Railbird v4 prestige bust (artie): Gemini 4-pose master + face-locked SVD-XT fluid idle, 31-color railbird.hex",
       "license": "LicenseRef-Railbird-ARR",
       "ai_generated": true,
       "kind": "image",
@@ -16,7 +16,7 @@
         "w": 96,
         "h": 96
       },
-      "frames": 14,
+      "frames": 12,
       "crop": "rail"
     },
     "packages/game/public/assets/audio/foley/sfx_card_slide_1.ogg": {
@@ -85,6 +85,12 @@
       "ai_generated": true,
       "kind": "audio"
     },
+    "packages/game/public/assets/audio/music_high_limit.ogg": {
+      "source": "Generated on Google Colab via MusicGen (seamless crossfaded adaptive soundtrack stem, -14 LUFS)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "audio"
+    },
     "packages/game/public/assets/audio/music_lounge.ogg": {
       "source": "Generated on Google Colab via MusicGen-medium (seamless crossfaded OGG loop)",
       "license": "LicenseRef-Railbird-ARR",
@@ -93,6 +99,12 @@
     },
     "packages/game/public/assets/audio/music_lounge_hot.ogg": {
       "source": "Generated on Google Colab via MusicGen-medium (hot-streak synchronized bass/brush layer)",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "audio"
+    },
+    "packages/game/public/assets/audio/music_mid_heat.ogg": {
+      "source": "Generated on Google Colab via MusicGen (seamless crossfaded adaptive soundtrack stem, -14 LUFS)",
       "license": "LicenseRef-Railbird-ARR",
       "ai_generated": true,
       "kind": "audio"
@@ -275,7 +287,7 @@
       "kind": "data"
     },
     "packages/game/public/assets/dolly.png": {
-      "source": "Gemini (Nano Banana Pro) character sheet; cropped, fitted and palette-locked by art:ingest (crop: rail); master art/src/dolly.aseprite built by packages/tools/art/aseprite/dolly-master.lua (frame-4 mouth fix, scripted blink and breathing in-betweens)",
+      "source": "Railbird v4 prestige bust (dolly): Gemini 4-pose master + face-locked SVD-XT fluid idle, 31-color railbird.hex",
       "license": "LicenseRef-Railbird-ARR",
       "ai_generated": true,
       "prompt": "art/raw/dolly/prompt.txt",
@@ -284,7 +296,7 @@
         "w": 96,
         "h": 96
       },
-      "frames": 11,
+      "frames": 13,
       "crop": "rail"
     },
     "packages/game/public/assets/frank.json": {
@@ -294,7 +306,7 @@
       "kind": "data"
     },
     "packages/game/public/assets/frank.png": {
-      "source": "Railbird v2 hybrid pixel-art bust (frank), 31-color railbird.hex locked and animated (breathing bob, 2-frame blink, pose bounce) by packages/tools/art/pack_v2_hybrid.py",
+      "source": "Railbird v4 prestige bust (frank): hybrid pixel portrait + face-locked SVD-XT fluid idle, 31-color railbird.hex",
       "license": "LicenseRef-Railbird-ARR",
       "ai_generated": true,
       "kind": "image",
@@ -312,7 +324,7 @@
       "kind": "data"
     },
     "packages/game/public/assets/lou.png": {
-      "source": "Railbird v2 hybrid pixel-art bust (lou), 31-color railbird.hex locked and animated (breathing bob, 2-frame blink, pose bounce) by packages/tools/art/pack_v2_hybrid.py",
+      "source": "Railbird v4 prestige bust (lou): hybrid pixel portrait + face-locked SVD-XT fluid idle, 31-color railbird.hex",
       "license": "LicenseRef-Railbird-ARR",
       "ai_generated": true,
       "kind": "image",
@@ -330,7 +342,7 @@
       "kind": "data"
     },
     "packages/game/public/assets/maya.png": {
-      "source": "Railbird v2 hybrid pixel-art bust (maya), 31-color railbird.hex locked and animated (breathing bob, 2-frame blink, pose bounce) by packages/tools/art/pack_v2_hybrid.py",
+      "source": "Railbird v4 prestige bust (maya): hybrid pixel portrait + face-locked SVD-XT fluid idle, 31-color railbird.hex",
       "license": "LicenseRef-Railbird-ARR",
       "ai_generated": true,
       "kind": "image",
@@ -436,7 +448,7 @@
       "kind": "data"
     },
     "packages/game/public/assets/nora.png": {
-      "source": "Railbird v2 hybrid pixel-art bust (nora), 31-color railbird.hex locked and animated (breathing bob, 2-frame blink, pose bounce) by packages/tools/art/pack_v2_hybrid.py",
+      "source": "Railbird v4 prestige bust (nora): hybrid pixel portrait + face-locked SVD-XT fluid idle, 31-color railbird.hex",
       "license": "LicenseRef-Railbird-ARR",
       "ai_generated": true,
       "kind": "image",
@@ -446,6 +458,17 @@
       },
       "frames": 12,
       "crop": "rail"
+    },
+    "packages/game/public/assets/props/banker_lamp.png": {
+      "source": "Gemini pixel-art hanging emerald banker lamp, 31-color railbird.hex",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "image",
+      "native": {
+        "w": 68,
+        "h": 48
+      },
+      "frames": 1
     },
     "packages/game/public/assets/props/card_flip_16.png": {
       "source": "Headless Blender 4.0 16-frame 3D perspective card-flip strip (31-color railbird.hex)",
@@ -497,6 +520,17 @@
       },
       "frames": 1
     },
+    "packages/game/public/assets/props/court_as_v4.png": {
+      "source": "Gemini pixel-art ornate filigree Ace of Spades, 31-color railbird.hex",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "image",
+      "native": {
+        "w": 32,
+        "h": 38
+      },
+      "frames": 1
+    },
     "packages/game/public/assets/props/court_j.png": {
       "source": "Railbird v2 hybrid pixel-art prop (court_j), 31-color railbird.hex locked",
       "license": "LicenseRef-Railbird-ARR",
@@ -505,6 +539,17 @@
       "native": {
         "w": 36,
         "h": 48
+      },
+      "frames": 1
+    },
+    "packages/game/public/assets/props/court_j_v4.png": {
+      "source": "Gemini pixel-art Royal Jack portrait, 31-color railbird.hex",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "image",
+      "native": {
+        "w": 32,
+        "h": 38
       },
       "frames": 1
     },
@@ -519,6 +564,17 @@
       },
       "frames": 1
     },
+    "packages/game/public/assets/props/court_k_v4.png": {
+      "source": "Gemini pixel-art Royal King portrait, 31-color railbird.hex",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "image",
+      "native": {
+        "w": 32,
+        "h": 38
+      },
+      "frames": 1
+    },
     "packages/game/public/assets/props/court_q.png": {
       "source": "Railbird v2 hybrid pixel-art prop (court_q), 31-color railbird.hex locked",
       "license": "LicenseRef-Railbird-ARR",
@@ -529,6 +585,39 @@
         "h": 48
       },
       "frames": 1
+    },
+    "packages/game/public/assets/props/court_q_v4.png": {
+      "source": "Gemini pixel-art Royal Queen portrait, 31-color railbird.hex",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "image",
+      "native": {
+        "w": 32,
+        "h": 38
+      },
+      "frames": 1
+    },
+    "packages/game/public/assets/props/dealer_tray.png": {
+      "source": "Gemini pixel-art mahogany dealer chip rack tray, 31-color railbird.hex",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "image",
+      "native": {
+        "w": 84,
+        "h": 48
+      },
+      "frames": 1
+    },
+    "packages/game/public/assets/props/fx_confetti.png": {
+      "source": "Headless Blender 4.0 8-frame gold/magenta big-win confetti burst, 31-color railbird.hex",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": false,
+      "kind": "image",
+      "native": {
+        "w": 128,
+        "h": 96
+      },
+      "frames": 8
     },
     "packages/game/public/assets/props/fx_gold_glint.png": {
       "source": "Crisp 8-frame diagonal gold shimmer sweep for winning cards (31-color railbird.hex)",
@@ -549,6 +638,28 @@
       "native": {
         "w": 64,
         "h": 64
+      },
+      "frames": 6
+    },
+    "packages/game/public/assets/props/hud_chips_icon.png": {
+      "source": "Gemini pixel-art bankroll chip stack HUD icon, 31-color railbird.hex",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "image",
+      "native": {
+        "w": 24,
+        "h": 24
+      },
+      "frames": 1
+    },
+    "packages/game/public/assets/props/hud_streak_flame.png": {
+      "source": "Gemini 6-frame animated pixel streak flame HUD icon, 31-color railbird.hex",
+      "license": "LicenseRef-Railbird-ARR",
+      "ai_generated": true,
+      "kind": "image",
+      "native": {
+        "w": 24,
+        "h": 24
       },
       "frames": 6
     },
@@ -735,7 +846,7 @@
       "kind": "data"
     },
     "packages/game/public/assets/tommy.png": {
-      "source": "Railbird v2 hybrid pixel-art bust (tommy), 31-color railbird.hex locked and animated (breathing bob, 2-frame blink, pose bounce) by packages/tools/art/pack_v2_hybrid.py",
+      "source": "Railbird v4 prestige bust (tommy): hybrid pixel portrait + face-locked SVD-XT fluid idle, 31-color railbird.hex",
       "license": "LicenseRef-Railbird-ARR",
       "ai_generated": true,
       "kind": "image",
@@ -753,7 +864,7 @@
       "kind": "data"
     },
     "packages/game/public/assets/trixie.png": {
-      "source": "Railbird v2 hybrid pixel-art bust (trixie), 31-color railbird.hex locked and animated (breathing bob, 2-frame blink, pose bounce) by packages/tools/art/pack_v2_hybrid.py",
+      "source": "Railbird v4 prestige bust (trixie): hybrid pixel portrait + face-locked SVD-XT fluid idle, 31-color railbird.hex",
       "license": "LicenseRef-Railbird-ARR",
       "ai_generated": true,
       "kind": "image",

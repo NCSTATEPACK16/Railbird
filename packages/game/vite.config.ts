@@ -15,7 +15,7 @@ export default defineConfig({
     // plays offline. Production builds only (no service worker in dev). 'prompt' (not 'autoUpdate'): a new
     // version waits until every tab is closed, so an open game never loses its hashed EV worker mid-session.
     VitePWA({
-      registerType: 'prompt',
+      registerType: 'autoUpdate',
       injectRegister: 'script',
       devOptions: { enabled: false },
       includeAssets: ['icons/apple-touch-icon.png'],
@@ -36,6 +36,9 @@ export default defineConfig({
         ],
       },
       workbox: {
+        cleanupOutdatedCaches: true,
+        skipWaiting: true,
+        clientsClaim: true,
         globPatterns: ['**/*.{js,css,html,png,json,webmanifest}'],
         // The game chunk (Phaser) is over the 2 MiB default.
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,

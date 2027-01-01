@@ -8,3 +8,24 @@
 [build.environment]
   # @playwright/test is a dev dependency; the deploy never needs its browsers.
   PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD = "1"
+
+# Prevent stale PWA service workers and HTML from pinning visitors to old art across deploys.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache, no-store, must-revalidate"
+
+[[headers]]
+  for = "/registerSW.js"
+  [headers.values]
+    Cache-Control = "no-cache, no-store, must-revalidate"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache, must-revalidate"
+
+[[headers]]
+  for = "/"
+  [headers.values]
+    Cache-Control = "no-cache, must-revalidate"
